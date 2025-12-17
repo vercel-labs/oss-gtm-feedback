@@ -3,7 +3,7 @@ import { db } from "@feedback/db";
 import { feedback } from "@feedback/db/schema";
 import { SERVER_ENV } from "@/lib/env.server";
 
-const SYSTEM_USER_ID = SERVER_ENV.HALO_USER_ID;
+const SYSTEM_USER_ID = SERVER_ENV.SYSTEM_USER_ID;
 
 export async function createNewFeedbackFromCustomerPain({
   customerPain,

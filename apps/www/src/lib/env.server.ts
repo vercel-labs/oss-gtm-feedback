@@ -13,11 +13,6 @@ const serverEnvSchema = z
     // cron
     CRON_SECRET: z.string().min(1, "CRON_SECRET is required"),
 
-    // feedback.vercel.sh
-    FEEDBACK_WEBHOOK_TOKEN: z
-      .string()
-      .min(1, "FEEDBACK_WEBHOOK_TOKEN is required"),
-
     // slack app
     SLACK_APP_VERIFICATION: z
       .string()
@@ -82,8 +77,8 @@ const serverEnvSchema = z
     // vercelforce (snowflake proxy)
     VERCELFORCE_BYPASS: z.string().optional(),
 
-    // halo agent user id (system user for automated actions)
-    HALO_USER_ID: z.string().min(1, "HALO_USER_ID is required"),
+    // system user in database for automated actions (used for feedback creation, entry creation, etc.)
+    SYSTEM_USER_ID: z.string().min(1, "SYSTEM_USER_ID is required"),
   })
   .extend(clientEnvSchema.shape);
 

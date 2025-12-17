@@ -53,12 +53,7 @@ async function getSlackUserId({
   if (source === "ui") {
     const userEmail = await getCreatorEmail(userId);
     if (userEmail) {
-      // return await getSlackUserIdByEmail(userEmail);
-      return await getSlackUserIdByEmail(
-        userEmail === "garrett.tolbert@vercel.com"
-          ? "garrett@vercel.com"
-          : userEmail,
-      );
+      return await getSlackUserIdByEmail(userEmail);
     }
   }
 

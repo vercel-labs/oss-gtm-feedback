@@ -65,7 +65,7 @@ export default async function UserProfilePage({
   ]);
 
   const isCurrentUser = session?.user?.id === id;
-  const isHaloUserPage = id === SERVER_ENV.HALO_USER_ID;
+  const isHaloUserPage = id === SERVER_ENV.SYSTEM_USER_ID;
 
   return (
     <PageWrapper className="flex flex-col overflow-hidden bg-sidebar dark:bg-[#0a0a0a] pb-4">

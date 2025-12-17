@@ -53,9 +53,9 @@ export async function markFeedbackShippedWorkflow(args: Args): Promise<Result> {
   // Step 3: Generate ephemeral confirmation message
   const ephemeralMessage = await generateEphemeralMessage(feedbackItem.title);
 
-  // Step 4: Get followers, filtering out HALO_USER_ID
+  // Step 4: Get followers, filtering out SYSTEM_USER_ID
   const followerIds = (feedbackItem.followers || []).filter(
-    (id): id is string => !!id && id !== SERVER_ENV.HALO_USER_ID,
+    (id): id is string => !!id && id !== SERVER_ENV.SYSTEM_USER_ID,
   );
 
   // If no followers, return early

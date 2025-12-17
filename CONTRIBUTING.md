@@ -2,7 +2,7 @@
 
 We deeply appreciate your interest in contributing to GTM Feedback! Whether you're reporting bugs, suggesting features, improving documentation, or writing code, your contributions help make this project better.
 
-Before submitting a contribution, please check the [Linear backlog](https://linear.app/vercel/project/gtm-feedback-ce001fb2bfcb/issues) and existing [pull requests](../../pulls) to avoid duplicates.
+Before submitting a contribution, please check the Linear backlog and existing [pull requests](../../pulls) to avoid duplicates.
 
 ## Ways to Contribute
 
@@ -10,7 +10,7 @@ Before submitting a contribution, please check the [Linear backlog](https://line
 
 If you've found a bug, please help us by:
 
-1. **Checking the [Linear backlog](https://linear.app/vercel/project/gtm-feedback-ce001fb2bfcb/issues)** to see if it's already been reported
+1. **Checking the Linear backlog to see if it's already been reported
 2. **Creating a new issue in Linear** with:
    - Clear title describing the bug
    - Steps to reproduce
@@ -22,8 +22,8 @@ If you've found a bug, please help us by:
 
 Have an idea for an enhancement?
 
-1. **Check the [Linear backlog](https://linear.app/vercel/project/gtm-feedback-ce001fb2bfcb/issues)** to see if it's already planned
-2. **Share your idea in [#gtm-feedback](https://vercel.slack.com/archives/C094FVBAVLH)** on Slack describing:
+1. **Check the Linear backlog to see if it's already planned
+2. **Share your idea in #gtm-feedback on Slack describing:
    - The problem you're trying to solve
    - Your proposed solution
    - How this benefits users
@@ -51,7 +51,7 @@ Before you begin, ensure you have:
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/vercel/feedback.git
+   git clone https://github.com/vercel-saleseng/ai-cloud-feedback-demo.git
    cd feedback
    ```
 
@@ -165,10 +165,10 @@ feedback/
 
 If you have questions about contributing:
 
-- Check the [Linear backlog](https://linear.app/vercel/project/gtm-feedback-ce001fb2bfcb/issues) for planned work and feature requests
+- Check the Linear backlog for planned work and feature requests
 - Check existing [pull requests](../../pulls) first
 - Review the [project documentation](./apps/www/CLAUDE.md) for architectural details
-- Join the discussion in [#gtm-feedback](https://vercel.slack.com/archives/C094FVBAVLH) on Slack
+- Join the discussion in #gtm-feedback on Slack
 
 ---
 

@@ -28,7 +28,7 @@ export async function GET(
   const refresh = url.searchParams.get("refresh") === "true";
 
   const session = await auth();
-  const userId = session?.user?.id ?? SERVER_ENV.HALO_USER_ID;
+  const userId = session?.user?.id ?? SERVER_ENV.SYSTEM_USER_ID;
 
   console.log(
     `[Area Insights] Starting generation for area: ${slug}${refresh ? " (refresh requested)" : ""} by user: ${userId}`,
@@ -41,11 +41,11 @@ export async function GET(
       const cached = await redis.get<CachedAreaInsightsReport>(cacheKey);
 
       if (cached) {
-        // Default userId to HALO_USER_ID for older cached objects
+        // Default userId to SYSTEM_USER_ID for older cached objects
         if (cached.meta && !cached.meta.userId) {
-          cached.meta.userId = SERVER_ENV.HALO_USER_ID;
+          cached.meta.userId = SERVER_ENV.SYSTEM_USER_ID;
         } else if (!cached.meta) {
-          cached.meta = { durationMs: 0, userId: SERVER_ENV.HALO_USER_ID };
+          cached.meta = { durationMs: 0, userId: SERVER_ENV.SYSTEM_USER_ID };
         }
 
         console.log(`[Area Insights] Cache hit for ${slug}`);

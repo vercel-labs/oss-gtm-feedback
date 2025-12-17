@@ -31,7 +31,7 @@ export async function generateAllAreaInsightsWorkflow() {
     };
   }
 
-  const userId = SERVER_ENV.HALO_USER_ID;
+  const userId = SERVER_ENV.SYSTEM_USER_ID;
   const results = await Promise.all(
     areasWithSlugs.map(async (area) => {
       try {
