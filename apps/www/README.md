@@ -53,3 +53,16 @@ Create an `.env` file for `apps/www` (or use your hosting provider’s secrets U
 - `apps/www/src/lib/env.client.ts`
 
 All values should be specific to **your** infrastructure and not checked into version control.
+
+## Seeding Demo Data
+
+After setting up your database, you can populate it with realistic B2B analytics demo data:
+
+```bash
+# from the repo root
+pnpm db:seed
+```
+
+This seeds users, accounts, feedback, and entries. If `OPENAI_API_KEY` and Upstash Vector credentials are configured, it also generates vector embeddings for semantic search across feature requests.
+
+See the root `README.md` for details on what gets seeded.

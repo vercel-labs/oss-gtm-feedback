@@ -42,7 +42,29 @@ This template expects you to bring your own:
 
 All sensitive values are configured via environment variables; none are committed to the repo.
 
+## Seeding Demo Data
 
+The template includes realistic B2B analytics demo data you can seed into a fresh database:
+
+```bash
+# run database migrations first
+pnpm db:push
+
+# seed demo data and generate embeddings
+pnpm db:seed
+```
+
+The seed script will:
+1. Insert demo data (users, accounts, feedback, entries)
+2. Automatically generate vector embeddings for feature requests if `OPENAI_API_KEY` and Upstash Vector credentials are set
+
+The seed data includes:
+- 5 internal users (including a system user)
+- 8 product areas for a B2B analytics SaaS
+- 10 customer accounts with varied ARR and segments
+- ~30 opportunities across those accounts
+- 15 feature requests spanning different product areas
+- ~75 customer feedback entries linked to requests and accounts
 
 ## Contributing
 

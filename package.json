@@ -5,7 +5,8 @@
     "build": "turbo build",
     "format": "biome format --write",
     "lint": "biome check",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:seed": "pnpm --filter www db:seed"
   },
   "devDependencies": {
     "@biomejs/biome": "2.1.2",

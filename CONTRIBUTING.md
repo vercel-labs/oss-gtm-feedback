@@ -60,7 +60,19 @@ If you’d like to contribute code, please follow the guidelines below.
      - Slack app config files under `apps/slack-app/server/**`
    - Use your own infrastructure credentials (database, Redis, AI provider, Slack, auth provider, etc.).
 
-4. **Run the development server**
+4. **Set up the database and seed demo data**
+
+   ```bash
+   # run database migrations
+   pnpm db:push
+
+   # seed demo data (optional but helpful for testing)
+   pnpm db:seed
+   ```
+
+   The seed script populates demo data and generates embeddings for feature requests if AI credentials are configured.
+
+5. **Run the development server**
 
    ```bash
    pnpm dev
