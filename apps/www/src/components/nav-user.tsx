@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LifeBuoy, Settings, User, LogOut } from "lucide-react";
+import { ChevronsUpDown, LifeBuoy, User, LogOut } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -103,12 +103,6 @@ export function NavUser() {
                 <User />
                 My Profile
               </DropdownMenuItem>
-              {session.user.isAdmin && (
-                <DropdownMenuItem onClick={() => router.push("/manage")}>
-                  <Settings />
-                  Manage
-                </DropdownMenuItem>
-              )}
               <DropdownMenuItem asChild>
                 <a
                   target="_blank"

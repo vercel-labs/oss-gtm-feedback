@@ -83,19 +83,6 @@ export function DynamicBreadcrumbs() {
         }
       }
       break;
-    case "manage":
-      items.push({ label: "Manage", href: "/manage" });
-      if (child) {
-        // Handle specific manage sub-pages
-        switch (child) {
-          case "areas":
-            items.push({ label: "Areas" });
-            break;
-          default:
-            items.push({ label: toTitle(child) });
-        }
-      }
-      break;
     default:
       items = [];
   }

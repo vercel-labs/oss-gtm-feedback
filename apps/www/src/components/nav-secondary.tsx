@@ -30,20 +30,6 @@ export function NavSecondary(
     <SidebarGroup {...props}>
       <SidebarGroupContent>
         <SidebarMenu>
-          {session?.user?.isAdmin && (
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                size="sm"
-                isActive={activeSegment === "manage"}
-              >
-                <Link href="/manage">
-                  <Settings />
-                  <span>Manage</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          )}
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild size="sm">

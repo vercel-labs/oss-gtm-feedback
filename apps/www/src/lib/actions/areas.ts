@@ -95,7 +95,6 @@ export const createArea = authActionClient
 
     updateTags(["all-areas"], true);
     revalidatePath("/areas");
-    revalidatePath("/manage/areas");
 
     return { success: true, area: newArea[0] };
   });
