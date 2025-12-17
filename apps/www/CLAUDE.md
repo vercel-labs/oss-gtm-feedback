@@ -84,7 +84,7 @@ This is a Next.js 15 application for GTM feedback collection and reporting at Ve
 ## Important Configuration
 
 ### Environment Variables Required
-- `DB_DATABASE_URL` - PostgreSQL connection string (Neon)
+- `DATABASE_URL` - PostgreSQL connection string (Neon)
 - `AUTH_OKTA_CLIENT_ID` - Okta OAuth client ID
 - `AUTH_OKTA_SECRET` - Okta OAuth client secret
 - `AUTH_OKTA_ISSUER` - Okta issuer URL

@@ -12,7 +12,7 @@ import {
   usersRelations,
 } from "./relations";
 
-const pool = new Pool({ connectionString: process.env.DB_DATABASE_URL });
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const fullSchema = {
   ...schema,

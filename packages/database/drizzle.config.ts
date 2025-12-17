@@ -7,6 +7,6 @@ export default defineConfig({
   strict: true,
   verbose: true,
   dbCredentials: {
-    url: process.env.DB_DATABASE_URL ?? "",
+    url: process.env.DATABASE_URL ?? "",
   },
 });

@@ -155,9 +155,7 @@ async function seedDatabase(seedData: SeedData) {
       })),
     )
     .onConflictDoNothing();
-  console.log(
-    `   inserted ${seedData.sfdcOpportunities.length} opportunities`,
-  );
+  console.log(`   inserted ${seedData.sfdcOpportunities.length} opportunities`);
 
   // 5. insert feedback items (batch insert)
   console.log("\n5. inserting feedback items...");
@@ -280,8 +278,8 @@ async function seedEmbeddings(feedbackItems: SeedData["feedback"]) {
 }
 
 async function seed() {
-  if (!process.env.DB_DATABASE_URL) {
-    console.error("DB_DATABASE_URL environment variable is required");
+  if (!process.env.DATABASE_URL) {
+    console.error("DATABASE_URL environment variable is required");
     process.exit(1);
   }
 
@@ -323,4 +321,3 @@ async function seed() {
 }
 
 seed();
-
