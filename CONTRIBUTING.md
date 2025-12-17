@@ -1,58 +1,49 @@
-# Contributing to GTM Feedback
+# Contributing
 
-We deeply appreciate your interest in contributing to GTM Feedback! Whether you're reporting bugs, suggesting features, improving documentation, or writing code, your contributions help make this project better.
-
-Before submitting a contribution, please check the Linear backlog and existing [pull requests](../../pulls) to avoid duplicates.
+Thank you for your interest in improving this feedback template!  
+Whether you're reporting bugs, suggesting features, or sending a pull request, contributions are welcome.
 
 ## Ways to Contribute
 
 ### Reporting Bugs
 
-If you've found a bug, please help us by:
+Please open a GitHub issue and include:
 
-1. **Checking the Linear backlog to see if it's already been reported
-2. **Creating a new issue in Linear** with:
-   - Clear title describing the bug
-   - Steps to reproduce
-   - Expected vs. actual behavior
-   - Environment details (browser, OS, Node version)
-   - Screenshots or error messages if applicable
+- Clear title describing the bug
+- Steps to reproduce
+- Expected vs. actual behavior
+- Environment details (browser, OS, Node version)
+- Screenshots or error messages if applicable
 
 ### Requesting Features
 
-Have an idea for an enhancement?
+For feature requests, open a GitHub issue and describe:
 
-1. **Check the Linear backlog to see if it's already planned
-2. **Share your idea in #gtm-feedback on Slack describing:
-   - The problem you're trying to solve
-   - Your proposed solution
-   - How this benefits users
-
-The team will review and create Linear issues as needed.
+- The problem you're trying to solve
+- Your proposed solution or ideas
+- How this would benefit users of the template
 
 ### Improving Documentation
 
-Found a typo or unclear documentation? Documentation improvements are always welcome! You can edit files directly through GitHub's web interface for small changes.
+Documentation fixes and clarifications are very welcome.  
+For small changes you can use GitHub’s web editor; for larger ones, please open a PR.
 
 ### Contributing Code
 
-Ready to write code? Continue reading below for setup and development guidelines.
+If you’d like to contribute code, please follow the guidelines below.
 
 ## Prerequisites
 
-Before you begin, ensure you have:
+- **Node.js 20+**
+- **pnpm 10+** (this repo assumes pnpm; other package managers are not supported)
 
-- **Node.js 20+** installed
-- **pnpm 10.0.0** (required, other package managers are not supported)
-- **Vercel CLI** installed (`npm i -g vercel`)
-
-## Getting Started
+## Getting Started (Local Dev)
 
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/vercel-saleseng/ai-cloud-feedback-demo.git
-   cd feedback
+   git clone <your-fork-url>
+   cd <repo-name>
    ```
 
 2. **Install dependencies**
@@ -61,14 +52,13 @@ Before you begin, ensure you have:
    pnpm install
    ```
 
-3. **Link to Vercel project and pull environment variables**
+3. **Configure environment variables**
 
-   ```bash
-   vc link --repo
-   vc env pull --cwd apps/www
-   ```
-
-   This will pull all environment variables including database credentials from the Vercel project.
+   - Create `.env` files for the relevant apps (e.g. `apps/www`, `apps/slack-app`) based on the variables defined in:
+     - `apps/www/src/lib/env.server.ts`
+     - `apps/www/src/lib/env.client.ts`
+     - Slack app config files under `apps/slack-app/server/**`
+   - Use your own infrastructure credentials (database, Redis, AI provider, Slack, auth provider, etc.).
 
 4. **Run the development server**
 
@@ -76,100 +66,101 @@ Before you begin, ensure you have:
    pnpm dev
    ```
 
-   The `www` app will be available at `http://localhost:3000`.
+   The web app will be available at `http://localhost:3000`.  
+   The Slack app server will also run at `http://localhost:3001`.
 
 ## Development Workflow
 
 ### Making Changes
 
-1. Create a new branch from `main`:
+1. Create a feature branch from `main`:
+
    ```bash
    git checkout -b my-feature
    ```
 
-2. Make your high quality changes
+2. Make your changes.
 
 3. Test your changes locally:
+
    ```bash
    pnpm lint
    pnpm build
    ```
 
-4. Commit your changes with a descriptive message:
+4. Commit with a descriptive message:
+
    ```bash
-   git commit -m "fix: dark mode logo background issue"
+   git commit -m "fix: describe the change clearly"
    ```
 
 ### Commit Convention
 
-We follow conventional commits for clear git history:
+Using [conventional commits](https://www.conventionalcommits.org/) is encouraged:
 
-- `feat:` - new feature
-- `fix:` - bug fix
-- `docs:` - documentation changes
-- `refactor:` - code refactoring
-- `test:` - adding or updating tests
-- `chore:` - maintenance tasks
+- `feat:` – new feature
+- `fix:` – bug fix
+- `docs:` – documentation changes
+- `refactor:` – code refactoring
+- `test:` – adding or updating tests
+- `chore:` – maintenance tasks
 
 ### Testing Your Changes
 
 Before submitting a pull request:
 
-1. **Run build:**
+1. **Build:**
+
    ```bash
    pnpm build
    ```
 
-2. **Run dev:**
+2. **Run dev and smoke test:**
    - Start dev server: `pnpm dev`
-   - Manually test your changes
-   - Check both light and dark modes
-   - Test responsive behavior on different screen sizes
+   - Manually test your changes (light/dark modes, responsive layouts, basic flows)
+   - Check the browser console and server logs for errors
 
-3. **Check for console errors** in browser DevTools
-
-Husky pre-commit hooks will automatically format your code.
+Some workspaces may also run pre-commit hooks (e.g. Husky) to format and lint code automatically.
 
 ## Pull Request Process
 
 1. **Before opening a PR:**
-   - Ensure all tests pass: `pnpm build`
-   - Ensure linting passes: `pnpm lint`
-   - Test your changes locally
+   - Ensure `pnpm build` succeeds
+   - Ensure `pnpm lint` passes
+   - Verify your changes locally
 
-2. **PR Title:** Follow conventional commit format
-   ```
+2. **PR title:** Prefer a clear, action-oriented title, ideally following conventional commit style:
+
+   ```text
    fix: resolve avatar background in dark mode
    feat: add user analytics dashboard
    ```
 
-3. **PR Description:** Include:
+3. **PR description:** Please include:
    - Summary of changes
    - Screenshots (for UI changes)
-   - Related issues
+   - Any breaking changes or migration notes
    - Testing steps
 
-## Project Structure
+## Project Structure (Overview)
 
-```
-feedback/
+```text
+.
 ├── apps/
-│   ├── www/              # Next.js application
-│   └── slack-app/        # Slack integration
+│   ├── www/         # Next.js feedback web app
+│   └── slack-app/   # Slack integration (Bolt + Nitro)
 ├── packages/
-│   └── ai/              # AI utilities
+│   ├── ai/          # Shared AI utilities
+│   ├── database/    # Drizzle ORM schema & DB helpers
+│   └── redis/       # Redis client helpers
 └── ...
 ```
 
-## Questions?
+## Questions / Support
 
-If you have questions about contributing:
+If you’re not sure how best to contribute:
 
-- Check the Linear backlog for planned work and feature requests
-- Check existing [pull requests](../../pulls) first
-- Review the [project documentation](./apps/www/CLAUDE.md) for architectural details
-- Join the discussion in #gtm-feedback on Slack
+- Check existing issues and pull requests
+- Open a new issue describing your question or proposal
 
----
-
-Thank you for contributing to making GTM Feedback better! 🚀
+Thanks again for helping improve this template! 🚀

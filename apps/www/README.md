@@ -1,26 +1,55 @@
-<a href="https://github.com/vercel-saleseng/ai-cloud-feedback-demo">
-  <h1 align="center">GTM Feedback</h1>
-</a>
+<h1 align="center">Feedback Web App (`apps/www`)</h1>
 
 <p align="center">
-    Vercel & v0's home for Go-To-Market Feedback collection, reporting, and action.
+  Next.js 16 app for collecting, triaging, and reporting product feedback.
 </p>
 <br/>
 
+## Features
+
+- **Authenticated web UI** for submitting and browsing feedback
+- **Accounts & opportunities** support (backed by Postgres + optional Snowflake)
+- **Product areas & severity** tagging
+- **Search, filters, and analytics** for understanding feedback trends
+- **Slack integration hooks** (via workflows) for notifications and weekly digests
 
 ## Local Development
 
-#### Development Server
+From the repo root:
+
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Your app should now be running on [localhost:3000](http://localhost:3000).
+This will run the Next.js app at [http://localhost:3000](http://localhost:3000).
 
-
-#### Linting
+You can also run just the web app from `apps/www`:
 
 ```bash
+pnpm dev --filter www
+```
+
+### Linting & Type Checking
+
+```bash
+pnpm lint
 pnpm lint:fix
 ```
+
+## Environment Variables
+
+The web app relies on environment variables for:
+
+- Authentication (e.g. Okta / OIDC config)
+- Database connection (Postgres)
+- Redis / KV store
+- Optional: Snowflake / warehouse access
+- Optional: AI provider API keys
+
+Create an `.env` file for `apps/www` (or use your hosting provider’s secrets UI) and map the variables documented in:
+
+- `apps/www/src/lib/env.server.ts`
+- `apps/www/src/lib/env.client.ts`
+
+All values should be specific to **your** infrastructure and not checked into version control.

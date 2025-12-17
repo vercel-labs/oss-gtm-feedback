@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "build": "nitro build",
-    "dev": "nitro dev --port 3001",
+    "dev": "slack run",
     "dev:tunnel": "tsx scripts/dev.tunnel.ts",
     "configure": "tsx scripts/configure.ts",
     "prepare": "nitro prepare",
