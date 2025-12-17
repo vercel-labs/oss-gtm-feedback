@@ -6,7 +6,8 @@
     "format": "biome format --write",
     "lint": "biome check",
     "prepare": "husky",
-    "db:seed": "pnpm --filter www db:seed"
+    "db:seed": "pnpm --filter www db:seed",
+    "db:push": "pnpm --filter www db:push"
   },
   "devDependencies": {
     "@biomejs/biome": "2.1.2",

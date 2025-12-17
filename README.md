@@ -42,15 +42,33 @@ This template expects you to bring your own:
 
 All sensitive values are configured via environment variables; none are committed to the repo.
 
+## Environment Setup
+
+Create `.env` files for each package that needs database or service access:
+
+**`packages/database/.env`** (required for migrations and seeding):
+```
+DATABASE_URL=postgres://user:password@host:5432/database
+```
+
+**`apps/www/.env`** (required for the web app):
+```
+DATABASE_URL=postgres://user:password@host:5432/database
+OPENAI_API_KEY=sk-...
+UPSTASH_VECTOR_REST_URL=https://...
+UPSTASH_VECTOR_REST_TOKEN=...
+# See apps/www/src/lib/env.server.ts for all required variables
+```
+
 ## Seeding Demo Data
 
 The template includes realistic B2B analytics demo data you can seed into a fresh database:
 
 ```bash
-# run database migrations first
+# run database migrations first (requires packages/database/.env)
 pnpm db:push
 
-# seed demo data and generate embeddings
+# seed demo data and generate embeddings (requires apps/www/.env)
 pnpm db:seed
 ```
 
