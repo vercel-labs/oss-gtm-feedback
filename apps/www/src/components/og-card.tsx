@@ -67,7 +67,7 @@ export function OgCard({ title, subtitle, label, route }: OgCardProps) {
           </div>
         </div>
         <div tw="flex text-xl text-gray-600" style={font("Geist Mono")}>
-          feedback.vercel.zone
+          {process.env.NEXT_PUBLIC_SITE_URL}
         </div>
       </div>
 

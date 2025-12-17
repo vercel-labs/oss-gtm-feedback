@@ -41,7 +41,7 @@ export async function GET(
 
       {/* url watermark at bottom */}
       <div tw="flex text-2xl text-gray-600 mt-6" style={font("Geist Mono")}>
-        feedback.vercel.zone
+        {process.env.NEXT_PUBLIC_SITE_URL}
       </div>
 
       {/* route watermark */}

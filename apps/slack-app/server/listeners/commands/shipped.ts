@@ -31,7 +31,7 @@ export const shippedCommandCallback = async ({
 
     if (parsed.type !== "feedback" || !parsed.slug) {
       await respond({
-        text: "Invalid feedback URL. Please provide a valid feature request URL (e.g., https://feedback.vercel.zone/requests/my-feature-request)",
+        text: `Invalid feedback URL. Please provide a valid feature request URL (e.g., ${appUrl}/requests/my-feature-request)`,
         response_type: "ephemeral",
       });
       return;

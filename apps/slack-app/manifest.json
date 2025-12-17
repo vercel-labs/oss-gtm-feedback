@@ -13,7 +13,7 @@
       "display_name": "GTM Feedback",
       "always_online": true
     },
-    "unfurl_domains": ["feedback.vercel.zone"],
+    "unfurl_domains": ["[your-prod-domain.com]"],
     "shortcuts": [
       {
         "name": "Add Feedback",
@@ -25,7 +25,7 @@
     "slash_commands": [
       {
         "command": "/shipped",
-        "url": "https://elfriede-noncompensatory-frankie.ngrok-free.dev/api/slack/events",
+        "url": "[your-dev-domain.com]/api/slack/events",
         "description": "Mark a feature request as shipped",
         "usage_hint": "[feedback URL]",
         "should_escape": false
@@ -64,7 +64,7 @@
   },
   "settings": {
     "event_subscriptions": {
-      "request_url": "https://elfriede-noncompensatory-frankie.ngrok-free.dev/api/slack/events",
+      "request_url": "[your-dev-domain.com]/api/slack/events",
       "bot_events": [
         "app_home_opened",
         "app_mention",
@@ -81,7 +81,7 @@
     },
     "interactivity": {
       "is_enabled": true,
-      "request_url": "https://elfriede-noncompensatory-frankie.ngrok-free.dev/api/slack/events"
+      "request_url": "[your-dev-domain.com]/api/slack/events"
     },
     "org_deploy_enabled": true,
     "socket_mode_enabled": false,

@@ -8,7 +8,7 @@ import {
   createCustomField,
 } from "./work-objects";
 
-const PROD_URL = "https://feedback.vercel.zone";
+const PROD_URL = process.env.NEXT_PUBLIC_SITE_URL;
 
 export function buildEntityMetadata(data: {
   type: string;
