@@ -1,0 +1,1 @@
+ALTER TABLE "entries" ALTER COLUMN "opportunity_id" DROP NOT NULL;
