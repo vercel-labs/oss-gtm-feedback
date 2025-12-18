@@ -8,7 +8,7 @@ import { sendDmToUser } from "./steps/send-dm-to-user";
 import { getCreatorEmail } from "./steps/get-creator-email";
 import { getFeedbackMetadata } from "./steps/get-feedback-metadata";
 import { findRelatedFeedback } from "./steps/find-related-feedback";
-import { storeFeedbackEmbeddingStep } from "./steps/store-feedback-embedding";
+import { storeFeedbackEmbeddingStep } from "../../shared/store-feedback-embedding";
 
 type Args = {
   feedbackId: string;

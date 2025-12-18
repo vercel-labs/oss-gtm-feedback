@@ -2,6 +2,7 @@ import { feedbackCreatorAgent } from "@feedback/ai/slack";
 import { db } from "@feedback/db";
 import { feedback } from "@feedback/db/schema";
 import { SERVER_ENV } from "@/lib/env.server";
+import { storeFeedbackEmbeddingStep } from "./store-feedback-embedding";
 
 const SYSTEM_USER_ID = SERVER_ENV.SYSTEM_USER_ID;
 
@@ -49,6 +50,13 @@ ${productAreas.map((area) => `- ID: ${area.id}\n  Name: ${area.name}`).join("\n\
   }
 
   // Don't auto-follow feedback since the agent is the creator
+
+  await storeFeedbackEmbeddingStep(
+    newFeedback.id,
+    newFeedback.title,
+    newFeedback.description,
+    newFeedback.areaIds,
+  );
 
   return newFeedback;
 }

@@ -51,6 +51,7 @@ export async function storeFeedbackEmbeddingStep(
     if (!stored) {
       console.warn(`Failed to store embedding for feedback ${feedbackId}`);
     }
+    return stored;
   } catch (error) {
     // Don't fail the workflow if embedding storage fails
     console.error(
