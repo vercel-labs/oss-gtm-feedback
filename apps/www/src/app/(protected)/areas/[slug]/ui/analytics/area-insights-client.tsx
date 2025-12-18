@@ -2,6 +2,7 @@
 
 import { formatDistanceToNow } from "date-fns";
 import { Loader2, RefreshCw } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import UserAvatar from "@/components/user-avatar";
 import { useAreaInsights } from "@/hooks/use-area-insights";
@@ -29,16 +30,36 @@ export function AreaInsightsClient({ slug }: AreaInsightsClientProps) {
     regenerate,
   } = useAreaInsights(slug);
 
+  // Track if loading is taking a while (likely generating, not cached)
+  const [showFullLoading, setShowFullLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setShowFullLoading(false);
+      return;
+    }
+
+    // After 500ms of loading, show the full loading state
+    const timer = setTimeout(() => {
+      setShowFullLoading(true);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [isLoading]);
+
   // Fetch the user who generated this report
   const { user: generatorUser } = useUser(generatorUserId);
 
-  // Show regenerating state with full component
+  // Regenerating always shows full loading state immediately
   if (isRegenerating) {
     return <InsightsLoading isRegenerating />;
   }
 
-  // Show spinner for initial load
+  // Initial load: show spinner briefly, then full loading if it takes a while
   if (isLoading) {
+    if (showFullLoading) {
+      return <InsightsLoading />;
+    }
     return (
       <div className="flex items-center justify-center py-8">
         <Loader2 className="size-6 animate-spin text-muted-foreground" />
