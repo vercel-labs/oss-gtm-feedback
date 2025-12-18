@@ -59,8 +59,8 @@ const feedbackViewCallback = async ({
     console.log({ user: body.user });
     console.log("=== FEEDBACK SUBMISSION ===");
     console.log("Severity:", feedbackData.severity);
-    console.log("Salesforce Account ID:", feedbackData.accountId);
-    console.log("Salesforce Opportunity ID:", feedbackData.opportunityId);
+    console.log("Account ID:", feedbackData.accountId);
+    console.log("Opportunity ID:", feedbackData.opportunityId);
     console.log("Customer Pain:", feedbackData.customerPain);
     console.log("Relevant Links:", feedbackData.links);
     console.log("Submitted by:", feedbackData.submittedBy);

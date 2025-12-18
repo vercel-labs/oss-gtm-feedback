@@ -18,21 +18,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { severityIcons, severityLabels } from "@/lib/constants";
 import { db } from "@feedback/db";
 import { severityEnum } from "@feedback/db/schema";
-import type { Severity, SfdcAccount } from "@feedback/db/types";
+import type { Severity } from "@feedback/db/types";
 import { getAccountArr } from "@/lib/queries/arr";
 import { getSfdcAccountById } from "@/lib/queries/sfdc";
-import { getAccount } from "@/lib/snowflake";
 import { cn } from "@/lib/utils";
-
-async function getAccountWithFallback(id: string): Promise<SfdcAccount | null> {
-  const dbAccount = await getSfdcAccountById(id);
-
-  if (dbAccount) {
-    return dbAccount;
-  }
-
-  return await getAccount(id);
-}
 
 export async function generateMetadata({
   params,
@@ -41,7 +30,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
 
-  const account = await getAccountWithFallback(id);
+  const account = await getSfdcAccountById(id);
 
   if (!account) {
     notFound();
@@ -80,7 +69,7 @@ export default async function AccountPage({
 }) {
   const { id } = await params;
 
-  const account = await getAccountWithFallback(id);
+  const account = await getSfdcAccountById(id);
 
   if (!account || account.id == null) {
     notFound();
@@ -162,15 +151,6 @@ export default async function AccountPage({
               <ExternalLink className="size-3" />
             </Link>
           )}
-          <Link
-            target="_blank"
-            href={`https://vercel.lightning.force.com/${account.id}`}
-            className="flex select-none items-center gap-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 px-3 py-2 font-medium text-typography-secondary dark:text-neutral-300 text-xs ring-1 ring-border dark:ring-neutral-700"
-          >
-            <SalesforceIcon className="size-4" />
-            Salesforce
-            <ExternalLink className="size-3" />
-          </Link>
         </div>
       </div>
       <div className="mx-auto mt-12 flex min-h-0 w-full max-w-4xl flex-1 flex-col space-y-3 px-4">

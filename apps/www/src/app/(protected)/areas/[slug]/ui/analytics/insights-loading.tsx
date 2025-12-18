@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 const LOADING_MESSAGES = [
   "Gathering open feature requests...",
-  "Fetching account data from Salesforce...",
+  "Fetching account data...",
   "Analyzing severity patterns...",
   "Identifying critical dealbreakers...",
   "Computing segment concentrations...",

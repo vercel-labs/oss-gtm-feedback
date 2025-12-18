@@ -166,21 +166,21 @@ export async function generateAndCacheAreaInsights({
       const account = context.accountsById.get(entry.accountId);
       if (!account) continue;
 
-      // Region (prefer Snowflake-derived, fallback to local DB)
+      // Region (prefer override, fallback to regionName)
       const region = account.region || account.regionName || "Unknown";
       addToStats(regionStats, region, account);
 
-      // Industry (from Verceforce/Snowflake)
+      // Industry
       if (account.industry) {
         addToStats(industryStats, account.industry, account);
       }
 
-      // Territory (from Verceforce/Snowflake)
+      // Territory
       if (account.territory) {
         addToStats(territoryStats, account.territory, account);
       }
 
-      // Segment e.g. "Mid Market" (from Verceforce/Snowflake)
+      // Segment e.g. "Mid Market"
       if (account.segment) {
         addToStats(segmentStats, account.segment, account);
       }
@@ -241,7 +241,7 @@ ${dealbreakers
 ### High Severity by Segment
 Enterprise accounts: ${enterpriseStats.count} entries, $${Math.round(enterpriseStats.arr / 1000)}k ARR, ${enterpriseStats.accounts.size} accounts
 
-By Segment (from Salesforce):
+By Segment:
 ${formatStats(segmentStats) || "No segment data available"}
 
 By Industry:

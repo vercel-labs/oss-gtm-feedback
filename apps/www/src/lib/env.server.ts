@@ -37,19 +37,6 @@ const serverEnvSchema = z
     // vercel
     VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
 
-    // snowflake
-    SNOWFLAKE_DATA_ACCOUNT: z
-      .string()
-      .min(1, "SNOWFLAKE_DATA_ACCOUNT is required"),
-    SNOWFLAKE_DATA_USER: z.string().min(1, "SNOWFLAKE_DATA_USER is required"),
-    SNOWFLAKE_DATA_PASSWORD: z
-      .string()
-      .min(1, "SNOWFLAKE_DATA_PASSWORD is required"),
-    SNOWFLAKE_DATA_ROLE: z.string().min(1, "SNOWFLAKE_DATA_ROLE is required"),
-    SNOWFLAKE_DATA_WAREHOUSE: z
-      .string()
-      .min(1, "SNOWFLAKE_DATA_WAREHOUSE is required"),
-
     // vercel blob storage
     BLOB_READ_WRITE_TOKEN: z
       .string()
@@ -73,9 +60,6 @@ const serverEnvSchema = z
       .string()
       .min(1, "KV_REST_API_READ_ONLY_TOKEN is required"),
     KV_URL: z.string().min(1, "KV_URL is required"),
-
-    // vercelforce (snowflake proxy)
-    VERCELFORCE_BYPASS: z.string().optional(),
 
     // system user in database for automated actions (used for feedback creation, entry creation, etc.)
     SYSTEM_USER_ID: z.string().min(1, "SYSTEM_USER_ID is required"),

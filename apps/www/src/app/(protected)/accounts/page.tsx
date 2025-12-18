@@ -57,8 +57,7 @@ export default function AccountsPage({ searchParams }: Props) {
           Accounts
         </h1>
         <p className="text-balance text-center text-muted-foreground dark:text-neutral-400">
-          Browse accounts with feedback entries and search for others in
-          Salesforce.
+          Browse accounts with feedback entries.
         </p>
       </div>
       <Suspense

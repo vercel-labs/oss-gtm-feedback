@@ -9,7 +9,6 @@ import {
   sfdcOpportunities,
 } from "@feedback/db/schema";
 import type { Severity } from "@feedback/db/types";
-import { getAccountSegmentDetails } from "../salesforce/accounts";
 
 export interface OpenRequest {
   id: string;
@@ -37,12 +36,12 @@ export interface AccountData {
   isEnterprise: boolean | null;
   regionName: string | null;
   type: string | null;
-  // Salesforce segment fields (from Snowflake via Verceforce)
+  // segment fields (optional, from external data sources)
   industry: string | null;
   territory: string | null;
   segment: string | null;
   subSegment: string | null;
-  region: string | null; // Snowflake-derived region (override > base)
+  region: string | null;
   salesType: string | null;
 }
 
@@ -179,7 +178,8 @@ export async function loadAreaInsightsContext(
         })
       : [];
 
-  let salesforceDetails = new Map<
+  // Segment details would come from an external source if configured
+  const segmentDetails = new Map<
     string,
     {
       industry: string | null;
@@ -190,14 +190,6 @@ export async function loadAreaInsightsContext(
       salesType: string | null;
     }
   >();
-  try {
-    salesforceDetails = await getAccountSegmentDetails(accountIds);
-  } catch (error) {
-    console.warn(
-      "[Area Insights] Failed to fetch Snowflake segment details:",
-      error,
-    );
-  }
 
   const opportunitiesData =
     opportunityIds.length > 0
@@ -216,15 +208,15 @@ export async function loadAreaInsightsContext(
 
   const accountsById = new Map<string, AccountData>();
   for (const account of accountsData) {
-    const sfDetails = salesforceDetails.get(account.id);
+    const details = segmentDetails.get(account.id);
     accountsById.set(account.id, {
       ...account,
-      industry: sfDetails?.industry ?? null,
-      territory: sfDetails?.territory ?? null,
-      segment: sfDetails?.segment ?? null,
-      subSegment: sfDetails?.subSegment ?? null,
-      region: sfDetails?.region ?? null,
-      salesType: sfDetails?.salesType ?? null,
+      industry: details?.industry ?? null,
+      territory: details?.territory ?? null,
+      segment: details?.segment ?? null,
+      subSegment: details?.subSegment ?? null,
+      region: details?.region ?? null,
+      salesType: details?.salesType ?? null,
     });
   }
 

@@ -4,17 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
-import type { SfdcAccount, SfdcOpportunity } from "@feedback/db/types";
+import type { SfdcAccount } from "@feedback/db/types";
 
-type SnowflakeSearchResponse = {
-  accounts: {
-    type: "account";
-    data: SfdcAccount[];
-  };
-  opportunities: {
-    type: "opportunity";
-    data: SfdcOpportunity[];
-  };
+type SearchResponse = {
+  count: number;
+  results: SfdcAccount[];
 };
 
 const fetcher = async (url: string) => {
@@ -23,8 +17,8 @@ const fetcher = async (url: string) => {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
 
-  const data: SnowflakeSearchResponse = await response.json();
-  return data?.accounts?.data || [];
+  const data: SearchResponse = await response.json();
+  return data?.results || [];
 };
 
 export function useAccountSearch(searchTerm: string) {
@@ -41,7 +35,7 @@ export function useAccountSearch(searchTerm: string) {
 
   const requestKey = useMemo(() => {
     if (!internalTerm) return null;
-    return `/api/search/snowflake?q=${encodeURIComponent(internalTerm)}`;
+    return `/api/search?type=account&q=${encodeURIComponent(internalTerm)}&limit=10`;
   }, [internalTerm]);
 
   const {

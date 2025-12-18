@@ -7,7 +7,6 @@ import type {
   SfdcOpportunity,
   User,
 } from "@feedback/db/types";
-import { getAccount, getOpportunity } from "@/lib/snowflake";
 
 type FirehoseData = {
   entry: Entry;
@@ -47,12 +46,18 @@ export async function getFirehoseData(entryId: string): Promise<FirehoseData> {
     );
   }
 
-  const account = await getAccount(entry.accountId);
-  const opportunity = await getOpportunity(entry.opportunityId);
+  const account = await db.query.sfdcAccounts.findFirst({
+    where: (sfdcAccounts, { eq }) => eq(sfdcAccounts.id, entry.accountId),
+  });
+
+  const opportunity = await db.query.sfdcOpportunities.findFirst({
+    where: (sfdcOpportunities, { eq }) =>
+      eq(sfdcOpportunities.id, entry.opportunityId!),
+  });
 
   if (account == null || opportunity == null) {
     throw new Error(
-      "Unable to find snowflake account or opportunity to send to firehose feedback",
+      "Unable to find account or opportunity in database to send to firehose feedback",
     );
   }
 

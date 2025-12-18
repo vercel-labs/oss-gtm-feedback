@@ -35,7 +35,6 @@ This template expects you to bring your own:
 
 - **Postgres database** (e.g. Neon, Supabase, RDS)
 - **Redis / key-value store** (e.g. Upstash)
-- **Snowflake or analytics warehouse** (optional, but supported)
 - **Slack workspace & app** (for the Slack integration)
 - **OpenAI (or compatible) API key** for embedding features
 - **OIDC provider** (e.g. Okta) for authentication

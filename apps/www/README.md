@@ -8,7 +8,7 @@
 ## Features
 
 - **Authenticated web UI** for submitting and browsing feedback
-- **Accounts & opportunities** support (backed by Postgres + optional Snowflake)
+- **Accounts & opportunities** support (backed by Postgres)
 - **Product areas & severity** tagging
 - **Search, filters, and analytics** for understanding feedback trends
 - **Slack integration hooks** (via workflows) for notifications and weekly digests
@@ -44,7 +44,6 @@ The web app relies on environment variables for:
 - Authentication (e.g. Okta / OIDC config)
 - Database connection (Postgres)
 - Redis / KV store
-- Optional: Snowflake / warehouse access
 - Optional: AI provider API keys
 
 Create an `.env` file for `apps/www` (or use your hosting provider’s secrets UI) and map the variables documented in:

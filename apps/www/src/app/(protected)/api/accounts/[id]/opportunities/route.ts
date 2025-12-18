@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getOpportunities } from "@/lib/snowflake";
+import { db } from "@feedback/db";
 
 export async function GET(
   _request: Request,
@@ -16,7 +16,13 @@ export async function GET(
   }
 
   try {
-    const opportunities = await getOpportunities(id);
+    const opportunities = await db.query.sfdcOpportunities.findMany({
+      where: (sfdcOpportunities, { eq }) => eq(sfdcOpportunities.accountId, id),
+      orderBy: (sfdcOpportunities, { desc }) => [
+        desc(sfdcOpportunities.closeDate),
+        desc(sfdcOpportunities.arr),
+      ],
+    });
 
     return NextResponse.json({ success: true, opportunities });
   } catch (error) {

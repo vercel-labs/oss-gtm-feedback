@@ -225,15 +225,6 @@ export function buildEntityMetadata(data: {
       });
     }
 
-    const salesforceUrl = `https://vercel.lightning.force.com/${data.id}`;
-    customFields.push({
-      key: "salesforce",
-      label: "Salesforce",
-      type: "string",
-      value: "View Account",
-      link: salesforceUrl,
-    });
-
     if (data.severityCounts) {
       const counts = data.severityCounts as {
         low?: number;

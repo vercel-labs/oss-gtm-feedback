@@ -64,26 +64,26 @@ export const segmentsTool = tool({
         map.set(key, data);
       };
 
-      // By region (prefer Snowflake-derived region, fallback to regionName)
+      // By region (prefer region override, fallback to regionName)
       const region = account.region || account.regionName || "Unknown";
       addToSegment(byRegion, region);
 
-      // By industry (from Salesforce)
+      // By industry
       if (account.industry) {
         addToSegment(byIndustry, account.industry);
       }
 
-      // By territory (from Salesforce)
+      // By territory
       if (account.territory) {
         addToSegment(byTerritory, account.territory);
       }
 
-      // By segment (from Snowflake)
+      // By segment
       if (account.segment) {
         addToSegment(bySegment, account.segment);
       }
 
-      // By sub-segment (from Snowflake)
+      // By sub-segment
       if (account.subSegment) {
         addToSegment(bySubSegment, account.subSegment);
       }

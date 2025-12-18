@@ -75,7 +75,7 @@ const feedbackShortcutCallback = async ({
               action_id: "account_id_input_id",
               placeholder: {
                 type: "plain_text",
-                text: "Enter Salesforce Account ID",
+                text: "Enter Account ID",
               },
             },
             optional: false,
@@ -92,7 +92,7 @@ const feedbackShortcutCallback = async ({
               action_id: "opportunity_id_input_id",
               placeholder: {
                 type: "plain_text",
-                text: "Enter Salesforce Opportunity ID",
+                text: "Enter Opportunity ID",
               },
             },
             optional: true,

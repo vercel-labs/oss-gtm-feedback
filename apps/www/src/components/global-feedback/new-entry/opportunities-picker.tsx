@@ -13,7 +13,7 @@ interface OpportunitiesPickerProps {
 
 /**
  * Replicates the opportunity pill UI used elsewhere in the app to show
- * Salesforce opportunities with status, value, and close date information.
+ * opportunities with status, value, and close date information.
  */
 export function OpportunitiesPicker({
   accountId,

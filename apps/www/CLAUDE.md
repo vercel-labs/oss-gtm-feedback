@@ -32,7 +32,6 @@ This is a Next.js 15 application for GTM feedback collection and reporting at Ve
 - **Next.js 15** with App Router and Turbopack for the framework
 - **NextAuth v5** with Okta for authentication
 - **Drizzle ORM** with PostgreSQL (Neon) for database
-- **Snowflake** for account/opportunity data integration
 - **Vercel Blob** for image storage
 - **Tailwind CSS v4** with shadcn/ui components for styling
 - **SWR** for data fetching and caching
@@ -47,7 +46,7 @@ This is a Next.js 15 application for GTM feedback collection and reporting at Ve
 
 2. **Data Architecture**:
    - Feedback items stored in PostgreSQL via Drizzle ORM
-   - Account/opportunity data fetched from Snowflake
+   - Account/opportunity data stored in PostgreSQL
    - Images stored in Vercel Blob storage
    - Comments system for feedback entries
    - Database entities: Users, Feedback, Entries, Comments, Areas
@@ -63,9 +62,8 @@ This is a Next.js 15 application for GTM feedback collection and reporting at Ve
 4. **API Routes**:
    - `/api/auth/[...nextauth]` - NextAuth authentication endpoints
    - `/api/feedback/[id]` - Individual feedback operations and ARR calculations
-   - `/api/accounts/[id]` - Account details and opportunities from Snowflake
+   - `/api/accounts/[id]` - Account details and opportunities from database
    - `/api/search` - Unified search across all entities (uses local database for accounts/opportunities)
-   - `/api/search/snowflake` - Snowflake-only search for accounts and opportunities
    - `/api/areas` - Product areas management
 
 5. **Server Actions**:
@@ -89,7 +87,6 @@ This is a Next.js 15 application for GTM feedback collection and reporting at Ve
 - `AUTH_OKTA_SECRET` - Okta OAuth client secret
 - `AUTH_OKTA_ISSUER` - Okta issuer URL
 - `AUTH_SECRET` - NextAuth secret for JWT signing
-- Snowflake credentials for data warehouse access
 - `BLOB_READ_WRITE_TOKEN` - Vercel Blob storage token
 
 ### TypeScript Configuration
@@ -295,7 +292,7 @@ const result = await db.select().from(Feedback).where(eq(Feedback.id, id))
 ### Relations Pattern
 - Users → many Feedback, Entries, Comments (creator relationship)
 - Feedback → one User (creator), many Entries, many Comments
-- Entries → one User (creator), one Feedback, references Snowflake accounts
+- Entries → one User (creator), one Feedback, references accounts
 - Comments → one User (creator), one Feedback, supports pinning
 
 ## Development Guidelines
@@ -314,7 +311,6 @@ const result = await db.select().from(Feedback).where(eq(Feedback.id, id))
 - Use the established data-table components for any tabular data
 - **Use next-safe-action clients for all server actions** - never create raw server actions
 - Image uploads should go through the Vercel Blob API routes
-- Keep Snowflake queries in the services layer (`src/lib/snowflake/`)
 - All external data integrations should be properly typed
 - Use the `@/` path alias consistently for imports
 

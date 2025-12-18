@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon, Snowflake } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, Loader2 } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -156,13 +156,13 @@ export default function SearchAccountsInput({
               {loading && (
                 <CommandEmpty>
                   <div className="flex items-center justify-start gap-2 text-muted-foreground text-sm md:justify-center">
-                    <Snowflake className="size-4 text-[#00A1D9]" />
+                    <Loader2 className="size-4 animate-spin" />
                     <TextShimmer
                       className="text-sm"
                       duration={1.5}
                       repeatDelay={0.5}
                     >
-                      Querying Snowflake...
+                      Searching accounts...
                     </TextShimmer>
                   </div>
                 </CommandEmpty>

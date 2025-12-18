@@ -1,9 +1,6 @@
-import { unstable_cache } from "next/cache";
 import { NextResponse } from "next/server";
 
 import { db } from "@feedback/db";
-import { getAccount } from "@/lib/snowflake/account";
-import { getOpportunities } from "@/lib/snowflake/opportunity";
 import { sortOpportunities } from "@/lib/sort";
 
 export async function GET(
@@ -20,7 +17,6 @@ export async function GET(
   }
 
   try {
-    // first check database for account
     const dbAccount = await db.query.sfdcAccounts.findFirst({
       where: (sfdcAccounts, { eq }) => eq(sfdcAccounts.id, id),
       with: {
@@ -28,35 +24,7 @@ export async function GET(
       },
     });
 
-    if (dbAccount) {
-      return NextResponse.json({
-        success: true,
-        account: dbAccount,
-        opportunities: sortOpportunities(dbAccount.opportunities),
-      });
-    }
-
-    // then check snowflake for account
-    const snowflakeResult = await unstable_cache(
-      async () => {
-        const snowflakeAccount = await getAccount(id);
-        if (!snowflakeAccount) return null;
-
-        const opportunities = await getOpportunities(id);
-
-        return {
-          account: snowflakeAccount,
-          opportunities,
-        };
-      },
-      ["snowflake-account-by-id", id],
-      {
-        revalidate: 60 * 60 * 4, // 4 hours
-        tags: ["snowflake-account", `snowflake-account:${id}`],
-      },
-    )();
-
-    if (!snowflakeResult) {
+    if (!dbAccount) {
       return NextResponse.json(
         {
           success: false,
@@ -70,8 +38,8 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      account: snowflakeResult.account,
-      opportunities: sortOpportunities(snowflakeResult.opportunities),
+      account: dbAccount,
+      opportunities: sortOpportunities(dbAccount.opportunities),
     });
   } catch (error) {
     console.error("Error fetching account:", error);
