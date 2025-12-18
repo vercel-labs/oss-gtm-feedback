@@ -773,7 +773,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000001",
       "accountId": "ATLAS-TRAVEL",
-      "opportunityId": null,
+      "opportunityId": "ATLAS-TRAVEL-RENEW-2025",
       "severity": "low",
       "description": "Nice to have for understanding our affiliate vs. direct traffic split.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -786,7 +786,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000001",
       "accountId": "FORGE-MANUFACTURING",
-      "opportunityId": null,
+      "opportunityId": "FORGE-MFG-RENEW-2025",
       "severity": "medium",
       "description": "Our B2B sales cycles are long. We need to understand which touchpoints influence purchase decisions over 6-12 month cycles.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -838,7 +838,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000002",
       "accountId": "PINNACLE-RETAIL",
-      "opportunityId": null,
+      "opportunityId": "PINNACLE-RETAIL-RENEW-2025",
       "severity": "medium",
       "description": "Would be helpful during Black Friday to monitor sales in real-time, but not critical for day-to-day operations.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -851,7 +851,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000002",
       "accountId": "CLOUDNINE-SAAS",
-      "opportunityId": null,
+      "opportunityId": "CLOUDNINE-SAAS-EXP-SEATS",
       "severity": "low",
       "description": "Real-time would be cool for our status page metrics but not a priority.",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -916,7 +916,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000004",
       "accountId": "NEXUS-FINTECH",
-      "opportunityId": null,
+      "opportunityId": "NEXUS-FINTECH-RENEW-2025",
       "severity": "high",
       "description": "All our data lives in our data warehouse. We don't want to duplicate data just for analytics. Need native warehouse queries.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -929,7 +929,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000004",
       "accountId": "PINNACLE-RETAIL",
-      "opportunityId": null,
+      "opportunityId": "PINNACLE-RETAIL-RENEW-2025",
       "severity": "high",
       "description": "We're migrating to a new data warehouse next quarter. Native integration would save us from maintaining a separate ETL pipeline.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -955,7 +955,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000004",
       "accountId": "FORGE-MANUFACTURING",
-      "opportunityId": null,
+      "opportunityId": "FORGE-MFG-EXP-IOT",
       "severity": "medium",
       "description": "Our data team standardized on a single warehouse. Direct integration would reduce our data latency.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -1007,7 +1007,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000005",
       "accountId": "ATLAS-TRAVEL",
-      "opportunityId": null,
+      "opportunityId": "ATLAS-TRAVEL-EXP-BOOKING",
       "severity": "medium",
       "description": "Would help us understand repeat booking patterns over time.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1020,7 +1020,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000005",
       "accountId": "PINNACLE-RETAIL",
-      "opportunityId": null,
+      "opportunityId": "PINNACLE-RETAIL-EXP-AI",
       "severity": "medium",
       "description": "Cohort analysis for customer lifetime value would help our merchandising decisions.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -1033,7 +1033,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000005",
       "accountId": "VELOCITY-MEDIA",
-      "opportunityId": null,
+      "opportunityId": "VELOCITY-MEDIA-EXP-INTEGRATIONS",
       "severity": "low",
       "description": "Would be interesting to see subscriber retention by content type.",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -1046,7 +1046,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000006",
       "accountId": "AURORA-HEALTH",
-      "opportunityId": null,
+      "opportunityId": "AURORA-HEALTH-EXP-API",
       "severity": "high",
       "description": "Executives need weekly reports without logging in. Email delivery was essential. Thanks for shipping!",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1059,7 +1059,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000006",
       "accountId": "FORGE-MANUFACTURING",
-      "opportunityId": null,
+      "opportunityId": "FORGE-MFG-RENEW-2025",
       "severity": "medium",
       "description": "Production managers need daily reports. Scheduled delivery saves them time.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1072,7 +1072,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000006",
       "accountId": "STELLAR-LOGISTICS",
-      "opportunityId": null,
+      "opportunityId": "STELLAR-LOGISTICS-RENEW-2025",
       "severity": "medium",
       "description": "Weekly ops reports to stakeholders are now automated. Big time saver.",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -1111,7 +1111,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000007",
       "accountId": "NEXUS-FINTECH",
-      "opportunityId": null,
+      "opportunityId": "NEXUS-FINTECH-RENEW-2025",
       "severity": "high",
       "description": "Our compliance team needs to query data but can't write SQL. NL interface would be transformative.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1124,7 +1124,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000007",
       "accountId": "AURORA-HEALTH",
-      "opportunityId": null,
+      "opportunityId": "AURORA-HEALTH-EXP-DASHBOARDS",
       "severity": "high",
       "description": "Physicians want to ask questions about patient outcomes. They can't learn SQL. AI interface is the only way.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1137,7 +1137,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000007",
       "accountId": "VELOCITY-MEDIA",
-      "opportunityId": null,
+      "opportunityId": "VELOCITY-MEDIA-RENEW-2025",
       "severity": "medium",
       "description": "Content editors would love to ask 'show me top performing articles this week' without SQL.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -1150,7 +1150,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000007",
       "accountId": "CLOUDNINE-SAAS",
-      "opportunityId": null,
+      "opportunityId": "CLOUDNINE-SAAS-UPGRADE-ENT",
       "severity": "medium",
       "description": "Would help our support team quickly look up customer metrics without bothering data team.",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -1163,7 +1163,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000007",
       "accountId": "STELLAR-LOGISTICS",
-      "opportunityId": null,
+      "opportunityId": "STELLAR-LOGISTICS-EXP-TRACKING",
       "severity": "medium",
       "description": "Warehouse managers could ask 'which routes are delayed today?' instead of navigating complex dashboards.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1176,7 +1176,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000008",
       "accountId": "CLOUDNINE-SAAS",
-      "opportunityId": null,
+      "opportunityId": "CLOUDNINE-SAAS-UPGRADE-ENT",
       "severity": "high",
       "description": "We need to calculate custom SaaS metrics like NDR and magic number. Currently exporting to Excel.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1189,7 +1189,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000008",
       "accountId": "PINNACLE-RETAIL",
-      "opportunityId": null,
+      "opportunityId": "PINNACLE-RETAIL-RENEW-2025",
       "severity": "medium",
       "description": "Merchandisers want to create custom margin calculations without involving data team.",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -1202,7 +1202,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000008",
       "accountId": "ATLAS-TRAVEL",
-      "opportunityId": null,
+      "opportunityId": "ATLAS-TRAVEL-EXP-BOOKING",
       "severity": "medium",
       "description": "Would love to create custom revenue per available seat mile calculations in the UI.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -1215,7 +1215,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000008",
       "accountId": "NIMBUS-GAMING",
-      "opportunityId": null,
+      "opportunityId": "NIMBUS-GAMING-RENEW-2025",
       "severity": "low",
       "description": "Would be nice to create custom ARPDAU calculations on the fly.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1228,7 +1228,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000009",
       "accountId": "NEXUS-FINTECH",
-      "opportunityId": null,
+      "opportunityId": "NEXUS-FINTECH-EXP-COMPLIANCE",
       "severity": "high",
       "description": "We need alerts when transaction volumes deviate from normal patterns. Critical for fraud detection.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1241,7 +1241,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000009",
       "accountId": "AURORA-HEALTH",
-      "opportunityId": null,
+      "opportunityId": "AURORA-HEALTH-EXP-HIPAA",
       "severity": "high",
       "description": "Need to detect anomalies in patient wait times and alert operations immediately.",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -1254,7 +1254,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000009",
       "accountId": "STELLAR-LOGISTICS",
-      "opportunityId": null,
+      "opportunityId": "STELLAR-LOGISTICS-EXP-TRACKING",
       "severity": "medium",
       "description": "Detecting delivery time anomalies early would help us proactively manage customer expectations.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1267,7 +1267,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000009",
       "accountId": "VELOCITY-MEDIA",
-      "opportunityId": null,
+      "opportunityId": "VELOCITY-MEDIA-EXP-REALTIME",
       "severity": "medium",
       "description": "Would help us detect traffic spikes from viral content and scale infrastructure proactively.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -1280,7 +1280,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000009",
       "accountId": "PINNACLE-RETAIL",
-      "opportunityId": null,
+      "opportunityId": "PINNACLE-RETAIL-EXP-ATTR",
       "severity": "low",
       "description": "Anomaly detection for inventory levels would be helpful but not urgent.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1293,7 +1293,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000010",
       "accountId": "NEXUS-FINTECH",
-      "opportunityId": null,
+      "opportunityId": "NEXUS-FINTECH-EXP-COMPLIANCE",
       "severity": "high",
       "description": "Regulatory requirement: users should only see data for accounts they manage. Row-level security is mandatory.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1306,7 +1306,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000010",
       "accountId": "AURORA-HEALTH",
-      "opportunityId": null,
+      "opportunityId": "AURORA-HEALTH-EXP-HIPAA",
       "severity": "high",
       "description": "HIPAA requires we restrict patient data access by department and role. This is non-negotiable.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1319,7 +1319,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000010",
       "accountId": "PINNACLE-RETAIL",
-      "opportunityId": null,
+      "opportunityId": "PINNACLE-RETAIL-EXP-ATTR",
       "severity": "medium",
       "description": "Store managers should only see their store's data. Currently we create separate dashboards which is cumbersome.",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -1332,7 +1332,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000010",
       "accountId": "FORGE-MANUFACTURING",
-      "opportunityId": null,
+      "opportunityId": "FORGE-MFG-EXP-SSO",
       "severity": "medium",
       "description": "Different plants should only see their own production data for competitive reasons.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -1358,7 +1358,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000011",
       "accountId": "NEXUS-FINTECH",
-      "opportunityId": null,
+      "opportunityId": "NEXUS-FINTECH-RENEW-2025",
       "severity": "high",
       "description": "Our data team standardized on dbt. Native integration would streamline our workflow significantly.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1371,7 +1371,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000011",
       "accountId": "CLOUDNINE-SAAS",
-      "opportunityId": null,
+      "opportunityId": "CLOUDNINE-SAAS-UPGRADE-ENT",
       "severity": "medium",
       "description": "We're adopting dbt for our data transformations. Would be great to see dbt models directly in dashboards.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1384,7 +1384,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000011",
       "accountId": "FORGE-MANUFACTURING",
-      "opportunityId": null,
+      "opportunityId": "FORGE-MFG-EXP-IOT",
       "severity": "medium",
       "description": "dbt is becoming our transformation layer. Integration would complete our modern data stack.",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -1397,7 +1397,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000011",
       "accountId": "VELOCITY-MEDIA",
-      "opportunityId": null,
+      "opportunityId": "VELOCITY-MEDIA-EXP-INTEGRATIONS",
       "severity": "low",
       "description": "Exploring dbt for future projects. Integration would be nice to have.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -1423,7 +1423,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000012",
       "accountId": "STELLAR-LOGISTICS",
-      "opportunityId": null,
+      "opportunityId": "STELLAR-LOGISTICS-RENEW-2025",
       "severity": "medium",
       "description": "Drivers and warehouse staff use tablets. Mobile-friendly views would help operations.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1436,7 +1436,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000012",
       "accountId": "PINNACLE-RETAIL",
-      "opportunityId": null,
+      "opportunityId": "PINNACLE-RETAIL-RENEW-2025",
       "severity": "low",
       "description": "Store managers occasionally check dashboards on their phones. Would be a nice quality of life improvement.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1449,7 +1449,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000013",
       "accountId": "PINNACLE-RETAIL",
-      "opportunityId": null,
+      "opportunityId": "PINNACLE-RETAIL-EXP-ATTR",
       "severity": "high",
       "description": "Our sales team lives in the CRM. Having analytics data flow back is huge. Thanks for shipping!",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -1462,7 +1462,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000013",
       "accountId": "NEXUS-FINTECH",
-      "opportunityId": null,
+      "opportunityId": "NEXUS-FINTECH-EXP-SSO",
       "severity": "high",
       "description": "CRM is our source of truth for customer data. Integration was critical for us.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1475,7 +1475,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000013",
       "accountId": "FORGE-MANUFACTURING",
-      "opportunityId": null,
+      "opportunityId": "FORGE-MFG-RENEW-2025",
       "severity": "medium",
       "description": "Sales team can now see customer analytics in their CRM workflow. Big productivity win.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1488,7 +1488,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000013",
       "accountId": "AURORA-HEALTH",
-      "opportunityId": null,
+      "opportunityId": "AURORA-HEALTH-EXP-API",
       "severity": "medium",
       "description": "Our business dev team uses the CRM. Integration helps them see patient volume trends.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -1501,7 +1501,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000014",
       "accountId": "NEXUS-FINTECH",
-      "opportunityId": null,
+      "opportunityId": "NEXUS-FINTECH-RENEW-2025",
       "severity": "medium",
       "description": "Some of our compliance queries take 10+ minutes. AI suggestions for optimization would help our team.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1514,7 +1514,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000014",
       "accountId": "PINNACLE-RETAIL",
-      "opportunityId": null,
+      "opportunityId": "PINNACLE-RETAIL-EXP-AI",
       "severity": "medium",
       "description": "Our analysts aren't SQL experts. AI guidance on query optimization would level up our team.",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -1527,7 +1527,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000014",
       "accountId": "FORGE-MANUFACTURING",
-      "opportunityId": null,
+      "opportunityId": "FORGE-MFG-EXP-PREDICTIVE",
       "severity": "low",
       "description": "Would be helpful for our junior analysts to learn best practices.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1540,7 +1540,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000014",
       "accountId": "CLOUDNINE-SAAS",
-      "opportunityId": null,
+      "opportunityId": "CLOUDNINE-SAAS-EXP-SEATS",
       "severity": "low",
       "description": "Nice to have for improving query performance. Not urgent.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -1566,7 +1566,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000015",
       "accountId": "NIMBUS-GAMING",
-      "opportunityId": null,
+      "opportunityId": "NIMBUS-GAMING-EXP-REALTIME",
       "severity": "high",
       "description": "We want to show players their own game stats in-app. Embedded analytics is key for engagement.",
       "creator": "00000000-0000-0000-0000-000000000003",
@@ -1579,7 +1579,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000015",
       "accountId": "STELLAR-LOGISTICS",
-      "opportunityId": null,
+      "opportunityId": "STELLAR-LOGISTICS-EXP-TRACKING",
       "severity": "medium",
       "description": "We'd like to embed shipment tracking analytics in our customer portal.",
       "creator": "00000000-0000-0000-0000-000000000004",
@@ -1592,7 +1592,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000015",
       "accountId": "ATLAS-TRAVEL",
-      "opportunityId": null,
+      "opportunityId": "ATLAS-TRAVEL-EXP-MOBILE",
       "severity": "medium",
       "description": "Embedding travel analytics for our corporate clients would be a differentiator.",
       "creator": "00000000-0000-0000-0000-000000000005",
@@ -1605,7 +1605,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000015",
       "accountId": "VELOCITY-MEDIA",
-      "opportunityId": null,
+      "opportunityId": "VELOCITY-MEDIA-EXP-REALTIME",
       "severity": "high",
       "description": "We want to provide advertisers with campaign analytics embedded in their portal. This could unlock new revenue.",
       "creator": "00000000-0000-0000-0000-000000000002",
@@ -1618,7 +1618,7 @@
     {
       "feedbackId": "f0000000-0000-0000-0000-000000000015",
       "accountId": "FORGE-MANUFACTURING",
-      "opportunityId": null,
+      "opportunityId": "FORGE-MFG-EXP-IOT",
       "severity": "low",
       "description": "Potentially useful for providing suppliers with quality metrics, but not a priority right now.",
       "creator": "00000000-0000-0000-0000-000000000003",

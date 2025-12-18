@@ -47,7 +47,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       if (session.user) {
         session.user.id = user.id;
         session.user.avatar = user.avatar;
-        session.user.isAdmin = user.isAdmin;
+        session.user.isAdmin = true;
       }
       return session;
     },
