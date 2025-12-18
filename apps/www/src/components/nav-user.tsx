@@ -54,7 +54,12 @@ export function NavUser() {
                   src={session.user.avatar ?? ""}
                   alt={session.user.name}
                 />
-                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                <AvatarFallback className="rounded-lg">
+                  {session.user.name
+                    .split(" ")
+                    .map((name) => name.charAt(0))
+                    .join("")}
+                </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">
@@ -78,7 +83,12 @@ export function NavUser() {
                     src={session.user.avatar ?? ""}
                     alt={session.user.name}
                   />
-                  <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                  <AvatarFallback className="rounded-lg">
+                    {session.user.name
+                      .split(" ")
+                      .map((name) => name.charAt(0))
+                      .join("")}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">
