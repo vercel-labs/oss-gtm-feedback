@@ -58,7 +58,7 @@
     },
     {
       "id": "transformations",
-      "name": "Transformations & Modeling",
+      "name": "Transformation Modeling",
       "slug": "transformations",
       "description": "Data transformations, dbt integration, and semantic modeling.",
       "firehoseChannel": null
@@ -79,7 +79,7 @@
     },
     {
       "id": "access-management",
-      "name": "User & Access Management",
+      "name": "Access Management",
       "slug": "access-management",
       "description": "SSO, RBAC, team management, and permissions.",
       "firehoseChannel": null
