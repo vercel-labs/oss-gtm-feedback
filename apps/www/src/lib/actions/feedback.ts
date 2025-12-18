@@ -1,6 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { start } from "workflow/api";
 import { z } from "zod";
 import { zfd } from "zod-form-data";
@@ -10,7 +11,6 @@ import { entityAdminActionClient } from "@/lib/actions/clients/entity-admin";
 import { db } from "@feedback/db";
 import { feedback } from "@feedback/db/schema";
 import { followFeedback, unfollowFeedback } from "@/lib/followers";
-import { updateFeedbackTags, updateTags } from "@/lib/update-tags";
 import { newFeedbackWorkflow } from "@/workflows/feedback/new-feedback";
 import { updateFeedbackWorkflow } from "@/workflows/feedback/update-feedback";
 import { redis } from "@feedback/redis";
@@ -122,7 +122,7 @@ const updateLinearUrlInputSchema = zfd.formData({
 export const updateFeedbackLinearUrl = authActionClient
   .metadata({ actionName: "updateFeedbackLinearUrl", entity: "feedback" })
   .inputSchema(updateLinearUrlInputSchema)
-  .action(async ({ parsedInput, ctx: { user } }) => {
+  .action(async ({ parsedInput }) => {
     const { feedbackId, linearUrl } = parsedInput;
 
     const [updatedFeedback] = await db
@@ -136,15 +136,7 @@ export const updateFeedbackLinearUrl = authActionClient
         areaIds: feedback.areaIds,
       });
 
-    // Update feedback-related cache tags
-    updateFeedbackTags(
-      updatedFeedback.id,
-      updatedFeedback.slug ?? undefined,
-      updatedFeedback.areaIds ?? undefined,
-    );
-
-    // Update user-specific feedback cache
-    updateTags([`feedback-${user.id}`]);
+    revalidatePath(`/requests/${updatedFeedback.slug}`);
 
     return { success: true, data: updatedFeedback };
   });
@@ -192,7 +184,7 @@ const updateFeedbackInputSchema = zfd.formData({
 export const updateFeedback = entityAdminActionClient
   .metadata({ actionName: "updateFeedback", entity: "feedback" })
   .inputSchema(updateFeedbackInputSchema)
-  .action(async ({ parsedInput, ctx: { user } }) => {
+  .action(async ({ parsedInput }) => {
     const { feedbackId, ...updateData } = parsedInput;
 
     // Get old feedback to compare area changes
@@ -212,28 +204,12 @@ export const updateFeedback = entityAdminActionClient
       .where(eq(feedback.id, feedbackId))
       .returning({ slug: feedback.slug, areaIds: feedback.areaIds });
 
-    // Update feedback-related cache tags for new state
-    updateFeedbackTags(
-      feedbackId,
-      updated.slug ?? undefined,
-      updated.areaIds ?? undefined,
-    );
+    // Revalidate paths
+    revalidatePath(`/requests/${updated.slug}`);
 
-    // If areas changed, also update old area cache tags
-    if (oldFeedback?.areaIds) {
-      const oldAreaTags = oldFeedback.areaIds.map(
-        (areaId) => `feedback-area-${areaId}`,
-      );
-      updateTags(oldAreaTags);
-    }
-
-    // If slug changed, update old slug cache
     if (oldFeedback?.slug && oldFeedback.slug !== updated.slug) {
-      updateTags([`feedback-slug-${oldFeedback.slug}`]);
+      revalidatePath(`/requests/${oldFeedback.slug}`);
     }
-
-    // Update user-specific feedback cache
-    updateTags([`feedback-${user.id}`]);
 
     // Start workflow to update embedding if title or description changed
     if (updateData.title || updateData.description) {
@@ -271,18 +247,10 @@ export const followFeedbackItem = authActionClient
 
     await followFeedback(feedbackId, user.id);
 
-    // Update feedback-related cache tags
     const feedbackItem = await getFeedbackItemBySlugOrId({ id: feedbackId });
-    if (feedbackItem) {
-      updateFeedbackTags(
-        feedbackItem.id,
-        feedbackItem.slug ?? undefined,
-        feedbackItem.areaIds ?? undefined,
-      );
+    if (feedbackItem?.slug) {
+      revalidatePath(`/requests/${feedbackItem.slug}`);
     }
-
-    // Update user-specific feedback cache
-    updateTags([`feedback-${user.id}`]);
 
     return { success: true };
   });
@@ -310,14 +278,9 @@ export const acceptRelatedFeedback = entityAdminActionClient
     // Remove from Redis
     await redis.del(`related-feedback:${feedbackId}`);
 
-    // Update cache tags
     const feedbackItem = await getFeedbackItemBySlugOrId({ id: feedbackId });
-    if (feedbackItem) {
-      updateFeedbackTags(
-        feedbackItem.id,
-        feedbackItem.slug ?? undefined,
-        feedbackItem.areaIds ?? undefined,
-      );
+    if (feedbackItem?.slug) {
+      revalidatePath(`/requests/${feedbackItem.slug}`);
     }
 
     return { success: true };
@@ -335,18 +298,10 @@ export const unfollowFeedbackItem = authActionClient
 
     await unfollowFeedback(feedbackId, user.id);
 
-    // Update feedback-related cache tags
     const feedbackItem = await getFeedbackItemBySlugOrId({ id: feedbackId });
-    if (feedbackItem) {
-      updateFeedbackTags(
-        feedbackItem.id,
-        feedbackItem.slug ?? undefined,
-        feedbackItem.areaIds ?? undefined,
-      );
+    if (feedbackItem?.slug) {
+      revalidatePath(`/requests/${feedbackItem.slug}`);
     }
-
-    // Update user-specific feedback cache
-    updateTags([`feedback-${user.id}`]);
 
     return { success: true };
   });
@@ -376,14 +331,9 @@ export const removeRelatedFeedback = authActionClient
     // Remove from Redis, if present
     await redis.del(`related-feedback:${feedbackId}`);
 
-    // Update cache tags
     const feedbackItem = await getFeedbackItemBySlugOrId({ id: feedbackId });
-    if (feedbackItem) {
-      updateFeedbackTags(
-        feedbackItem.id,
-        feedbackItem.slug ?? undefined,
-        feedbackItem.areaIds ?? undefined,
-      );
+    if (feedbackItem?.slug) {
+      revalidatePath(`/requests/${feedbackItem.slug}`);
     }
 
     // Analytics

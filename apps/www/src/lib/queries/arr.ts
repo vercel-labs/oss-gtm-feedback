@@ -5,9 +5,6 @@ import { arrayContains, inArray } from "drizzle-orm";
 import { db } from "@feedback/db";
 
 export async function getAccountArr(accountId: string): Promise<number> {
-  // "use cache";
-  // cacheTag(`arr-account-${accountId}`);
-
   if (!accountId) return 0;
 
   const entries = await db.query.entries.findMany({
@@ -28,9 +25,6 @@ export async function getAccountArr(accountId: string): Promise<number> {
 }
 
 export async function getAreaArr(areaId: string): Promise<number> {
-  // "use cache";
-  // cacheTag(`arr-area-${areaId}`);
-
   if (!areaId) return 0;
 
   const feedbackItems = await db.query.feedback.findMany({
@@ -67,9 +61,6 @@ export async function getAreaArr(areaId: string): Promise<number> {
 }
 
 export async function getFeedbackArr(feedbackId: string): Promise<number> {
-  // "use cache";
-  // cacheTag(`arr-feedback-${feedbackId}`);
-
   const entries = await db.query.entries.findMany({
     where: (entries, { eq }) => eq(entries.feedbackId, feedbackId),
   });
@@ -91,9 +82,6 @@ export async function getFeedbackArr(feedbackId: string): Promise<number> {
 }
 
 export async function getEntryArr(entryId: string): Promise<number> {
-  // "use cache";
-  // cacheTag(`arr-entry-${entryId}`);
-
   const entry = await db.query.entries.findFirst({
     where: (entries, { eq }) => eq(entries.id, entryId),
   });

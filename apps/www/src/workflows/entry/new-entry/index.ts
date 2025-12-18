@@ -1,6 +1,6 @@
+import { revalidatePath } from "next/cache";
 import { trackEvent } from "../../shared/track-event";
 import { getFirehoseData } from "./steps/get-firehose-data";
-import { revalidateEntryCache } from "./steps/revalidate-cache";
 import { sendFirehoseSlackMessage } from "./steps/send-slack-message";
 
 type Args = {
@@ -19,7 +19,7 @@ export async function newEntryWorkflow(args: Args) {
 
   // Fan out to multiple steps in parallel
   await Promise.all([
-    revalidateEntryCache(args),
+    revalidatePath(`/requests/${args.feedbackSlug}`),
     trackEvent({ ...args, type: "new-entry" }),
   ]);
 

@@ -8,7 +8,6 @@ import { zfd } from "zod-form-data";
 import { db } from "@feedback/db";
 import { areas } from "@feedback/db/schema";
 import { SERVER_ENV } from "@/lib/env.server";
-import { updateTags } from "@/lib/update-tags";
 import { generateSlug } from "@/lib/utils";
 
 import { ActionError } from "./clients";
@@ -93,7 +92,6 @@ export const createArea = authActionClient
       })
       .returning();
 
-    updateTags(["all-areas"], true);
     revalidatePath("/areas");
 
     return { success: true, area: newArea[0] };
@@ -140,7 +138,7 @@ export const updateArea = authActionClient
       }
     }
 
-    const updatedArea = await db
+    await db
       .update(areas)
       .set({
         name,
@@ -151,10 +149,6 @@ export const updateArea = authActionClient
       .where(eq(areas.id, id))
       .returning();
 
-    updateTags(
-      ["all-areas", `area-${existingArea.slug}`, `area-${slug}`],
-      true,
-    );
     revalidatePath("/areas");
     revalidatePath("/manage/areas");
     revalidatePath(`/areas/${existingArea.slug}`);
@@ -162,7 +156,7 @@ export const updateArea = authActionClient
       revalidatePath(`/areas/${slug}`);
     }
 
-    return { success: true, area: updatedArea[0] };
+    return { success: true };
   });
 
 // Insights feedback action

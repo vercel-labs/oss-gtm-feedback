@@ -1,5 +1,5 @@
 import { FatalError, sleep } from "workflow";
-import { updateFeedbackTags, updateTags } from "@/lib/update-tags";
+import { revalidatePath } from "next/cache";
 
 import { trackEvent } from "../../shared/track-event";
 import { getSlackUserIdByEmail } from "../../shared/slack/get-slack-user-id";
@@ -82,8 +82,8 @@ export async function newFeedbackWorkflow(args: Args) {
 async function revalidateFeedbackCache(args: Args) {
   "use step";
 
-  const { feedbackId, slug, creatorId, areaIds } = args;
+  const { slug } = args;
 
-  updateFeedbackTags(feedbackId, slug, areaIds, true);
-  updateTags([`feedback-${creatorId}`], true);
+  revalidatePath(`/requests/${slug}`);
+  revalidatePath("/requests");
 }

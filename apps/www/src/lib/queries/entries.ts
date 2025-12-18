@@ -13,9 +13,6 @@ export async function getEntries(
   feedbackItemId: string,
   includeAccount: boolean = false,
 ) {
-  // "use cache";
-  // cacheTag(`entries-${feedbackItemId}${includeAccount ? "-with-account" : ""}`);
-
   return db.query.entries.findMany({
     where: (entries, { eq }) => eq(entries.feedbackId, feedbackItemId),
     with: {
@@ -31,9 +28,6 @@ export async function getEntriesByCreator<T extends boolean>(
 ): Promise<
   T extends true ? EntryWithFeedbackAndAccount[] : EntryWithAccount[]
 > {
-  // "use cache";
-  // cacheTag(`entries-${creatorId}`);
-
   return db.query.entries.findMany({
     where: (entries, { eq }) => eq(entries.creator, creatorId),
     with: { account: true, ...(includeFeedback && { feedback: true }) },
@@ -42,9 +36,6 @@ export async function getEntriesByCreator<T extends boolean>(
 }
 
 export async function getRecentEntries(limit: number = 20) {
-  // "use cache";
-  // cacheTag("recent-entries");
-
   return db.query.entries.findMany({
     with: {
       user: true,
@@ -67,12 +58,6 @@ export async function getFilteredEntries({
   searchTerm?: string | null;
   sort?: "arr-asc" | "arr-desc" | "created-asc" | "created-desc" | null;
 }) {
-  // "use cache";
-  // Cache based on all filter parameters
-  // cacheTag(
-  //   `entries-filtered-${feedbackId}-${severity || "none"}-${searchTerm || "none"}-${sort || "none"}`,
-  // );
-
   // Build filters array
   const filters: SQL<unknown>[] = [eq(entries.feedbackId, feedbackId)];
 

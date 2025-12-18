@@ -13,11 +13,6 @@ export async function getFeedbackItemBySlugOrId({
   slug?: string;
   id?: string;
 }) {
-  // "use cache";
-
-  // const cacheKey = slug ? `feedback-slug-${slug}` : `feedback-id-${id}`;
-  // cacheTag(cacheKey);
-
   if (slug) {
     return db.query.feedback.findFirst({
       where: (feedback, { eq }) => eq(feedback.slug, slug),
@@ -34,27 +29,18 @@ export async function getFeedbackItemBySlugOrId({
 }
 
 export async function getFeedbackByCreator(creatorId: string) {
-  // "use cache";
-  // cacheTag(`feedback-${creatorId}`);
-
   return db.query.feedback.findMany({
     where: (feedback, { eq }) => eq(feedback.creator, creatorId),
   });
 }
 
 export async function getFeedbackByArea(areaId: string) {
-  // "use cache";
-  // cacheTag(`feedback-area-${areaId}`);
-
   return db.query.feedback.findMany({
     where: (feedback) => arrayContains(feedback.areaIds, [areaId]),
   });
 }
 
 export async function getFeedbackWithEntriesCount(slug: string) {
-  // "use cache";
-  // cacheTag(`feedback-metadata-${slug}`);
-
   const feedbackItem = await db.query.feedback.findFirst({
     where: (feedback, { eq }) => eq(feedback.slug, slug),
   });
@@ -88,14 +74,6 @@ export async function getTopSubmitters({
   "use server";
 
   await connection();
-
-  // "use cache";
-
-  // const tags = ["top-submitters"];
-  // if (feedbackItemId) tags.push(`top-submitters-feedback-${feedbackItemId}`);
-  // if (daysAgo) tags.push(`top-submitters-days-${daysAgo}`);
-
-  // cacheTag(...tags);
 
   // Get all entries with user data, filtered by criteria
   const entries = await db.query.entries.findMany({
@@ -152,9 +130,6 @@ export async function getTopSubmitters({
 }
 
 export async function getRecentFeedback(limit: number = 20) {
-  // "use cache";
-  // cacheTag("recent-feedback");
-
   return db.query.feedback.findMany({
     orderBy: (feedback, { desc }) => [desc(feedback.createdAt)],
     limit,

@@ -2,7 +2,7 @@
 
 import { del, put } from "@vercel/blob";
 import { eq } from "drizzle-orm";
-import { updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { zfd } from "zod-form-data";
 
 import { authActionClient } from "@/lib/actions/clients/auth";
@@ -42,7 +42,7 @@ export const uploadAvatar = authActionClient
         })
         .where(eq(users.id, user.id));
 
-      updateTag(`user-${user.id}`);
+      revalidatePath(`/user/${user.id}`);
 
       return {
         success: true,
@@ -73,7 +73,7 @@ export const removeAvatar = authActionClient
         })
         .where(eq(users.id, user.id));
 
-      updateTag(`user-${user.id}`);
+      revalidatePath(`/user/${user.id}`);
 
       return { success: true };
     } catch (error) {

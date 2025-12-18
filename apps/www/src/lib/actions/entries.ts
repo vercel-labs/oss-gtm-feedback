@@ -12,7 +12,6 @@ import { db } from "@feedback/db";
 import { entries, severityEnum } from "@feedback/db/schema";
 import { followFeedback } from "@/lib/followers";
 import { redis } from "@feedback/redis";
-import { updateEntryTags, updateTags } from "@/lib/update-tags";
 import { newEntryWorkflow } from "@/workflows/entry/new-entry";
 import { processCustomerEntry } from "@/workflows/process-customer-entry";
 
@@ -131,13 +130,8 @@ export const createNewCustomerEntry = authActionClient
       // Get feedback item to get slug for workflow
       const feedbackItem = await getFeedbackItemBySlugOrId({ id: feedbackId });
 
-      // Update all related cache tags
-      updateEntryTags(feedbackId, user.id, newEntry.id, accountId);
-
-      // Update feedback metadata cache
+      // Revalidate the feedback detail page to show the new entry
       if (feedbackItem?.slug) {
-        updateTags([`feedback-metadata-${feedbackItem.slug}`]);
-        // revalidate the feedback detail page to show the new entry
         revalidatePath(`/requests/${feedbackItem.slug}`);
       }
 
@@ -202,7 +196,7 @@ export const createNewCustomerEntry = authActionClient
 export const updateEntry = entityAdminActionClient
   .metadata({ actionName: "updateEntry", entity: "entry" })
   .inputSchema(updateEntryInputSchema)
-  .action(async ({ parsedInput, ctx: { user } }) => {
+  .action(async ({ parsedInput }) => {
     const updated = await db
       .update(entries)
       .set({
@@ -217,13 +211,14 @@ export const updateEntry = entityAdminActionClient
       })
       .then((rows) => rows[0]);
 
-    // Update all related cache tags
-    updateEntryTags(
-      updated.feedbackId,
-      user.id,
-      parsedInput.entryId,
-      updated.accountId,
-    );
+    // Get feedback item to get slug for revalidation
+    const feedbackItem = await getFeedbackItemBySlugOrId({
+      id: updated.feedbackId,
+    });
+
+    if (feedbackItem?.slug) {
+      revalidatePath(`/requests/${feedbackItem.slug}`);
+    }
 
     return { success: true };
   });
@@ -231,7 +226,7 @@ export const updateEntry = entityAdminActionClient
 export const deleteEntry = authActionClient
   .metadata({ actionName: "deleteEntry", entity: "entry" })
   .inputSchema(deleteEntryInputSchema)
-  .action(async ({ parsedInput, ctx: { user } }) => {
+  .action(async ({ parsedInput }) => {
     const deleted = await db
       .delete(entries)
       .where(eq(entries.id, parsedInput.entryId))
@@ -241,22 +236,13 @@ export const deleteEntry = authActionClient
       })
       .then((rows) => rows[0]);
 
-    // Get feedback item to get slug for metadata cache invalidation
+    // Get feedback item to get slug for revalidation
     const feedbackItem = await getFeedbackItemBySlugOrId({
       id: deleted.feedbackId,
     });
 
-    // Update all related cache tags
-    updateEntryTags(
-      deleted.feedbackId,
-      user.id,
-      parsedInput.entryId,
-      deleted.accountId,
-    );
-
-    // Update feedback metadata cache
     if (feedbackItem?.slug) {
-      updateTags([`feedback-metadata-${feedbackItem.slug}`]);
+      revalidatePath(`/requests/${feedbackItem.slug}`);
     }
 
     return { success: true };
