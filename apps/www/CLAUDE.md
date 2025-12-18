@@ -83,11 +83,19 @@ This is a Next.js 16 application for GTM feedback collection and reporting. It u
 
 ### Environment Variables Required
 - `DATABASE_URL` - PostgreSQL connection string (Neon)
+- `AUTH_SECRET` - NextAuth secret for JWT signing
+- `BLOB_READ_WRITE_TOKEN` - Vercel Blob storage token
+
+For authentication, at least one of Okta or Google must be provided.
+
+For using Okta, pass these environmental variables:
 - `AUTH_OKTA_CLIENT_ID` - Okta OAuth client ID
 - `AUTH_OKTA_SECRET` - Okta OAuth client secret
 - `AUTH_OKTA_ISSUER` - Okta issuer URL
-- `AUTH_SECRET` - NextAuth secret for JWT signing
-- `BLOB_READ_WRITE_TOKEN` - Vercel Blob storage token
+
+For using Google, pass these environmental variables:
+- `AUTH_GOOGLE_CLIENT_ID` - Google OAuth client ID
+- `AUTH_GOOGLE_SECRET` - Google OAuth client secret
 
 ### TypeScript Configuration
 - Strict mode enabled, targeting ES2017

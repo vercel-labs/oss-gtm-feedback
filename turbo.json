@@ -44,6 +44,8 @@
         "AUTH_OKTA_CLIENT_ID",
         "AUTH_OKTA_ISSUER",
         "AUTH_OKTA_SECRET",
+        "AUTH_GOOGLE_CLIENT_ID",
+        "AUTH_GOOGLE_SECRET",
         "AUTH_SECRET",
         "EXTERNAL_API_VERIFICATION",
         "OPENAI_API_KEY",
