@@ -6,7 +6,6 @@ import { useSelectedLayoutSegments } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Fragment } from "react/jsx-runtime";
 
-import { productAreas } from "@/components/nav-links";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -16,6 +15,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { useAccount } from "@/hooks/use-account";
+import { useProductAreas } from "@/hooks/use-product-areas";
 import { useUser } from "@/hooks/use-user";
 
 function toTitle(value: string | null | undefined): string {
@@ -46,13 +46,15 @@ export function DynamicBreadcrumbs() {
     root === "user" && child ? child : null,
   );
 
+  const { areas } = useProductAreas();
+
   let items: Array<{ label: string; href?: string }> = [];
 
   switch (root) {
     case "areas":
       items.push({ label: "Product Areas", href: "/areas" });
       if (child) {
-        const area = productAreas.find((p) => p.href === child);
+        const area = areas.find((p) => p.slug === child);
         items.push({ label: area?.name ?? toTitle(child) });
       }
       break;

@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import type { EntryWithFeedbackAndAccount } from "@feedback/db/types";
 import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 interface EntriesListProps {
   entries: EntryWithFeedbackAndAccount[];
@@ -48,14 +49,22 @@ export function EntriesList({ entries }: EntriesListProps) {
           >
             <div>
               <div className="flex items-center gap-2">
-                <Image
-                  unoptimized
-                  width={24}
-                  height={24}
-                  src={entry.account.logo ?? ""}
-                  alt={entry.account.name}
-                  className="rounded dark:bg-neutral-800"
-                />
+                {entry.account.logo ? (
+                  <Image
+                    unoptimized
+                    width={24}
+                    height={24}
+                    src={entry.account.logo ?? ""}
+                    alt={entry.account.name}
+                    className="rounded dark:bg-neutral-800"
+                  />
+                ) : (
+                  <Avatar className="size-6 rounded">
+                    <AvatarFallback className="font-medium text-xs">
+                      {entry.account.name?.charAt(0).toUpperCase() ?? "?"}
+                    </AvatarFallback>
+                  </Avatar>
+                )}
                 <p className="font-medium dark:text-neutral-100">
                   {entry.account.name}
                 </p>

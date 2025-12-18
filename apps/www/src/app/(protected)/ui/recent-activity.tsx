@@ -27,8 +27,8 @@ const RecentActivityUI = async () => {
   await connection();
 
   const [entries, feedback, productAreas] = await Promise.all([
-    getRecentEntries(),
-    getRecentFeedback(),
+    getRecentEntries(10),
+    getRecentFeedback(10),
     getAllAreas(),
   ]);
 

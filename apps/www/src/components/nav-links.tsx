@@ -31,6 +31,7 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useProductAreas } from "@/hooks/use-product-areas";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -51,37 +52,11 @@ const navLinks = [
   },
 ];
 
-export const productAreas = [
-  { name: "v0", href: "v0" },
-  { name: "Observability", href: "observability" },
-  { name: "Accounts", href: "accounts" },
-  { name: "Platform", href: "platform" },
-  { name: "CDN", href: "cdn" },
-  { name: "CI/CD", href: "ci-cd" },
-  { name: "Finfra / Monetization", href: "finfra" },
-  { name: "Compute", href: "compute" },
-  { name: "Activation", href: "activation" },
-  { name: "Security", href: "security" },
-  { name: "Marketplace", href: "marketplace" },
-  { name: "AI Enablement", href: "ai-enablement" },
-  { name: "Next.js", href: "next" },
-  { name: "Domains", href: "domains" },
-  { name: "DX/Docs", href: "dx" },
-  { name: "Blob", href: "blob" },
-  { name: "Nuxt", href: "nuxt" },
-  { name: "Support", href: "support" },
-  { name: "Microfrontends", href: "microfrontends" },
-  { name: "Acquisition", href: "acquisition" },
-  { name: "Turborepo", href: "turborepo" },
-  { name: "Svelte", href: "svelte" },
-  { name: "Flags", href: "flags" },
-  { name: "Pricing", href: "pricing" },
-  { name: "Nitro", href: "nitro" },
-];
 export default function NavLinks() {
   const activeSegment = useSelectedLayoutSegment();
   const activeSegments = useSelectedLayoutSegments();
   const { isMobile, setOpenMobile } = useSidebar();
+  const { areas } = useProductAreas();
 
   const handleLinkClick = () => {
     if (isMobile) {
@@ -130,20 +105,20 @@ export default function NavLinks() {
             <CollapsibleContent>
               <ScrollArea className="h-[65vh]">
                 <SidebarMenuSub>
-                  {productAreas.map((area) => {
+                  {areas.map((area) => {
                     // When on /areas/[slug], segments = ["areas", slug]
                     const slugSegment = activeSegments?.[1] ?? null;
-                    const isSubActive = slugSegment === area.href;
+                    const isSubActive = slugSegment === area.slug;
 
                     return (
-                      <SidebarMenuSubItem key={area.name}>
+                      <SidebarMenuSubItem key={area.id}>
                         <SidebarMenuSubButton
                           asChild
                           isActive={isSubActive}
                           className="relative"
                         >
                           <Link
-                            href={`/areas/${area.href}`}
+                            href={`/areas/${area.slug}`}
                             className="flex items-center gap-2"
                             onClick={handleLinkClick}
                           >

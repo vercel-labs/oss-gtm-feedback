@@ -65,7 +65,7 @@ export default async function UserProfilePage({
   ]);
 
   const isCurrentUser = session?.user?.id === id;
-  const isHaloUserPage = id === SERVER_ENV.SYSTEM_USER_ID;
+  const isSystemUserPage = id === SERVER_ENV.SYSTEM_USER_ID;
 
   return (
     <PageWrapper className="flex flex-col overflow-hidden bg-sidebar dark:bg-[#0a0a0a] pb-4">
@@ -87,7 +87,7 @@ export default async function UserProfilePage({
           {user.name}
         </h1>
         <div className="flex w-full flex-wrap items-center justify-center gap-2">
-          {!isHaloUserPage && (
+          {!isSystemUserPage && (
             <div className="flex select-none items-center gap-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-typography-secondary dark:text-neutral-300 ring-1 ring-border dark:ring-neutral-700">
               <Blend className="size-4" />
               <span className="font-medium text-xs">
@@ -113,7 +113,7 @@ export default async function UserProfilePage({
           className="space-y-4"
           defaultValue={["entries", "feedback"]}
         >
-          {!isHaloUserPage && (
+          {!isSystemUserPage && (
             <AccordionItem value="entries" className="border-0">
               <AccordionTrigger
                 showChevron={false}
