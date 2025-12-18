@@ -11,21 +11,18 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { wrappedEnabled } from "@/lib/flags";
 import { AIDevtools } from "./ui/ai-devtools";
 
-export default async function ProtectedLayout({
+export default function ProtectedLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const showWrapped = await wrappedEnabled();
-
   return (
     <SidebarProvider>
       {process.env.NODE_ENV === "development" && <AIDevtools />}
       <Suspense fallback={<div className="min-w-64 bg-sidebar" />}>
-        <AppSidebar showWrapped={showWrapped} />
+        <AppSidebar />
       </Suspense>
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-6 rounded-t-xl bg-background">

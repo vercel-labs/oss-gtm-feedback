@@ -16,7 +16,6 @@ import useSharedQueryStates from "@/hooks/use-shared-query-states";
 
 import NavLinks from "./nav-links";
 import { NavUser } from "./nav-user";
-import { WrappedCard } from "./wrapped-card";
 import { Button } from "./ui/button";
 
 function SidebarTriggerButton() {
@@ -39,11 +38,7 @@ function SidebarTriggerButton() {
   );
 }
 
-interface AppSidebarProps extends ComponentProps<typeof Sidebar> {
-  showWrapped?: boolean;
-}
-
-export function AppSidebar({ showWrapped, ...props }: AppSidebarProps) {
+export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>
@@ -70,7 +65,6 @@ export function AppSidebar({ showWrapped, ...props }: AppSidebarProps) {
         <NavLinks />
       </SidebarContent>
       <SidebarFooter>
-        {showWrapped && <WrappedCard />}
         <NavUser />
       </SidebarFooter>
     </Sidebar>

@@ -22,7 +22,6 @@
     "./slack": "./src/agents/slack.ts",
     "./embeddings": "./src/embeddings/index.ts",
     "./area-insights": "./src/agents/area-insights.ts",
-    "./tools/area-insights": "./src/tools/area-insights.ts",
-    "./wrapped": "./src/agents/wrapped.ts"
+    "./tools/area-insights": "./src/tools/area-insights.ts"
   }
 }

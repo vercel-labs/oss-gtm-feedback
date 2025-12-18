@@ -52,7 +52,11 @@
         "SNOWFLAKE_DATA_USER",
         "SNOWFLAKE_DATA_WAREHOUSE",
         "OPENAI_API_KEY",
-        "SYSTEM_USER_ID"
+        "SYSTEM_USER_ID",
+        "CRON_SECRET",
+        "UPSTASH_VECTOR_REST_URL",
+        "UPSTASH_VECTOR_REST_TOKEN",
+        "UPSTASH_VECTOR_REST_READONLY_TOKEN"
       ]
     },
     "lint": {
