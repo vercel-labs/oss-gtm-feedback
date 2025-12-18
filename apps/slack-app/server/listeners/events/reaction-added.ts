@@ -1,5 +1,6 @@
 import type { AllMiddlewareArgs, SlackEventMiddlewareArgs } from "@slack/bolt";
-import { appUrl } from "~/lib/constants";
+import { appUrl } from "@feedback/config/url";
+
 import { slackAppFetch } from "~/lib/fetcher";
 
 const reactionAddedCallback = async ({

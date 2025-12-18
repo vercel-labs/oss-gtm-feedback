@@ -34,7 +34,11 @@
       "!**/.idea",
       "!**/drizzle",
       "!**/.cursor",
-      "!**/.well-known/workflow/**"
+      "!**/.well-known/workflow/**",
+      "!**/.turbo",
+      "!**/.nitro",
+      "!**/.output",
+      "!**/.slack"
     ]
   },
   "linter": {

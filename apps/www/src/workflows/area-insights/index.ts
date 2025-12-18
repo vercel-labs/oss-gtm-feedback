@@ -1,7 +1,10 @@
+import { createLogger } from "@feedback/config/logger";
 import { SERVER_ENV } from "@/lib/env.server";
 
 import { getAllProductAreas } from "../shared/get-all-product-areas";
 import { generateAreaInsightsStep } from "./steps/generate-area-insights";
+
+const logger = createLogger("area-insights-cron");
 
 /**
  * Workflow to regenerate area insights for all product areas.
@@ -10,7 +13,7 @@ import { generateAreaInsightsStep } from "./steps/generate-area-insights";
 export async function generateAllAreaInsightsWorkflow() {
   "use workflow";
 
-  console.log("[Area Insights Cron] Starting daily insights regeneration...");
+  logger.info("Starting daily insights regeneration...");
 
   const areas = await getAllProductAreas();
   const areasWithSlugs = areas.filter(
@@ -18,12 +21,13 @@ export async function generateAllAreaInsightsWorkflow() {
       typeof area.slug === "string" && area.slug.length > 0,
   );
 
-  console.log(
-    `[Area Insights Cron] Found ${areasWithSlugs.length} areas with slugs (out of ${areas.length} total)`,
-  );
+  logger.info("Found areas to process", {
+    withSlugs: areasWithSlugs.length,
+    total: areas.length,
+  });
 
   if (areasWithSlugs.length === 0) {
-    console.log("[Area Insights Cron] No areas to process, exiting.");
+    logger.info("No areas to process, exiting.");
     return {
       status: "success",
       processedCount: 0,
@@ -39,15 +43,15 @@ export async function generateAllAreaInsightsWorkflow() {
           slug: area.slug,
           userId,
         });
-        console.log(
-          `[Area Insights Cron] ${area.slug}: ${result.success ? "success" : "failed"} (${result.durationMs}ms)`,
-        );
+        logger.info(`Processed area: ${area.slug}`, {
+          success: result.success,
+          durationMs: result.durationMs,
+        });
         return result;
       } catch (error) {
-        console.error(
-          `[Area Insights Cron] Unexpected error for ${area.slug}:`,
-          error,
-        );
+        logger.error(`Unexpected error for ${area.slug}`, {
+          error: error instanceof Error ? error.message : "Unknown error",
+        });
         return {
           success: false,
           slug: area.slug,
@@ -62,14 +66,15 @@ export async function generateAllAreaInsightsWorkflow() {
   const successful = results.filter((r) => r.success);
   const failed = results.filter((r) => !r.success);
 
-  console.log(
-    `[Area Insights Cron] Complete: ${successful.length} succeeded, ${failed.length} failed`,
-  );
+  logger.info("Insights regeneration complete", {
+    succeeded: successful.length,
+    failed: failed.length,
+  });
 
   if (failed.length > 0) {
-    console.log(
-      `[Area Insights Cron] Failed slugs: ${failed.map((r) => r.slug).join(", ")}`,
-    );
+    logger.warn("Some areas failed", {
+      failedSlugs: failed.map((r) => r.slug),
+    });
   }
 
   return {

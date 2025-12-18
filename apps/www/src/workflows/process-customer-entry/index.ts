@@ -10,7 +10,7 @@ import { sendSlackDm } from "../shared/send-slack-dm";
 import { getFeedbackMetadata } from "../feedback/new-feedback/steps/get-feedback-metadata";
 import { getCreatorEmail } from "../feedback/new-feedback/steps/get-creator-email";
 import { getSlackUserIdByEmail } from "../shared/slack/get-slack-user-id";
-import { getBaseUrl } from "@/lib/get-base-url";
+import { appUrl } from "@feedback/config/url";
 import { deleteUnprocessedEntryStep } from "./steps";
 import { generateDmMessage } from "./steps/generate-dm-message";
 import { generateEntryMatchApprovalMessage } from "./steps/generate-entry-match-approval-message";
@@ -142,7 +142,7 @@ export async function processCustomerEntry(args: Args) {
 
         if (slackUserId) {
           const feedbackMetadata = await getFeedbackMetadata(feedbackId);
-          const baseUrl = getBaseUrl();
+          const baseUrl = appUrl;
           const feedbackUrl = feedbackMetadata?.slug
             ? `${baseUrl}/requests/${feedbackMetadata.slug}`
             : `${baseUrl}/requests/${feedbackId}`;
@@ -170,7 +170,7 @@ export async function processCustomerEntry(args: Args) {
       if (slackUserId && matchResult.feedbackId) {
         // Get feedback slug for URL
         const slug = await getFeedbackSlug(matchResult.feedbackId);
-        const baseUrl = getBaseUrl();
+        const baseUrl = appUrl;
         const feedbackUrl = slug
           ? `${baseUrl}/requests/${slug}`
           : `${baseUrl}/requests/${matchResult.feedbackId}`;
@@ -401,7 +401,7 @@ export async function processCustomerEntry(args: Args) {
         matchResult.confidence >= AUTO_MATCH_THRESHOLD;
 
       if (slackUserId && !wasApprovalFlow && !wasHighConfidenceAutoAdd) {
-        const baseUrl = getBaseUrl();
+        const baseUrl = appUrl;
         const feedbackUrl = feedbackMetadata?.slug
           ? `${baseUrl}/requests/${feedbackMetadata.slug}`
           : `${baseUrl}/requests/${feedbackId}`;

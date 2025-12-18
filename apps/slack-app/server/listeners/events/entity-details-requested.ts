@@ -1,7 +1,7 @@
 import type { AllMiddlewareArgs, SlackEventMiddlewareArgs } from "@slack/bolt";
 import type { EntityMetadata } from "@slack/web-api";
+import { appUrl } from "@feedback/config/url";
 
-import { appUrl } from "~/lib/constants";
 import { slackAppFetch } from "~/lib/fetcher";
 import { EXTERNAL_REF_TYPES } from "~/lib/slack/parse-url";
 import { buildEntityMetadata } from "~/lib/slack/ui/flexpane";

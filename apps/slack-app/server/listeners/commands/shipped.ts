@@ -2,7 +2,7 @@ import type {
   AllMiddlewareArgs,
   SlackCommandMiddlewareArgs,
 } from "@slack/bolt";
-import { appUrl } from "~/lib/constants";
+import { appUrl } from "@feedback/config/url";
 
 import { slackAppFetch } from "~/lib/fetcher";
 import { parseGtmFeedbackUrl } from "~/lib/slack/parse-url";

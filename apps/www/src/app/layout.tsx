@@ -15,6 +15,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { CLIENT_ENV } from "@/lib/env.client";
+import { appUrl } from "@feedback/config/url";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
   metadataBase:
     process.env.NODE_ENV === "development"
       ? new URL("http://localhost:3000")
-      : new URL(CLIENT_ENV.NEXT_PUBLIC_SITE_URL),
+      : new URL(appUrl),
   openGraph: {
     title: {
       template: "%s | gtm/feedback",

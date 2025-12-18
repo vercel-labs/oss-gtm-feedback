@@ -3,6 +3,34 @@ import { SERVER_ENV } from "../../env.server";
 import type { Handler } from ".";
 
 /**
+ * Internal Slack-to-Web App Verification
+ *
+ * This module validates requests from the Slack app to the web app's internal
+ * API endpoints using a shared secret token.
+ *
+ * ## Security Model
+ *
+ * The Slack app and web app share a secret token (SLACK_APP_VERIFICATION) that
+ * authenticates internal API calls. This prevents external sources from calling
+ * internal endpoints that should only be accessible to the Slack app.
+ *
+ * - Sender (apps/slack-app/server/lib/fetcher.ts): Attaches the header
+ * - Receiver (this file): Validates the header value
+ *
+ * ## Usage
+ *
+ * Wrap your API route handler with `withSlackVerification` or `slackHandler`:
+ *
+ * ```ts
+ * export const POST = slackHandler(async (request) => {
+ *   // your handler logic - only runs if verification passes
+ * });
+ * ```
+ *
+ * @see apps/slack-app/server/lib/fetcher.ts for the request sender
+ */
+
+/**
  * Validates the x-slack-app-verification header and returns an error response if invalid.
  * Returns null if validation passes.
  */
@@ -48,7 +76,7 @@ export function withSlackVerification(handler: Handler) {
 
 /**
  * Creates a POST handler with Slack verification.
- * Usage: export const POST = createSlackHandler(async (request) => { ... });
+ * Usage: export const POST = slackHandler(async (request) => { ... });
  */
 export function slackHandler(handler: Handler) {
   return withSlackVerification(handler);

@@ -1,5 +1,5 @@
 import { SERVER_ENV } from "@/lib/env.server";
-import { getBaseUrl } from "@/lib/get-base-url";
+import { appUrl } from "@feedback/config/url";
 import type { FeedbackItem, Entry } from "@feedback/db/types";
 import type { ProductAreaMetric } from "./get-product-area-metrics";
 
@@ -27,7 +27,7 @@ export async function sendSlackDigestMessage({
 }) {
   "use step";
 
-  const baseUrl = getBaseUrl();
+  const baseUrl = appUrl;
   const periodStartStr = periodStart.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",

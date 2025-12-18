@@ -1,5 +1,5 @@
 import { shippedNotificationAgent } from "@feedback/ai/slack";
-import { getBaseUrl } from "@/lib/get-base-url";
+import { appUrl } from "@feedback/config/url";
 
 export async function generateShippedNotification(
   feedbackTitle: string,
@@ -7,7 +7,7 @@ export async function generateShippedNotification(
 ): Promise<string> {
   "use step";
 
-  const baseUrl = getBaseUrl();
+  const baseUrl = appUrl;
   const feedbackUrl = `${baseUrl}/requests/${feedbackSlugOrId}`;
 
   const aiResult = await shippedNotificationAgent.generate({

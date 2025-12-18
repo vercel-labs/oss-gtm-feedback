@@ -1,5 +1,6 @@
 import type { AllMiddlewareArgs, SlackViewMiddlewareArgs } from "@slack/bolt";
-import { appUrl } from "~/lib/constants";
+import { appUrl } from "@feedback/config/url";
+
 import { slackAppFetch } from "~/lib/fetcher";
 
 const feedbackViewCallback = async ({

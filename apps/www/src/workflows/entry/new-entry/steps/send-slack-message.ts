@@ -5,7 +5,7 @@ import type {
   SfdcAccount,
 } from "@feedback/db/types";
 import { SERVER_ENV } from "@/lib/env.server";
-import { getBaseUrl } from "@/lib/get-base-url";
+import { appUrl } from "@feedback/config/url";
 
 const formatSeverity = (severity: string): string => {
   const severityMap: Record<string, string> = {
@@ -62,7 +62,7 @@ export async function sendFirehoseSlackMessage(
     };
   }
 
-  const entryUrl = `${getBaseUrl()}/requests/${feedbackItem.slug}?eid=${entry.id}`;
+  const entryUrl = `${appUrl}/requests/${feedbackItem.slug}?eid=${entry.id}`;
 
   // build work object metadata
   const metadata = {

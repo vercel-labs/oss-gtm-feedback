@@ -3,7 +3,8 @@ import type {
   BlockButtonAction,
   SlackActionMiddlewareArgs,
 } from "@slack/bolt";
-import { appUrl } from "~/lib/constants";
+import { appUrl } from "@feedback/config/url";
+
 import { slackAppFetch } from "~/lib/fetcher";
 
 export const feedbackApprovalCallback = async ({

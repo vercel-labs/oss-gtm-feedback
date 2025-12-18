@@ -1,4 +1,6 @@
 import type { EntityMetadata } from "@slack/web-api";
+import { appUrl } from "@feedback/config/url";
+
 import { EXTERNAL_REF_TYPES } from "../parse-url";
 import {
   formatARR,
@@ -7,8 +9,6 @@ import {
   type CustomField,
   createCustomField,
 } from "./work-objects";
-
-const PROD_URL = process.env.NEXT_PUBLIC_SITE_URL;
 
 export function buildEntityMetadata(data: {
   type: string;
@@ -77,7 +77,7 @@ export function buildEntityMetadata(data: {
     }
 
     return {
-      url: `${PROD_URL}/requests/${data.slug}`,
+      url: `${appUrl}/requests/${data.slug}`,
       entity_type: "slack#/entities/content_item",
       external_ref: { id: data.id, type: EXTERNAL_REF_TYPES.feedback },
       entity_payload: {
@@ -91,8 +91,8 @@ export function buildEntityMetadata(data: {
 
   if (data.type === "entry") {
     const entryUrl = data.feedbackSlug
-      ? `${PROD_URL}/requests/${data.feedbackSlug}?eid=${data.id}`
-      : `${PROD_URL}/requests`;
+      ? `${appUrl}/requests/${data.feedbackSlug}?eid=${data.id}`
+      : `${appUrl}/requests`;
 
     const fields: Record<string, { value: string }> = {
       description: { value: data.description || "No description" },
@@ -127,7 +127,7 @@ export function buildEntityMetadata(data: {
     }
 
     if (data.feedbackTitle && data.feedbackSlug) {
-      const feedbackUrl = `${PROD_URL}/requests/${data.feedbackSlug}`;
+      const feedbackUrl = `${appUrl}/requests/${data.feedbackSlug}`;
       customFields.push({
         key: "feature_request",
         label: "Feature Request",
@@ -181,7 +181,7 @@ export function buildEntityMetadata(data: {
       ];
       data.topFeatureRequests.forEach((request, index) => {
         if (request?.title && request?.slug) {
-          const feedbackUrl = `${PROD_URL}/requests/${request.slug}`;
+          const feedbackUrl = `${appUrl}/requests/${request.slug}`;
           customFields.push({
             key: `top_request_${index}`,
             label: labels[index] || medals[index] || "",
@@ -194,7 +194,7 @@ export function buildEntityMetadata(data: {
     }
 
     return {
-      url: `${PROD_URL}/areas/${data.slug}`,
+      url: `${appUrl}/areas/${data.slug}`,
       entity_type: "slack#/entities/content_item",
       external_ref: { id: data.id, type: EXTERNAL_REF_TYPES.area },
       entity_payload: {
@@ -255,7 +255,7 @@ export function buildEntityMetadata(data: {
     }
 
     return {
-      url: `${PROD_URL}/accounts/${data.id}`,
+      url: `${appUrl}/accounts/${data.id}`,
       entity_type: "slack#/entities/content_item",
       external_ref: { id: data.id, type: EXTERNAL_REF_TYPES.account },
       entity_payload: {

@@ -2,6 +2,7 @@ import { ImageResponse } from "@vercel/og";
 import type { NextRequest } from "next/server";
 
 import { font, IMAGE_OPTIONS } from "@/components/og-card";
+import { appUrl } from "@feedback/config/url";
 
 export function generateStaticParams() {
   return [
@@ -41,7 +42,7 @@ export async function GET(
 
       {/* url watermark at bottom */}
       <div tw="flex text-2xl text-gray-600 mt-6" style={font("Geist Mono")}>
-        {process.env.NEXT_PUBLIC_SITE_URL}
+        {appUrl}
       </div>
 
       {/* route watermark */}

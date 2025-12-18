@@ -27,9 +27,9 @@ npx tsc --noEmit
 
 ## Architecture Overview
 
-This is a Next.js 15 application for GTM feedback collection and reporting at Vercel. It uses:
+This is a Next.js 16 application for GTM feedback collection and reporting. It uses:
 
-- **Next.js 15** with App Router and Turbopack for the framework
+- **Next.js 16** with App Router and Turbopack for the framework
 - **NextAuth v5** with Okta for authentication
 - **Drizzle ORM** with PostgreSQL (Neon) for database
 - **Vercel Blob** for image storage

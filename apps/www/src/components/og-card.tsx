@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ImageResponseOptions } from "@vercel/og";
+import { appUrl } from "@feedback/config/url";
 
 const fontsDir = join(process.cwd(), "fonts");
 
@@ -67,7 +68,7 @@ export function OgCard({ title, subtitle, label, route }: OgCardProps) {
           </div>
         </div>
         <div tw="flex text-xl text-gray-600" style={font("Geist Mono")}>
-          {process.env.NEXT_PUBLIC_SITE_URL}
+          {appUrl}
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { createHook } from "workflow";
-import { getBaseUrl } from "@/lib/get-base-url";
+import { appUrl } from "@feedback/config/url";
 import { trackEvent } from "../shared/track-event";
 import { getSlackUserEmail } from "../shared/slack/get-slack-user-email";
 import { getSlackMessages } from "../shared/slack/get-messages";
@@ -89,7 +89,7 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
   ) {
     // Match found - get slug and return feedback link
     const slug = await getFeedbackSlug(matchResult.feedbackId);
-    const baseUrl = getBaseUrl();
+    const baseUrl = appUrl;
     const feedbackUrl = slug
       ? `${baseUrl}/requests/${slug}`
       : `${baseUrl}/requests/${matchResult.feedbackId}`;
@@ -208,7 +208,7 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
       },
     });
 
-    const baseUrl = getBaseUrl();
+    const baseUrl = appUrl;
     const feedbackUrl = newFeedback.slug
       ? `${baseUrl}/requests/${newFeedback.slug}`
       : `${baseUrl}/requests/${newFeedback.id}`;

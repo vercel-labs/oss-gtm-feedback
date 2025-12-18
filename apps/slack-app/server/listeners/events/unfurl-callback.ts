@@ -1,6 +1,7 @@
 import type { AllMiddlewareArgs, SlackEventMiddlewareArgs } from "@slack/bolt";
 import type { EntityMetadata } from "@slack/web-api";
-import { appUrl } from "~/lib/constants";
+import { appUrl } from "@feedback/config/url";
+
 import { slackAppFetch } from "~/lib/fetcher";
 import { parseGtmFeedbackUrl } from "~/lib/slack/parse-url";
 import {

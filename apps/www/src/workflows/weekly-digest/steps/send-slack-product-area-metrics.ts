@@ -1,5 +1,5 @@
 import { SERVER_ENV } from "@/lib/env.server";
-import { getBaseUrl } from "@/lib/get-base-url";
+import { appUrl } from "@feedback/config/url";
 import { formatARR } from "@/lib/format";
 import type { ProductAreaMetric } from "./get-product-area-metrics";
 
@@ -14,7 +14,7 @@ export async function sendSlackProductAreaMetrics({
 }) {
   "use step";
 
-  const baseUrl = getBaseUrl();
+  const baseUrl = appUrl;
 
   // Filter to areas with activity in the current period
   const activeAreas = productAreaMetrics.filter(

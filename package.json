@@ -1,5 +1,10 @@
 {
   "name": "@feedback/root",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vercel-saleseng/ai-cloud-feedback-demo.git"
+  },
   "scripts": {
     "dev": "turbo dev --filter=www",
     "build": "turbo build",
