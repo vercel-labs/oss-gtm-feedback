@@ -4,7 +4,7 @@ export const clientEnvSchema = z.object({
   NEXT_PUBLIC_LOGO_DEV_TOKEN: z.string().min(1, "Logo.dev token is required"),
 
   // site
-  APP_URL: z.url("Invalid site URL"),
+  APP_URL: z.optional(z.url("Invalid site URL")),
 
   // vercel
   VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
