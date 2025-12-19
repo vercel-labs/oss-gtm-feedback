@@ -1,6 +1,6 @@
 import { signIn } from "@/lib/auth";
 
-export function OktaSignInButton() {
+export default function OktaSignInButton() {
   return (
     <form
       action={async () => {

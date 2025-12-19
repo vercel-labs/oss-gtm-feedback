@@ -1,11 +1,12 @@
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
-import type { Session as NextAuthSession } from "next-auth";
-import NextAuth from "next-auth";
-import Okta from "next-auth/providers/okta";
-
 import { db } from "@feedback/db";
 import { accounts, sessions, users } from "@feedback/db/schema";
 import type { User as DbUser } from "@feedback/db/types";
+import type { Session as NextAuthSession } from "next-auth";
+import NextAuth from "next-auth";
+import Okta from "next-auth/providers/okta";
+import Google from "next-auth/providers/google";
+
 import { SERVER_ENV } from "@/lib/env.server";
 
 export type Session = NextAuthSession;
@@ -20,14 +21,23 @@ declare module "next-auth" {
 
 export const { auth, handlers, signIn, signOut } = NextAuth({
   providers: [
-    Okta({
-      clientId: SERVER_ENV.AUTH_OKTA_CLIENT_ID,
-      clientSecret: SERVER_ENV.AUTH_OKTA_SECRET,
-      issuer: SERVER_ENV.AUTH_OKTA_ISSUER,
-
-      // this links existing users to new Accounts (keep until all Users have matching Account)
-      allowDangerousEmailAccountLinking: true,
-    }),
+    ...(SERVER_ENV.AUTH_OKTA_ISSUER
+      ? [
+          Okta({
+            clientId: SERVER_ENV.AUTH_OKTA_CLIENT_ID,
+            clientSecret: SERVER_ENV.AUTH_OKTA_SECRET,
+            issuer: SERVER_ENV.AUTH_OKTA_ISSUER,
+          }),
+        ]
+      : []),
+    ...(SERVER_ENV.AUTH_GOOGLE_CLIENT_ID
+      ? [
+          Google({
+            clientId: SERVER_ENV.AUTH_GOOGLE_CLIENT_ID,
+            clientSecret: SERVER_ENV.AUTH_GOOGLE_SECRET,
+          }),
+        ]
+      : []),
   ],
   pages: {
     signIn: "/login",

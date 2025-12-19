@@ -1,7 +1,10 @@
 import { AlertCircle } from "lucide-react";
 import { Suspense } from "react";
 
-import { OktaSignInButton } from "@/components/okta-sign-in-button";
+import { SERVER_ENV } from "@/lib/env.server";
+
+import OktaSignInButton from "@/components/okta-sign-in-button";
+import GoogleSignInButton from "@/components/google-sign-in-button";
 
 interface LoginPageProps {
   searchParams: Promise<{ error?: string }>;
@@ -76,7 +79,7 @@ async function LoginContent({ searchParams }: LoginPageProps) {
   const prettyError = ERROR_MESSAGES[error] || ERROR_MESSAGES.Default;
 
   return (
-    <div className="flex min-h-[120px] w-full flex-col justify-start">
+    <div className="flex min-h-30 w-full flex-col justify-start">
       {error && (
         <div className="w-full rounded-md border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950">
           <div className="flex">
@@ -117,13 +120,14 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
             <h1>gtm/feedback</h1>
           </div>
 
-          <div className="mb-6">
-            <OktaSignInButton />
+          <div className="mb-6 grid grid-cols-2 gap-4">
+            {SERVER_ENV.AUTH_OKTA_ISSUER && <OktaSignInButton />}
+            {SERVER_ENV.AUTH_GOOGLE_CLIENT_ID && <GoogleSignInButton />}
           </div>
 
           <Suspense
             fallback={
-              <div className="flex min-h-[120px] w-full flex-col justify-start" />
+              <div className="flex min-h-30 w-full flex-col justify-start" />
             }
           >
             <LoginContent searchParams={searchParams} />
