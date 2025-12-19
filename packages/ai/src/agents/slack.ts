@@ -9,17 +9,17 @@ export const feedbackMatchingAgent = new ToolLoopAgent({
 Analyze if the customer pain aligns with any of the existing feature requests. 
 
 Return:
-- feedbackId: The ID if there's a match, or null if no good match exists
+- requestId: The ID if there's a match, or null if no good match exists
 - confidence: A score from 0.0 to 1.0 indicating match quality:
   * 0.9-1.0: The customer pain is describing the exact same feature/issue
   * 0.8-0.89: Strong match, same general feature/issue with minor differences
   * 0.7-0.79: Moderate match, related but not identical
-  * Below 0.7: Weak match or unrelated - return null for feedbackId
+  * Below 0.7: Weak match or unrelated - return null for requestId
 
-Only return a feedbackId if the confidence is 0.8 or higher. Be conservative - it's better to create a new feature request than incorrectly match to an existing one.`,
+Only return a requestId if the confidence is 0.8 or higher. Be conservative - it's better to create a new feature request than incorrectly match to an existing one.`,
   output: Output.object({
     schema: z.object({
-      feedbackId: z
+      requestId: z
         .string()
         .nullable()
         .describe(
@@ -37,7 +37,7 @@ Only return a feedbackId if the confidence is 0.8 or higher. Be conservative - i
   }),
 });
 
-export const feedbackCreatorAgent = new ToolLoopAgent({
+export const requestCreatorAgent = new ToolLoopAgent({
   model: claudeHaiku,
   instructions: `Based on this customer pain description, create a concise feature request title, description, and assign it to one or more product areas.
 
@@ -56,7 +56,7 @@ Create:
   }),
 });
 
-export const relatedFeedbackMatchingAgent = new ToolLoopAgent({
+export const relatedRequestMatchingAgent = new ToolLoopAgent({
   model: claudeHaiku,
   instructions: `You are analyzing a new feature request to find related (not identical) feature requests.
 
@@ -65,23 +65,23 @@ A related feature request is one that:
 - Is in the same product domain or area
 - Could benefit from being linked together for context
 
-Consider both semantic similarity (title/description meaning) AND product area alignment when determining if feedback is related.
+Consider both semantic similarity (title/description meaning) AND product area alignment when determining if requests are related.
 
 Return:
-- relatedFeedbackId: The ID of the most related feature request, or null if no good related match exists
+- relatedRequestId: The ID of the most related feature request, or null if no good related match exists
 - confidence: A score from 0.0 to 1.0 indicating how related the feature requests are:
   * 0.9-1.0: Highly related - same problem domain, same or overlapping product areas
   * 0.8-0.89: Strongly related - similar problem domain, related product areas
   * 0.7-0.79: Moderately related - some overlap but different focus
-  * Below 0.7: Weakly related or unrelated - return null for relatedFeedbackId
+  * Below 0.7: Weakly related or unrelated - return null for relatedRequestId
 - reason: A brief explanation of why this feature request is related or why no related match was found
 
-Only return a relatedFeedbackId if the confidence is 0.8 or higher. Be conservative - it's better to not link feature requests than incorrectly link unrelated items.
+Only return a relatedRequestId if the confidence is 0.8 or higher. Be conservative - it's better to not link feature requests than incorrectly link unrelated items.
 
 Product areas alignment is important - if feature requests share product areas, that increases the likelihood they're related.`,
   output: Output.object({
     schema: z.object({
-      relatedFeedbackId: z
+      relatedRequestId: z
         .string()
         .nullable()
         .describe(
@@ -158,7 +158,7 @@ Analyze the search query against all available feature requests and return multi
 
 Return:
 - matches: An array of matches, each with:
-  * feedbackId: The ID of the matching feature request
+  * requestId: The ID of the matching feature request
   * confidence: A score from 0.0 to 1.0 indicating match quality:
     - 0.9-1.0: The query is describing the exact same feature/issue
     - 0.8-0.89: Strong match, same general feature/issue with minor differences
@@ -172,7 +172,7 @@ Return matches ordered by highest confidence first. Include all matches with con
       matches: z
         .array(
           z.object({
-            feedbackId: z
+            requestId: z
               .string()
               .describe("The ID of the feature request that matches the query"),
             confidence: z
@@ -207,7 +207,7 @@ The messages may contain:
 
 Your goal is to:
 1. Summarize what's happening in the messages
-2. Extract the core pain point or feature request in a clear, concise way that can be matched against existing feedback
+2. Extract the core pain point or feature request in a clear, concise way that can be matched against existing requests
 3. Determine if this is customer-specific or general
 
 Return:
@@ -259,7 +259,7 @@ Use Slack markdown format for the link.`,
       message: z
         .string()
         .describe(
-          "The generated Slack message with the feedback link included in format <url|text>",
+          "The generated Slack message with the request link included in format <url|text>",
         ),
     }),
   }),
@@ -291,7 +291,7 @@ Use Slack markdown format (bold with *text*, etc).`,
   }),
 });
 
-export const feedbackCreatedMessageAgent = new ToolLoopAgent({
+export const requestCreatedMessageAgent = new ToolLoopAgent({
   model: gpt4oMini,
   instructions: `You are generating friendly, conversational Slack messages to inform users that a feature request has been successfully created.
 
@@ -308,7 +308,7 @@ Use Slack markdown format. Include the feature request link in the format: <url|
       message: z
         .string()
         .describe(
-          "The generated Slack message with the feedback link included in format <url|text>",
+          "The generated Slack message with the request link included in format <url|text>",
         ),
     }),
   }),
@@ -342,7 +342,7 @@ Use Slack markdown format. Include the feature request link in the format: <url|
       message: z
         .string()
         .describe(
-          "The generated Slack DM message with the feedback link included in format <url|text>",
+          "The generated Slack DM message with the request link included in format <url|text>",
         ),
     }),
   }),

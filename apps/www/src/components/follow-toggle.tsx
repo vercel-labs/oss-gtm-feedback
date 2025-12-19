@@ -6,18 +6,14 @@ import { useAction } from "next-safe-action/hooks";
 
 import { Badge } from "@/components/ui/badge";
 import {
-  followFeedbackItem,
-  unfollowFeedbackItem,
-} from "@/lib/actions/feedback";
-import type { FeedbackItem } from "@feedback/db/types";
+  followRequestAction,
+  unfollowRequestAction,
+} from "@/lib/actions/requests";
+import type { Request } from "@feedback/db/types";
 import { cn } from "@/lib/utils";
 
-export function FollowerCountBadge({
-  feedback,
-}: {
-  feedback: FeedbackItem | null;
-}) {
-  const followerCount = feedback?.followers?.length ?? 0;
+export function FollowerCountBadge({ request }: { request: Request | null }) {
+  const followerCount = request?.followers?.length ?? 0;
 
   return (
     <Badge className="gap-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-typography-secondary dark:text-neutral-300 text-sm ring-1 ring-border dark:ring-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800">
@@ -30,16 +26,16 @@ export function FollowerCountBadge({
 }
 
 export function FollowButton({
-  feedback,
+  request,
   onChange,
 }: {
-  feedback: FeedbackItem | null;
+  request: Request | null;
   onChange: () => void;
 }) {
   const { data: session } = useSession();
 
   const { execute: follow, isPending: followPending } = useAction(
-    followFeedbackItem,
+    followRequestAction,
     {
       onSuccess: () => {
         onChange();
@@ -48,7 +44,7 @@ export function FollowButton({
   );
 
   const { execute: unfollow, isPending: unfollowPending } = useAction(
-    unfollowFeedbackItem,
+    unfollowRequestAction,
     {
       onSuccess: () => {
         onChange();
@@ -56,7 +52,7 @@ export function FollowButton({
     },
   );
 
-  if (session?.user == null || feedback == null) {
+  if (session?.user == null || request == null) {
     return (
       <Badge
         className={cn(
@@ -70,13 +66,13 @@ export function FollowButton({
     );
   }
 
-  const isFollowed = feedback?.followers?.includes(session?.user.id);
+  const isFollowed = request?.followers?.includes(session?.user.id);
 
   const handleToggle = () => {
     if (isFollowed) {
-      unfollow({ feedbackId: feedback.id });
+      unfollow({ requestId: request.id });
     } else {
-      follow({ feedbackId: feedback.id });
+      follow({ requestId: request.id });
     }
   };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LifeBuoy, User, LogOut } from "lucide-react";
+import { ChevronsUpDown, User, LogOut } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -112,17 +112,6 @@ export function NavUser() {
               >
                 <User />
                 My Profile
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <a
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  href="https://vercel.slack.com/archives/C094FVBAVLH"
-                  className="data-[variant=destructive]:*:[svg]:!text-destructive relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[inset]:pl-8 data-[variant=destructive]:text-destructive data-[disabled]:opacity-50 data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0"
-                >
-                  <LifeBuoy />
-                  Support
-                </a>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

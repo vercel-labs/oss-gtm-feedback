@@ -1,6 +1,6 @@
 import { sleep } from "workflow";
 import { SERVER_ENV } from "@/lib/env.server";
-import { getAllFeedbackItems } from "../shared/get-all-feedback-items";
+import { getAllRequests } from "../shared/get-all-requests";
 import { processBatchEmbeddings } from "./steps/process-batch-embeddings";
 import { reportSyncSummary } from "./steps/report-sync-summary";
 
@@ -15,26 +15,26 @@ export async function syncEmbeddingsWorkflow() {
     return;
   }
 
-  const allFeedback = await getAllFeedbackItems();
-  console.log(`Found ${allFeedback.length} feedback items to sync`);
+  const allRequests = await getAllRequests();
+  console.log(`Found ${allRequests.length} requests to sync`);
 
-  if (allFeedback.length === 0) {
-    console.log("No feedback items to sync");
-    return { success: false, message: "No feedback items to sync" };
+  if (allRequests.length === 0) {
+    console.log("No requests to sync");
+    return { success: false, message: "No requests to sync" };
   }
 
   // Step 2: Process embeddings in batches using embedMany
   const batchSize = 100; // Larger batches since embedMany handles chunking automatically
-  const batches: Array<typeof allFeedback> = [];
-  for (let i = 0; i < allFeedback.length; i += batchSize) {
-    batches.push(allFeedback.slice(i, i + batchSize));
+  const batches: Array<typeof allRequests> = [];
+  for (let i = 0; i < allRequests.length; i += batchSize) {
+    batches.push(allRequests.slice(i, i + batchSize));
   }
 
   console.log(
     `Processing ${batches.length} batches of up to ${batchSize} items each`,
   );
 
-  const results: Array<{ success: boolean; feedbackId: string }> = [];
+  const results: Array<{ success: boolean; requestId: string }> = [];
 
   // Process each batch sequentially
   for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {

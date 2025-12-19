@@ -6,11 +6,11 @@ import type { SearchParams } from "nuqs/server";
 import PageWrapper from "@/components/page-wrapper";
 import { Card, CardContent } from "@/components/ui/card";
 import { getAreaBySlug } from "@/lib/queries/areas";
-import { getFeedbackByArea } from "@/lib/queries/feedback";
+import { getRequestsByArea } from "@/lib/queries/requests";
 
 import { loadSearchParams } from "../../requests/search-params";
 import ProductAreaAnalytics from "./ui/analytics";
-import FeedbackList from "./ui/feedback-list";
+import RequestList from "./ui/request-list";
 import ProductAreaHeader from "./ui/product-area-header";
 
 export async function generateMetadata({
@@ -26,11 +26,11 @@ export async function generateMetadata({
     notFound();
   }
 
-  const areaFeedbackItems = await getFeedbackByArea(area.id);
+  const areaRequestItems = await getRequestsByArea(area.id);
 
   const description =
     area.description ||
-    `Product area with ${areaFeedbackItems.length} feedback items • Vercel product development`;
+    `Product area with ${areaRequestItems.length} feature requests • Product development`;
 
   return {
     title: area.name,
@@ -95,7 +95,7 @@ export default async function AreaPage({ params, searchParams }: Props) {
         </div>
         <Card className="flex flex-1 flex-col overflow-y-auto p-0">
           <CardContent className="flex-1 divide-y overflow-y-auto p-0">
-            <FeedbackList areaId={area.id} {...possibleParams} />
+            <RequestList areaId={area.id} {...possibleParams} />
           </CardContent>
         </Card>
       </div>

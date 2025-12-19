@@ -3,24 +3,21 @@ import { appUrl } from "@feedback/config/url";
 
 export async function sendDmToUser(
   slackUserId: string,
-  feedbackTitle: string,
-  feedbackSlug: string | null,
-  feedbackId: string,
+  requestTitle: string,
+  requestSlug: string,
 ): Promise<void> {
   "use step";
 
   const baseUrl = appUrl;
-  const feedbackUrl = feedbackSlug
-    ? `${baseUrl}/requests/${feedbackSlug}`
-    : `${baseUrl}/requests/${feedbackId}`;
+  const requestUrl = `${baseUrl}/requests/${requestSlug}`;
 
   const message = `Hi! 👋
 
-You created a feedback request "${feedbackTitle}" but haven't added any customer entries yet. 
+You created a feature request "${requestTitle}" but haven't added any customer feedback yet. 
 
-To make this feedback request actionable, please add at least one customer entry with details about which customers are experiencing this pain.
+To make this feature request actionable, please add at least one customer feedback with details about which customers are experiencing this pain.
 
-<${feedbackUrl}|View feedback request>`;
+<${requestUrl}|View feature request>`;
 
   const response = await fetch("https://slack.com/api/chat.postMessage", {
     method: "POST",

@@ -16,10 +16,10 @@ export default function useSharedQueryStates() {
     "state",
     parseAsStringEnum([
       "none",
+      "request",
       "feedback",
-      "entry",
-      "edit-entry",
       "edit-feedback",
+      "edit-request",
     ])
       .withDefault("none")
       .withOptions({
@@ -27,9 +27,9 @@ export default function useSharedQueryStates() {
       }),
   );
 
+  const [requestId, setRequestId] = useQueryState("rid", sharedOptions);
   const [feedbackId, setFeedbackId] = useQueryState("fid", sharedOptions);
-  const [entryId, setEntryId] = useQueryState("eid", sharedOptions);
-  const [followEntry, setFollowEntry] = useQueryState("fe", {
+  const [followRequest, setFollowRequest] = useQueryState("fr", {
     defaultValue: "false",
     clearOnDefault: true,
   });
@@ -62,12 +62,12 @@ export default function useSharedQueryStates() {
     setFormState,
     accountId,
     setAccountId,
+    requestId,
+    setRequestId,
     feedbackId,
     setFeedbackId,
-    entryId,
-    setEntryId,
-    followEntry,
-    setFollowEntry,
+    followRequest,
+    setFollowRequest,
     opportunityId,
     setOpportunityId,
   };

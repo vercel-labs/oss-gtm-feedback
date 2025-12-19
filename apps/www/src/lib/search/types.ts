@@ -1,5 +1,5 @@
 import type {
-  FeedbackItem,
+  Request,
   ProductArea,
   SfdcAccount,
   SfdcOpportunity,
@@ -10,13 +10,13 @@ export type SearchType =
   | "account"
   | "opportunity"
   | "user"
-  | "feedback"
+  | "request"
   | "area";
 
 export interface SearchResults {
   accounts: SearchResult<"account">;
   opportunities: SearchResult<"opportunity">;
-  feedback: SearchResult<"feedback">;
+  requests: SearchResult<"request">;
   users: SearchResult<"user">;
   areas: SearchResult<"area">;
 }
@@ -27,8 +27,8 @@ export interface SearchResult<T extends SearchType> {
     ? SfdcAccount[]
     : T extends "opportunity"
       ? SfdcOpportunity[]
-      : T extends "feedback"
-        ? FeedbackItem[]
+      : T extends "request"
+        ? Request[]
         : T extends "user"
           ? User[]
           : T extends "area"

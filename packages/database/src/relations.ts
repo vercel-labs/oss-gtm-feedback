@@ -2,41 +2,41 @@ import { relations } from "drizzle-orm/relations";
 
 import {
   areas,
-  entries,
   feedback,
+  requests,
   sfdcAccounts,
   sfdcOpportunities,
   users,
 } from "./schema";
 
 export const usersRelations = relations(users, ({ many }) => ({
+  requests: many(requests),
   feedback: many(feedback),
-  entries: many(entries),
 }));
 
-export const feedbackRelations = relations(feedback, ({ one, many }) => ({
+export const requestsRelations = relations(requests, ({ one, many }) => ({
+  user: one(users, {
+    fields: [requests.creator],
+    references: [users.id],
+  }),
+  feedback: many(feedback),
+}));
+
+export const feedbackRelations = relations(feedback, ({ one }) => ({
   user: one(users, {
     fields: [feedback.creator],
     references: [users.id],
   }),
-  entries: many(entries),
-}));
-
-export const entriesRelations = relations(entries, ({ one }) => ({
-  user: one(users, {
-    fields: [entries.creator],
-    references: [users.id],
-  }),
-  feedback: one(feedback, {
-    fields: [entries.feedbackId],
-    references: [feedback.id],
+  request: one(requests, {
+    fields: [feedback.requestId],
+    references: [requests.id],
   }),
   account: one(sfdcAccounts, {
-    fields: [entries.accountId],
+    fields: [feedback.accountId],
     references: [sfdcAccounts.id],
   }),
   opportunity: one(sfdcOpportunities, {
-    fields: [entries.opportunityId],
+    fields: [feedback.opportunityId],
     references: [sfdcOpportunities.id],
   }),
 }));
@@ -45,7 +45,7 @@ export const areasRelations = relations(areas, () => ({}));
 
 export const sfdcAccountsRelations = relations(sfdcAccounts, ({ many }) => ({
   opportunities: many(sfdcOpportunities),
-  entries: many(entries),
+  feedback: many(feedback),
 }));
 
 export const sfdcOpportunitiesRelations = relations(
@@ -55,6 +55,6 @@ export const sfdcOpportunitiesRelations = relations(
       fields: [sfdcOpportunities.accountId],
       references: [sfdcAccounts.id],
     }),
-    entries: many(entries),
+    feedback: many(feedback),
   }),
 );

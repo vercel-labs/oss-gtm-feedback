@@ -2,7 +2,7 @@
 
 import { db } from "@feedback/db";
 
-export async function getAreasForFeedback(areaIds: string[]) {
+export async function getAreasForRequest(areaIds: string[]) {
   return db.query.areas.findMany({
     where: (areas, { inArray }) => inArray(areas.id, areaIds),
   });

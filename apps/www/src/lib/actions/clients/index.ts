@@ -36,7 +36,7 @@ export const baseClient = createSafeActionClient({
       entity: z.enum([
         "user",
         "feedback",
-        "entry",
+        "request",
         "comment",
         "area",
         "account",

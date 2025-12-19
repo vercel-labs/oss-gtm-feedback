@@ -4,16 +4,16 @@ import { startOfDay, subDays } from "date-fns";
 import { and, arrayContains, gte, inArray, sql } from "drizzle-orm";
 
 import { db } from "@feedback/db";
-import { entries, feedback, sfdcAccounts, users } from "@feedback/db/schema";
+import { feedback, requests, sfdcAccounts, users } from "@feedback/db/schema";
 import { redis } from "@feedback/redis";
 
-import { getFeedbackIdsForArea } from "./helpers";
+import { getRequestIdsForArea } from "./helpers";
 
 export interface MonthlyRequestData {
   monthStart: string;
   label: string;
   requestCount: number;
-  entryCount: number;
+  feedbackCount: number;
 }
 
 export interface CreatorData {
@@ -32,8 +32,8 @@ export interface SeverityData {
   lowArr: number;
 }
 
-export interface EntriesData {
-  totalEntries: number;
+export interface FeedbackData {
+  totalFeedback: number;
   last30Days: number;
 }
 
@@ -41,7 +41,7 @@ export interface RawAreaAnalytics {
   months: MonthlyRequestData[];
   creators: CreatorData[];
   severity: SeverityData;
-  entries: EntriesData;
+  feedback: FeedbackData;
   generatedAt: string;
 }
 
@@ -56,7 +56,7 @@ async function computeMonthlyData(
 ): Promise<MonthlyRequestData[]> {
   const now = new Date();
   const months: MonthlyRequestData[] = [];
-  const feedbackIds = await getFeedbackIdsForArea(areaId);
+  const requestIds = await getRequestIdsForArea(areaId);
 
   for (let i = 11; i >= 0; i--) {
     const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -70,22 +70,22 @@ async function computeMonthlyData(
       999,
     );
 
-    const monthFeedback = await db.query.feedback.findMany({
+    const monthRequests = await db.query.requests.findMany({
       where: and(
-        arrayContains(feedback.areaIds, [areaId]),
-        gte(feedback.createdAt, monthStart.toISOString()),
-        sql`${feedback.createdAt} <= ${monthEnd.toISOString()}`,
+        arrayContains(requests.areaIds, [areaId]),
+        gte(requests.createdAt, monthStart.toISOString()),
+        sql`${requests.createdAt} <= ${monthEnd.toISOString()}`,
       ),
       columns: { id: true },
     });
 
-    let monthEntries: { id: string }[] = [];
-    if (feedbackIds.length > 0) {
-      monthEntries = await db.query.entries.findMany({
+    let monthFeedback: { id: string }[] = [];
+    if (requestIds.length > 0) {
+      monthFeedback = await db.query.feedback.findMany({
         where: and(
-          inArray(entries.feedbackId, feedbackIds),
-          gte(entries.createdAt, monthStart.toISOString()),
-          sql`${entries.createdAt} <= ${monthEnd.toISOString()}`,
+          inArray(feedback.requestId, requestIds),
+          gte(feedback.createdAt, monthStart.toISOString()),
+          sql`${feedback.createdAt} <= ${monthEnd.toISOString()}`,
         ),
         columns: { id: true },
       });
@@ -94,8 +94,8 @@ async function computeMonthlyData(
     months.push({
       monthStart: monthStart.toISOString(),
       label: formatMonthLabel(monthStart),
-      requestCount: monthFeedback.length,
-      entryCount: monthEntries.length,
+      requestCount: monthRequests.length,
+      feedbackCount: monthFeedback.length,
     });
   }
 
@@ -105,16 +105,16 @@ async function computeMonthlyData(
 async function computeCreatorData(areaId: string): Promise<CreatorData[]> {
   const yearAgo = startOfDay(subDays(new Date(), 365));
 
-  const feedbackItems = await db.query.feedback.findMany({
+  const requestItems = await db.query.requests.findMany({
     where: and(
-      arrayContains(feedback.areaIds, [areaId]),
-      gte(feedback.createdAt, yearAgo.toISOString()),
+      arrayContains(requests.areaIds, [areaId]),
+      gte(requests.createdAt, yearAgo.toISOString()),
     ),
     columns: { id: true, creator: true },
   });
 
   const creatorCounts = new Map<string, number>();
-  for (const item of feedbackItems) {
+  for (const item of requestItems) {
     if (item.creator) {
       creatorCounts.set(
         item.creator,
@@ -152,16 +152,16 @@ async function computeCreatorData(areaId: string): Promise<CreatorData[]> {
 
 async function computeSeverityData(areaId: string): Promise<SeverityData> {
   const yearAgo = startOfDay(subDays(new Date(), 365));
-  const feedbackIds = await getFeedbackIdsForArea(areaId);
+  const requestIds = await getRequestIdsForArea(areaId);
 
-  if (feedbackIds.length === 0) {
+  if (requestIds.length === 0) {
     return { high: 0, medium: 0, low: 0, highArr: 0, mediumArr: 0, lowArr: 0 };
   }
 
-  const areaEntries = await db.query.entries.findMany({
+  const areaFeedback = await db.query.feedback.findMany({
     where: and(
-      inArray(entries.feedbackId, feedbackIds),
-      gte(entries.createdAt, yearAgo.toISOString()),
+      inArray(feedback.requestId, requestIds),
+      gte(feedback.createdAt, yearAgo.toISOString()),
     ),
     columns: { id: true, severity: true, accountId: true },
   });
@@ -173,9 +173,9 @@ async function computeSeverityData(areaId: string): Promise<SeverityData> {
     low: new Set(),
   };
 
-  for (const entry of areaEntries) {
-    severityCounts[entry.severity]++;
-    accountsBySeverity[entry.severity].add(entry.accountId);
+  for (const fb of areaFeedback) {
+    severityCounts[fb.severity]++;
+    accountsBySeverity[fb.severity].add(fb.accountId);
   }
 
   const getArrForAccounts = async (accountIds: string[]): Promise<number> => {
@@ -201,34 +201,34 @@ async function computeSeverityData(areaId: string): Promise<SeverityData> {
   };
 }
 
-async function computeEntriesData(areaId: string): Promise<EntriesData> {
-  const feedbackIds = await getFeedbackIdsForArea(areaId);
+async function computeFeedbackData(areaId: string): Promise<FeedbackData> {
+  const requestIds = await getRequestIdsForArea(areaId);
 
-  if (feedbackIds.length === 0) {
-    return { totalEntries: 0, last30Days: 0 };
+  if (requestIds.length === 0) {
+    return { totalFeedback: 0, last30Days: 0 };
   }
 
   const yearAgo = startOfDay(subDays(new Date(), 365));
   const thirtyDaysAgo = startOfDay(subDays(new Date(), 30));
 
-  const totalEntriesResult = await db.query.entries.findMany({
+  const totalFeedbackResult = await db.query.feedback.findMany({
     where: and(
-      inArray(entries.feedbackId, feedbackIds),
-      gte(entries.createdAt, yearAgo.toISOString()),
+      inArray(feedback.requestId, requestIds),
+      gte(feedback.createdAt, yearAgo.toISOString()),
     ),
     columns: { id: true },
   });
 
-  const last30DaysResult = await db.query.entries.findMany({
+  const last30DaysResult = await db.query.feedback.findMany({
     where: and(
-      inArray(entries.feedbackId, feedbackIds),
-      gte(entries.createdAt, thirtyDaysAgo.toISOString()),
+      inArray(feedback.requestId, requestIds),
+      gte(feedback.createdAt, thirtyDaysAgo.toISOString()),
     ),
     columns: { id: true },
   });
 
   return {
-    totalEntries: totalEntriesResult.length,
+    totalFeedback: totalFeedbackResult.length,
     last30Days: last30DaysResult.length,
   };
 }
@@ -236,18 +236,18 @@ async function computeEntriesData(areaId: string): Promise<EntriesData> {
 export async function computeAreaRawAnalytics(
   areaId: string,
 ): Promise<RawAreaAnalytics> {
-  const [months, creators, severity, entriesData] = await Promise.all([
+  const [months, creators, severity, feedbackData] = await Promise.all([
     computeMonthlyData(areaId),
     computeCreatorData(areaId),
     computeSeverityData(areaId),
-    computeEntriesData(areaId),
+    computeFeedbackData(areaId),
   ]);
 
   return {
     months,
     creators,
     severity,
-    entries: entriesData,
+    feedback: feedbackData,
     generatedAt: new Date().toISOString(),
   };
 }

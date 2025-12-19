@@ -7,8 +7,8 @@ import {
   Wand,
 } from "lucide-react";
 
-import type { FeedbackStatus, Severity } from "@feedback/db/types";
-import { type ReactNode } from "react";
+import type { RequestStatus, Severity } from "@feedback/db/types";
+import type { ReactNode } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -27,7 +27,7 @@ export const severityIcons: Record<Severity, React.ReactNode> = {
   high: <OctagonAlert size={14} className="text-red-700" />,
 };
 
-export const statusIcons: Record<FeedbackStatus, ReactNode> = {
+export const statusIcons: Record<RequestStatus, ReactNode> = {
   open: (
     <Tooltip>
       <TooltipTrigger>

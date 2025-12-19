@@ -8,7 +8,7 @@ import { Label } from "../ui/label";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 
 type OptionDetail = {
-  value: "entry" | "feedback";
+  value: "feedback" | "request";
   title: string;
   description: string;
   Icon: React.ReactNode;
@@ -17,17 +17,17 @@ type OptionDetail = {
 
 const optionDetails: OptionDetail[] = [
   {
-    value: "entry",
-    title: "Create a new entry",
+    value: "feedback",
+    title: "Create new feedback",
     description:
-      "Entries are tied to feedback items that come from customer pain",
+      "Feedback is tied to feature requests that come from customer pain",
     Icon: <Blend size={24} className="text-muted-foreground" />,
     contentAlign: "center",
   },
   {
-    value: "feedback",
-    title: "Create a new feedback item",
-    description: "A feedback item is a generic description of an ask",
+    value: "request",
+    title: "Create a new feature request",
+    description: "A feature request is a generic description of an ask",
     Icon: <MessageSquare size={24} className="text-muted-foreground" />,
     contentAlign: "start",
   },
@@ -41,7 +41,7 @@ export default function DefaultState() {
     <RadioGroup
       className="gap-2"
       value={formState}
-      onValueChange={(value) => setFormState(value as "entry" | "feedback")}
+      onValueChange={(value) => setFormState(value as "feedback" | "request")}
       aria-label="Select a form state"
     >
       {optionDetails.map(

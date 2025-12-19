@@ -1,5 +1,5 @@
 export async function reportSummary(
-  results: Array<{ feedbackId: string; success: boolean }>,
+  results: Array<{ requestId: string; success: boolean }>,
 ) {
   "use step";
 
@@ -7,15 +7,15 @@ export async function reportSummary(
   const errorCount = results.filter((r) => !r.success).length;
 
   console.log(
-    `Related feedback search complete: ${successCount} succeeded, ${errorCount} failed out of ${results.length} total`,
+    `Related requests search complete: ${successCount} succeeded, ${errorCount} failed out of ${results.length} total`,
   );
 
   if (errorCount > 0) {
     const failedIds = results
       .filter((r) => !r.success)
-      .map((r) => r.feedbackId)
+      .map((r) => r.requestId)
       .slice(0, 10);
-    console.warn(`Failed feedback IDs (first 10): ${failedIds.join(", ")}`);
+    console.warn(`Failed request IDs (first 10): ${failedIds.join(", ")}`);
   }
 
   return {

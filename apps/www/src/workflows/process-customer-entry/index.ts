@@ -1,21 +1,21 @@
 import { createHook } from "workflow";
-import { getAllFeedbackItems } from "../shared/get-all-feedback-items";
-import { semanticSearchFeedback } from "../shared/semantic-search-feedback";
-import { createEntryForFeedback } from "../shared/create-entry-for-feedback";
-import { createNewFeedbackFromCustomerPain } from "../shared/create-new-feedback";
+import { getAllRequests } from "../shared/get-all-requests";
+import { semanticSearchRequests } from "../shared/semantic-search-requests";
+import { createFeedbackForRequest } from "../shared/create-feedback-for-request";
+import { createNewRequestFromCustomerPain } from "../shared/create-new-request";
 import { getAllProductAreas } from "../shared/get-all-product-areas";
 import { trackEvent } from "../shared/track-event";
-import { followFeedbackStep } from "../shared/follow-feedback";
+import { followRequestStep } from "../shared/follow-request";
 import { sendSlackDm } from "../shared/send-slack-dm";
-import { getFeedbackMetadata } from "../feedback/new-feedback/steps/get-feedback-metadata";
-import { getCreatorEmail } from "../feedback/new-feedback/steps/get-creator-email";
+import { getRequestMetadata } from "../shared/get-request-metadata";
+import { getCreatorEmail } from "../shared/get-creator-email";
 import { getSlackUserIdByEmail } from "../shared/slack/get-slack-user-id";
 import { appUrl } from "@feedback/config/url";
 import { deleteUnprocessedEntryStep } from "./steps";
 import { generateDmMessage } from "./steps/generate-dm-message";
 import { generateEntryMatchApprovalMessage } from "./steps/generate-entry-match-approval-message";
 import { sendEntryMatchApprovalDm } from "./steps/send-entry-match-approval-dm";
-import { getFeedbackSlug } from "../ingest-slack-feedback-from-reaction/steps/get-feedback-slug";
+import { getRequestSlug } from "../ingest-slack-feedback-from-reaction/steps/get-request-slug";
 import { generateHighConfidenceMessage } from "./steps/generate-high-confidence-message";
 import { updateSlackMessage } from "./steps/update-slack-message";
 
@@ -29,11 +29,11 @@ type Args = {
   source: "slack" | "ui";
   submitterName?: string;
   submittedBy?: string;
-  entryId?: string; // Optional ID for unprocessed entry in Redis
+  feedbackId?: string; // Optional ID for unprocessed feedback in Redis
 };
 
 /**
- * Gets the Slack user ID based on the entry source.
+ * Gets the Slack user ID based on the feedback source.
  * For Slack sources, uses the submittedBy value directly.
  * For UI sources, looks up the user's email and then their Slack user ID.
  */
@@ -60,7 +60,7 @@ async function getSlackUserId({
   return null;
 }
 
-export async function processCustomerEntry(args: Args) {
+export async function processCustomerFeedback(args: Args) {
   "use workflow";
 
   const {
@@ -73,50 +73,50 @@ export async function processCustomerEntry(args: Args) {
     source,
     submitterName,
     submittedBy,
-    entryId,
+    feedbackId,
   } = args;
 
   try {
-    // Step 1: Get all feedback items
-    const allFeedbackItems = await getAllFeedbackItems();
+    // Step 1: Get all requests
+    const allRequests = await getAllRequests();
 
-    // Step 2: Use semantic search (embeddings + AI) to match customer pain to existing feedback
-    const searchResult = await semanticSearchFeedback(
+    // Step 2: Use semantic search (embeddings + AI) to match customer pain to existing requests
+    const searchResult = await semanticSearchRequests(
       customerPain,
-      allFeedbackItems,
+      allRequests,
     );
 
     console.log({ searchResult });
 
     const AUTO_MATCH_THRESHOLD = 0.9;
     const APPROVAL_THRESHOLD = 0.8;
-    let feedbackId: string;
+    let requestId: string;
 
     // Get top match from results (maintains existing behavior of single match)
     const topMatch = searchResult.matches[0];
     const matchResult = topMatch
       ? {
-          feedbackId: topMatch.feedbackId,
+          requestId: topMatch.requestId,
           confidence: topMatch.confidence,
           reason: topMatch.reason,
           title: topMatch.title,
         }
       : {
           confidence: 0,
-          feedbackId: null,
+          requestId: null,
           title: undefined,
           reason: undefined,
         };
 
     // Step 3: Handle three confidence tiers
     if (
-      matchResult.feedbackId &&
+      matchResult.requestId &&
       matchResult.confidence >= AUTO_MATCH_THRESHOLD
     ) {
-      // Step 3a: Auto-add entry (high confidence >= 0.9)
-      feedbackId = matchResult.feedbackId;
-      await createEntryForFeedback({
-        feedbackId,
+      // Step 3a: Auto-add feedback (high confidence >= 0.9)
+      requestId = matchResult.requestId;
+      await createFeedbackForRequest({
+        requestId,
         userId,
         severity,
         accountId,
@@ -126,11 +126,11 @@ export async function processCustomerEntry(args: Args) {
         metadata: {
           confidence: matchResult.confidence,
           reason: matchResult.reason,
-          matchType: "existing_feedback",
+          matchType: "existing_request",
         },
       });
 
-      await followFeedbackStep(feedbackId, userId);
+      await followRequestStep(requestId, userId);
 
       // Send AI-generated confirmation DM for high confidence auto-add
       try {
@@ -141,16 +141,16 @@ export async function processCustomerEntry(args: Args) {
         });
 
         if (slackUserId) {
-          const feedbackMetadata = await getFeedbackMetadata(feedbackId);
+          const requestMetadata = await getRequestMetadata(requestId);
           const baseUrl = appUrl;
-          const feedbackUrl = feedbackMetadata?.slug
-            ? `${baseUrl}/requests/${feedbackMetadata.slug}`
-            : `${baseUrl}/requests/${feedbackId}`;
+          const requestUrl = requestMetadata?.slug
+            ? `${baseUrl}/requests/${requestMetadata.slug}`
+            : `${baseUrl}/requests/${requestId}`;
 
           // AI-generated message for high confidence auto-add
           const message = await generateHighConfidenceMessage({
-            feedbackUrl,
-            feedbackTitle: feedbackMetadata?.title,
+            requestUrl,
+            requestTitle: requestMetadata?.title,
           });
 
           await sendSlackDm({ slackUserId, message });
@@ -159,7 +159,7 @@ export async function processCustomerEntry(args: Args) {
         console.error("Failed to send confirmation DM:", error);
       }
     } else if (
-      matchResult.feedbackId &&
+      matchResult.requestId &&
       matchResult.confidence >= APPROVAL_THRESHOLD
     ) {
       // Step 3b: Require approval (medium confidence 0.8-0.9)
@@ -167,23 +167,23 @@ export async function processCustomerEntry(args: Args) {
       const slackUserId = await getSlackUserId({ source, submittedBy, userId });
 
       // Only proceed with approval flow if we have a Slack user ID
-      if (slackUserId && matchResult.feedbackId) {
-        // Get feedback slug for URL
-        const slug = await getFeedbackSlug(matchResult.feedbackId);
+      if (slackUserId && matchResult.requestId) {
+        // Get request slug for URL
+        const slug = await getRequestSlug(matchResult.requestId);
         const baseUrl = appUrl;
-        const feedbackUrl = slug
+        const requestUrl = slug
           ? `${baseUrl}/requests/${slug}`
-          : `${baseUrl}/requests/${matchResult.feedbackId}`;
+          : `${baseUrl}/requests/${matchResult.requestId}`;
 
         // Generate approval message
         const approvalMessage = await generateEntryMatchApprovalMessage({
-          feedbackUrl,
-          feedbackTitle: matchResult.title || "Feedback",
+          requestUrl,
+          requestTitle: matchResult.title || "Request",
           customerPain,
         });
 
         // Create hook for approval
-        const token = `entry_match_approval:${userId}:${Date.now()}`;
+        const token = `feedback_match_approval:${userId}:${Date.now()}`;
         const hook = createHook<{
           approved: boolean;
           messageTs?: string;
@@ -201,11 +201,11 @@ export async function processCustomerEntry(args: Args) {
         // Wait for user response
         const approval = await hook;
 
-        if (approval.approved && matchResult.feedbackId) {
-          // User approved - add entry to matched feedback
-          feedbackId = matchResult.feedbackId;
-          await createEntryForFeedback({
-            feedbackId,
+        if (approval.approved && matchResult.requestId) {
+          // User approved - add feedback to matched request
+          requestId = matchResult.requestId;
+          await createFeedbackForRequest({
+            requestId,
             userId,
             severity,
             accountId,
@@ -215,12 +215,12 @@ export async function processCustomerEntry(args: Args) {
             metadata: {
               confidence: matchResult.confidence,
               reason: matchResult.reason,
-              matchType: "existing_feedback",
+              matchType: "existing_request",
               approved: true,
             },
           });
 
-          await followFeedbackStep(feedbackId, userId);
+          await followRequestStep(requestId, userId);
 
           // Update the original message to show "Added" instead of sending a thread reply
           if (
@@ -240,26 +240,26 @@ export async function processCustomerEntry(args: Args) {
             }
           }
         } else {
-          // User declined - create new feedback
+          // User declined - create new request
           const productAreas = await getAllProductAreas();
-          const newFeedback = await createNewFeedbackFromCustomerPain({
+          const newRequest = await createNewRequestFromCustomerPain({
             customerPain,
             productAreas,
             metadata: {
               matchConfidence: matchResult.confidence,
               matchReason: matchResult.reason,
-              matchType: "new_feedback",
+              matchType: "new_request",
               declinedMatch: true,
-              ...(matchResult.feedbackId
-                ? { declinedMatchFeedbackId: matchResult.feedbackId }
+              ...(matchResult.requestId
+                ? { declinedMatchRequestId: matchResult.requestId }
                 : {}),
             },
           });
 
-          feedbackId = newFeedback.id;
+          requestId = newRequest.id;
 
-          await createEntryForFeedback({
-            feedbackId,
+          await createFeedbackForRequest({
+            requestId,
             userId,
             severity,
             accountId,
@@ -269,14 +269,14 @@ export async function processCustomerEntry(args: Args) {
             metadata: {
               matchConfidence: matchResult.confidence,
               matchReason: matchResult.reason,
-              matchType: "new_feedback",
+              matchType: "new_request",
               declinedMatch: true,
             },
           });
 
-          await followFeedbackStep(feedbackId, userId);
+          await followRequestStep(requestId, userId);
 
-          // Update the original message to show "Created new feedback" instead of sending a thread reply
+          // Update the original message to show "Created new request" instead of sending a thread reply
           if (
             approval.messageTs &&
             approval.channelId &&
@@ -286,7 +286,7 @@ export async function processCustomerEntry(args: Args) {
               await updateSlackMessage({
                 channel: approval.channelId,
                 ts: approval.messageTs,
-                text: "✅ Created new feedback",
+                text: "✅ Created new request",
                 originalText: approval.originalText,
               });
             } catch (error) {
@@ -295,22 +295,22 @@ export async function processCustomerEntry(args: Args) {
           }
         }
       } else {
-        // No Slack user ID - fall back to creating new feedback
+        // No Slack user ID - fall back to creating new request
         const productAreas = await getAllProductAreas();
-        const newFeedback = await createNewFeedbackFromCustomerPain({
+        const newRequest = await createNewRequestFromCustomerPain({
           customerPain,
           productAreas,
           metadata: {
             matchConfidence: matchResult.confidence,
             matchReason: matchResult.reason,
-            matchType: "new_feedback",
+            matchType: "new_request",
           },
         });
 
-        feedbackId = newFeedback.id;
+        requestId = newRequest.id;
 
-        await createEntryForFeedback({
-          feedbackId,
+        await createFeedbackForRequest({
+          requestId,
           userId,
           severity,
           accountId,
@@ -320,30 +320,30 @@ export async function processCustomerEntry(args: Args) {
           metadata: {
             matchConfidence: matchResult.confidence,
             matchReason: matchResult.reason,
-            matchType: "new_feedback",
+            matchType: "new_request",
           },
         });
 
-        await followFeedbackStep(feedbackId, userId);
+        await followRequestStep(requestId, userId);
       }
     } else {
-      // Step 3b: Create new feedback item and entry
+      // Step 3b: Create new request and add feedback
       // Get all product areas for AI to assign
       const productAreas = await getAllProductAreas();
-      const newFeedback = await createNewFeedbackFromCustomerPain({
+      const newRequest = await createNewRequestFromCustomerPain({
         customerPain,
         productAreas,
         metadata: {
           matchConfidence: matchResult.confidence,
           matchReason: matchResult.reason,
-          matchType: "new_feedback",
+          matchType: "new_request",
         },
       });
 
-      feedbackId = newFeedback.id;
+      requestId = newRequest.id;
 
-      await createEntryForFeedback({
-        feedbackId,
+      await createFeedbackForRequest({
+        requestId,
         userId,
         severity,
         accountId,
@@ -353,13 +353,13 @@ export async function processCustomerEntry(args: Args) {
         metadata: {
           matchConfidence: matchResult.confidence,
           matchReason: matchResult.reason,
-          matchType: "new_feedback",
+          matchType: "new_request",
         },
       });
 
-      // Auto-follow feedback for both UI and Slack entries
-      // (userId is now properly resolved for Slack entries via email lookup)
-      await followFeedbackStep(feedbackId, userId);
+      // Auto-follow request for both UI and Slack feedback
+      // (userId is now properly resolved for Slack feedback via email lookup)
+      await followRequestStep(requestId, userId);
     }
 
     // Step 4: Track event based on source
@@ -370,7 +370,7 @@ export async function processCustomerEntry(args: Args) {
 
     await trackEvent({
       type: eventType,
-      feedbackId,
+      requestId,
       severity,
       accountId,
       opportunityId,
@@ -379,41 +379,40 @@ export async function processCustomerEntry(args: Args) {
         : {}),
     });
 
-    // Clean up unprocessed entry from Redis on success (if entryId was provided)
-    if (entryId) {
-      await deleteUnprocessedEntryStep(entryId);
+    // Clean up unprocessed feedback from Redis on success (if feedbackId was provided)
+    if (feedbackId) {
+      await deleteUnprocessedEntryStep(feedbackId);
     }
 
     // Step 5: Send DM to Slack user (for both Slack and UI sources)
     try {
-      const feedbackMetadata = await getFeedbackMetadata(feedbackId);
+      const requestMetadata = await getRequestMetadata(requestId);
 
       const slackUserId = await getSlackUserId({ source, submittedBy, userId });
 
       // Send DM if we have a Slack user ID
       // Skip DM if this was an approval flow (already sent DM in thread) or high confidence auto-add (already sent simple confirmation)
       const wasApprovalFlow =
-        matchResult.feedbackId &&
+        matchResult.requestId &&
         matchResult.confidence >= APPROVAL_THRESHOLD &&
         matchResult.confidence < AUTO_MATCH_THRESHOLD;
       const wasHighConfidenceAutoAdd =
-        matchResult.feedbackId &&
-        matchResult.confidence >= AUTO_MATCH_THRESHOLD;
+        matchResult.requestId && matchResult.confidence >= AUTO_MATCH_THRESHOLD;
 
       if (slackUserId && !wasApprovalFlow && !wasHighConfidenceAutoAdd) {
         const baseUrl = appUrl;
-        const feedbackUrl = feedbackMetadata?.slug
-          ? `${baseUrl}/requests/${feedbackMetadata.slug}`
-          : `${baseUrl}/requests/${feedbackId}`;
+        const requestUrl = requestMetadata?.slug
+          ? `${baseUrl}/requests/${requestMetadata.slug}`
+          : `${baseUrl}/requests/${requestId}`;
 
         const matched =
-          !!matchResult.feedbackId &&
+          !!matchResult.requestId &&
           matchResult.confidence >= AUTO_MATCH_THRESHOLD;
 
         const message = await generateDmMessage({
           matched,
-          feedbackUrl,
-          feedbackTitle: feedbackMetadata?.title,
+          requestUrl,
+          requestTitle: requestMetadata?.title,
         });
 
         await sendSlackDm({ slackUserId, message });
@@ -425,16 +424,16 @@ export async function processCustomerEntry(args: Args) {
 
     return {
       status: "success",
-      feedbackId,
+      requestId,
       matched:
-        !!matchResult.feedbackId &&
+        !!matchResult.requestId &&
         matchResult.confidence >= AUTO_MATCH_THRESHOLD,
       confidence: matchResult.confidence,
     };
   } catch (error) {
-    // If workflow fails, leave the entry in Redis for retry
+    // If workflow fails, leave the feedback in Redis for retry
     // Log the error for debugging
-    console.error("Failed to process customer entry:", error);
+    console.error("Failed to process customer feedback:", error);
     throw error;
   }
 }

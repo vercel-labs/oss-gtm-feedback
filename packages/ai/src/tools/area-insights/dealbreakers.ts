@@ -14,28 +14,28 @@ export const dealbreakersTool = tool({
   execute: async (_, { experimental_context }) => {
     const ctx = experimental_context as AreaInsightsContext;
 
-    // Find requests with high-severity entries from enterprise accounts
+    // Find requests with high-severity feedback from enterprise accounts
     const dealbreakers: {
       request: OpenRequest;
       arr: number;
-      entryCount: number;
+      feedbackCount: number;
       enterpriseAccountCount: number;
     }[] = [];
 
     for (const request of ctx.openRequests) {
-      const requestEntries = ctx.entriesByRequestId.get(request.id) ?? [];
-      const highSeverityEntries = requestEntries.filter(
-        (e) => e.severity === "high",
+      const requestFeedback = ctx.feedbackByRequestId.get(request.id) ?? [];
+      const highSeverityFeedback = requestFeedback.filter(
+        (fb) => fb.severity === "high",
       );
 
-      if (highSeverityEntries.length === 0) continue;
+      if (highSeverityFeedback.length === 0) continue;
 
-      // Get unique enterprise accounts with high-severity entries
+      // Get unique enterprise accounts with high-severity feedback
       const enterpriseAccountIds = new Set<string>();
       const allAccountIds = new Set<string>();
 
-      for (const entry of highSeverityEntries) {
-        const account = ctx.accountsById.get(entry.accountId);
+      for (const fb of highSeverityFeedback) {
+        const account = ctx.accountsById.get(fb.accountId);
         if (account) {
           allAccountIds.add(account.id);
           if (account.isEnterprise) {
@@ -58,7 +58,7 @@ export const dealbreakersTool = tool({
       dealbreakers.push({
         request,
         arr,
-        entryCount: highSeverityEntries.length,
+        feedbackCount: highSeverityFeedback.length,
         enterpriseAccountCount: enterpriseAccountIds.size,
       });
     }
@@ -75,7 +75,7 @@ export const dealbreakersTool = tool({
         slug: d.request.slug ?? d.request.id,
         title: d.request.title,
         arr: d.arr,
-        entryCount: d.entryCount,
+        feedbackCount: d.feedbackCount,
         enterpriseAccountCount: d.enterpriseAccountCount,
       })),
     };

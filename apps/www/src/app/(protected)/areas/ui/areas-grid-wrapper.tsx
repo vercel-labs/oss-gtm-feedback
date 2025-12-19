@@ -3,8 +3,8 @@ import { Suspense } from "react";
 
 import { getAllAreas } from "@/lib/queries/areas";
 import { getAreaArr } from "@/lib/queries/arr";
-import { getEntries } from "@/lib/queries/entries";
-import { getFeedbackByArea } from "@/lib/queries/feedback";
+import { getFeedback } from "@/lib/queries/feedback";
+import { getRequestsByArea } from "@/lib/queries/requests";
 
 import { loadSearchParams } from "../search-params";
 import AreasGrid from "./areas-grid";
@@ -59,20 +59,20 @@ const AreasGridWrapperUI = async ({ q, sort }: Props) => {
 
   const areasWithMetrics = await Promise.all(
     areas.map(async (area) => {
-      const feedbackItems = await getFeedbackByArea(area.id);
-      const feedbackIds = feedbackItems.map((f) => f.id);
+      const requestItems = await getRequestsByArea(area.id);
+      const requestIds = requestItems.map((r) => r.id);
 
-      const entries = await Promise.all(
-        feedbackIds.map((id) => getEntries(id)),
+      const feedbackItems = await Promise.all(
+        requestIds.map((id) => getFeedback(id)),
       );
-      const totalEntries = entries.flat().length;
+      const totalFeedback = feedbackItems.flat().length;
 
       const areaArr = await getAreaArr(area.id);
 
       return {
         ...area,
-        feedback: feedbackItems.length,
-        entries: totalEntries,
+        requests: requestItems.length,
+        feedback: totalFeedback,
         arr: areaArr,
       };
     }),
@@ -82,17 +82,17 @@ const AreasGridWrapperUI = async ({ q, sort }: Props) => {
   const sortedAreas = [...areasWithMetrics];
   if (sort) {
     switch (sort) {
+      case "requests-desc":
+        sortedAreas.sort((a, b) => b.requests - a.requests);
+        break;
+      case "requests-asc":
+        sortedAreas.sort((a, b) => a.requests - b.requests);
+        break;
       case "feedback-desc":
         sortedAreas.sort((a, b) => b.feedback - a.feedback);
         break;
       case "feedback-asc":
         sortedAreas.sort((a, b) => a.feedback - b.feedback);
-        break;
-      case "entries-desc":
-        sortedAreas.sort((a, b) => b.entries - a.entries);
-        break;
-      case "entries-asc":
-        sortedAreas.sort((a, b) => a.entries - b.entries);
         break;
       case "arr-desc":
         sortedAreas.sort((a, b) => b.arr - a.arr);
@@ -104,8 +104,8 @@ const AreasGridWrapperUI = async ({ q, sort }: Props) => {
         break;
     }
   } else {
-    // Default sort by feedback count descending
-    sortedAreas.sort((a, b) => b.feedback - a.feedback);
+    // Default sort by requests count descending
+    sortedAreas.sort((a, b) => b.requests - a.requests);
   }
 
   return <AreasGrid areas={sortedAreas} />;

@@ -10,7 +10,7 @@ export default function CreateFeedbackButton() {
 
   const handleClick = () => {
     setModalState("open");
-    setFormState("entry");
+    setFormState("feedback");
   };
 
   return (

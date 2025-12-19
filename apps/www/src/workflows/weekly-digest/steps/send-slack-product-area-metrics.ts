@@ -18,7 +18,7 @@ export async function sendSlackProductAreaMetrics({
 
   // Filter to areas with activity in the current period
   const activeAreas = productAreaMetrics.filter(
-    (area) => area.feedbackCount > 0 || area.entriesCount > 0 || area.arr > 0,
+    (area) => area.requestCount > 0 || area.feedbackCount > 0 || area.arr > 0,
   );
 
   if (activeAreas.length === 0) {
@@ -50,25 +50,25 @@ export async function sendSlackProductAreaMetrics({
         ? ` (_${feedbackDiff > 0 ? "↑ " : "↓ "}${Math.abs(feedbackDiff)} / ${feedbackDiff > 0 ? "+" : ""}${feedbackPercent}%_)`
         : "";
 
-    // Calculate changes for entries
-    const entriesDiff = area.entriesCount - area.previousWeekEntriesCount;
-    const hasEntriesComparison =
-      area.previousWeekEntriesCount > 0 || area.entriesCount > 0;
-    const entriesPercent =
-      area.previousWeekEntriesCount > 0
-        ? ((entriesDiff / area.previousWeekEntriesCount) * 100).toFixed(2)
-        : area.entriesCount > 0 && area.previousWeekEntriesCount === 0
+    // Calculate changes for requests
+    const requestsDiff = area.requestCount - area.previousWeekRequestCount;
+    const hasRequestsComparison =
+      area.previousWeekRequestCount > 0 || area.requestCount > 0;
+    const requestsPercent =
+      area.previousWeekRequestCount > 0
+        ? ((requestsDiff / area.previousWeekRequestCount) * 100).toFixed(2)
+        : area.requestCount > 0 && area.previousWeekRequestCount === 0
           ? "100.00"
           : "0.00";
-    const entriesTrend =
-      hasEntriesComparison && entriesDiff > 0
+    const requestsTrend =
+      hasRequestsComparison && requestsDiff > 0
         ? ":chart-up:"
-        : hasEntriesComparison && entriesDiff < 0
+        : hasRequestsComparison && requestsDiff < 0
           ? ":chart-down:"
           : ":chart-line:";
-    const entriesChange =
-      hasEntriesComparison && entriesDiff !== 0
-        ? ` (_${entriesDiff > 0 ? "↑ " : "↓ "}${Math.abs(entriesDiff)} / ${entriesDiff > 0 ? "+" : ""}${entriesPercent}%_)`
+    const requestsChange =
+      hasRequestsComparison && requestsDiff !== 0
+        ? ` (_${requestsDiff > 0 ? "↑ " : "↓ "}${Math.abs(requestsDiff)} / ${requestsDiff > 0 ? "+" : ""}${requestsPercent}%_)`
         : "";
 
     // Calculate changes for ARR
@@ -93,8 +93,8 @@ export async function sendSlackProductAreaMetrics({
 
     const areaUrl = `${baseUrl}/areas/${area.slug}?sort=updated-desc`;
     message += `*<${areaUrl}|${area.name}>*\n`;
-    message += `${feedbackTrend} Feature Requests: *${area.feedbackCount}*${feedbackChange}\n`;
-    message += `${entriesTrend} Customer Feedback: *${area.entriesCount}*${entriesChange}\n`;
+    message += `${requestsTrend} Feature Requests: *${area.requestCount}*${requestsChange}\n`;
+    message += `${feedbackTrend} Customer Feedback: *${area.feedbackCount}*${feedbackChange}\n`;
     message += `${arrTrend} ARR: *${formatARR(area.arr)}*${arrChange}\n\n`;
   }
 

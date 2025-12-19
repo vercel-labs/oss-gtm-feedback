@@ -15,7 +15,7 @@ const AccountsGridWrapperUI = async ({ q, sort }: Props) => {
     where: (sfdcAccounts, { ilike }) => ilike(sfdcAccounts.name, `%${q}%`),
     orderBy: (sfdcAccounts, { desc }) => [desc(sfdcAccounts.name)],
     limit: 35,
-    with: { entries: { columns: { id: true } } },
+    with: { feedback: { columns: { id: true } } },
   });
 
   // Fetch ARR data for each account in parallel
@@ -25,7 +25,7 @@ const AccountsGridWrapperUI = async ({ q, sort }: Props) => {
       return {
         ...account,
         arr,
-        entryCount: account.entries.length,
+        feedbackCount: account.feedback.length,
       };
     }),
   );
@@ -40,11 +40,11 @@ const AccountsGridWrapperUI = async ({ q, sort }: Props) => {
       case "arr-asc":
         sortedAccounts.sort((a, b) => a.arr - b.arr);
         break;
-      case "entries-desc":
-        sortedAccounts.sort((a, b) => b.entryCount - a.entryCount);
+      case "feedback-desc":
+        sortedAccounts.sort((a, b) => b.feedbackCount - a.feedbackCount);
         break;
-      case "entries-asc":
-        sortedAccounts.sort((a, b) => a.entryCount - b.entryCount);
+      case "feedback-asc":
+        sortedAccounts.sort((a, b) => a.feedbackCount - b.feedbackCount);
         break;
       default:
         break;

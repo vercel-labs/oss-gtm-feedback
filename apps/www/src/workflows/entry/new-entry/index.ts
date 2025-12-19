@@ -1,36 +1,37 @@
 import { revalidatePath } from "next/cache";
 import { trackEvent } from "../../shared/track-event";
-import { getFirehoseData } from "./steps/get-firehose-data";
+import { getFirehoseData } from "../../request/new-request/steps/get-firehose-data";
 import { sendFirehoseSlackMessage } from "./steps/send-slack-message";
 
 type Args = {
-  entryId: string;
   feedbackId: string;
-  feedbackSlug: string | null;
+  requestId: string;
+  requestSlug: string | null;
   creatorId: string;
   accountId: string;
   severity: string;
 };
 
-export async function newEntryWorkflow(args: Args) {
+export async function newFeedbackWorkflow(args: Args) {
   "use workflow";
 
-  const { entryId } = args;
+  const { feedbackId } = args;
 
   // Fan out to multiple steps in parallel
   await Promise.all([
-    revalidatePath(`/requests/${args.feedbackSlug}`),
-    trackEvent({ ...args, type: "new-entry" }),
+    revalidatePath(`/requests/${args.requestSlug}`),
+    trackEvent({ ...args, type: "new-feedback" }),
   ]);
 
-  console.log(`Received new entry ${entryId} for firehose workflow`);
+  console.log(`Received new feedback ${feedbackId} for firehose workflow`);
 
   // get data for firehose message
-  const { entry, feedback, areas, account } = await getFirehoseData(entryId);
+  const { feedback, request, areas, account } =
+    await getFirehoseData(feedbackId);
 
-  console.log(`Queuing entry ${entry.id} to send firehose slack message`);
+  console.log(`Queuing feedback ${feedback.id} to send firehose slack message`);
 
-  await sendFirehoseSlackMessage(entry, feedback, areas, account);
+  await sendFirehoseSlackMessage(feedback, request, areas, account);
 
-  return { status: "success", entry: entry };
+  return { status: "success", feedback: feedback };
 }

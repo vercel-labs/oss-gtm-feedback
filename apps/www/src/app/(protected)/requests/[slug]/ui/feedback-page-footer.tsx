@@ -8,7 +8,7 @@ import Link from "next/link";
 import RemoveFeedbackModal from "./remove-feedback-modal";
 
 interface Props extends React.PropsWithChildren {
-  feedbackId: string;
+  requestId: string;
   shouldShowRelatedFeedback: boolean;
   creator: string | null;
   relatedFeedback: {
@@ -18,18 +18,18 @@ interface Props extends React.PropsWithChildren {
 }
 
 export default function FeedbackPageFooter({
-  feedbackId,
+  requestId,
   shouldShowRelatedFeedback,
   creator,
   relatedFeedback,
   children,
 }: Props) {
-  const { setModalState, setFeedbackId, setFormState } = useSharedQueryStates();
+  const { setModalState, setRequestId, setFormState } = useSharedQueryStates();
 
   const handleClick = () => {
     setModalState("open");
-    setFormState("entry");
-    setFeedbackId(feedbackId);
+    setFormState("feedback");
+    setRequestId(requestId);
   };
 
   return (
@@ -49,7 +49,7 @@ export default function FeedbackPageFooter({
             </Button>
           </Link>
           {creator && shouldShowRelatedFeedback && (
-            <RemoveFeedbackModal feedbackId={feedbackId} creator={creator} />
+            <RemoveFeedbackModal requestId={requestId} creator={creator} />
           )}
         </div>
       )}

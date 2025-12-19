@@ -28,8 +28,8 @@ import { useSearch } from "@/hooks/use-search";
 const SEARCH_ICONS = {
   account: Building2,
   opportunity: Building2,
-  feedback: GalleryVerticalEnd,
-  entry: MessageSquareIcon,
+  request: GalleryVerticalEnd,
+  feedback: MessageSquareIcon,
   user: UserIcon,
   area: Component,
 } as const;
@@ -86,7 +86,7 @@ function SearchResults({
   const hasResults =
     (data?.accounts?.data?.length ?? 0) > 0 ||
     (data?.opportunities?.data?.length ?? 0) > 0 ||
-    (data?.feedback?.data?.length ?? 0) > 0 ||
+    (data?.requests?.data?.length ?? 0) > 0 ||
     (data?.users?.data?.length ?? 0) > 0 ||
     (data?.areas?.data?.length ?? 0) > 0;
 
@@ -143,22 +143,22 @@ function SearchResults({
         </CommandGroup>
       )}
 
-      {data?.feedback.data?.length > 0 && (
-        <CommandGroup heading="Feedback">
-          {data?.feedback.data?.map((feedback) => {
-            const Icon = SEARCH_ICONS.feedback;
+      {data?.requests?.data?.length > 0 && (
+        <CommandGroup heading="Feature Requests">
+          {data?.requests?.data?.map((request) => {
+            const Icon = SEARCH_ICONS.request;
             return (
               <CommandItem
-                key={`feedback-${feedback.id}`}
-                value={`${feedback.title} ${feedback.description || ""} feedback ${feedback.status}`}
-                onSelect={() => onSelect(`/requests/${feedback.slug}` as Route)}
+                key={`request-${request.id}`}
+                value={`${request.title} ${request.description || ""} request ${request.status}`}
+                onSelect={() => onSelect(`/requests/${request.slug}` as Route)}
                 className="flex items-center gap-2"
               >
                 <Icon className="size-4 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{feedback.title}</div>
+                  <div className="truncate font-medium">{request.title}</div>
                   <div className="truncate text-muted-foreground text-xs">
-                    Feedback • {feedback.status}
+                    Request • {request.status}
                   </div>
                 </div>
               </CommandItem>

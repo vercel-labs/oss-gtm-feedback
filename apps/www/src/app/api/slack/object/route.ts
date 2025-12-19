@@ -5,39 +5,39 @@ import { z } from "zod";
 import { slackHandler } from "@/lib/api/handlers";
 import { db } from "@feedback/db";
 import { getAccountArr, getAreaArr } from "@/lib/queries/arr";
-import { getFeedbackItemBySlugOrId } from "@/lib/queries/feedback";
+import { getRequestBySlugOrId } from "@/lib/queries/requests";
 import { getAreaBySlug } from "@/lib/queries/areas";
 import { getSfdcAccountById } from "@/lib/queries/sfdc";
 
 const objectQuerySchema = z.object({
-  type: z.enum(["feedback", "entry", "area", "account"]),
+  type: z.enum(["request", "feedback", "area", "account"]),
   slug: z.string().optional(),
   id: z.string().optional(),
-  entryId: z.string().optional(),
+  feedbackId: z.string().optional(),
 });
 
-async function handleFeedbackType(
+async function handleRequestType(
   slug?: string,
   id?: string,
-  entryId?: string,
+  feedbackId?: string,
 ): Promise<NextResponse> {
-  const feedback = await getFeedbackItemBySlugOrId({ slug, id });
+  const request = await getRequestBySlugOrId({ slug, id });
 
-  if (!feedback) {
+  if (!request) {
     return NextResponse.json(
-      { success: false, error: "Feedback not found" },
+      { success: false, error: "Request not found" },
       { status: 404 },
     );
   }
 
-  // If entryId is provided, return entry data instead
-  if (entryId) {
-    const entry = await db.query.entries.findFirst({
-      where: (entries, { eq, and }) =>
-        and(eq(entries.id, entryId), eq(entries.feedbackId, feedback.id)),
+  // If feedbackId is provided, return feedback data instead
+  if (feedbackId) {
+    const feedback = await db.query.feedback.findFirst({
+      where: (fb, { eq, and }) =>
+        and(eq(fb.id, feedbackId), eq(fb.requestId, request.id)),
       with: {
         account: true,
-        feedback: {
+        request: {
           columns: { id: true, title: true, slug: true },
         },
         user: {
@@ -46,41 +46,41 @@ async function handleFeedbackType(
       },
     });
 
-    if (!entry) {
+    if (!feedback) {
       return NextResponse.json(
-        { success: false, error: "Entry not found" },
+        { success: false, error: "Feedback not found" },
         { status: 404 },
       );
     }
 
-    const arr = await getAccountArr(entry.accountId);
+    const arr = await getAccountArr(feedback.accountId);
 
     return NextResponse.json({
       success: true,
       data: {
         arr,
-        id: entry.id,
-        type: "entry",
-        description: entry.description,
-        severity: entry.severity,
-        externalLinks: entry.externalLinks || [],
-        feedbackSlug: entry.feedback?.slug,
-        feedbackTitle: entry.feedback?.title,
-        title: entry.account?.name || "Unknown Account",
-        entryCreatorName: entry.user?.name || null,
-        createdAt: entry.createdAt,
+        id: feedback.id,
+        type: "feedback",
+        description: feedback.description,
+        severity: feedback.severity,
+        externalLinks: feedback.externalLinks || [],
+        requestSlug: feedback.request?.slug,
+        requestTitle: feedback.request?.title,
+        title: feedback.account?.name || "Unknown Account",
+        feedbackCreatorName: feedback.user?.name || null,
+        createdAt: feedback.createdAt,
       },
     });
   }
 
-  const entries = await db.query.entries.findMany({
-    where: (entries, { eq }) => eq(entries.feedbackId, feedback.id),
+  const feedbackItems = await db.query.feedback.findMany({
+    where: (fb, { eq }) => eq(fb.requestId, request.id),
     columns: { id: true, opportunityId: true },
   });
 
-  const entriesCount = entries.length;
+  const feedbackCount = feedbackItems.length;
 
-  const opportunityIds = entries
+  const opportunityIds = feedbackItems
     .map(({ opportunityId }) => opportunityId)
     .filter((opportunityId): opportunityId is string => opportunityId != null);
 
@@ -96,8 +96,8 @@ async function handleFeedbackType(
     }, 0);
   }
 
-  const feedbackWithRelations = await db.query.feedback.findFirst({
-    where: (fb, { eq }) => eq(fb.id, feedback.id),
+  const requestWithRelations = await db.query.requests.findFirst({
+    where: (req, { eq }) => eq(req.id, request.id),
     with: {
       user: {
         columns: { id: true, name: true },
@@ -106,9 +106,9 @@ async function handleFeedbackType(
   });
 
   let areaNames: string[] = [];
-  if (feedback.areaIds && feedback.areaIds.length > 0) {
+  if (request.areaIds && request.areaIds.length > 0) {
     const areas = await db.query.areas.findMany({
-      where: (areas, { inArray }) => inArray(areas.id, feedback.areaIds),
+      where: (areas, { inArray }) => inArray(areas.id, request.areaIds),
       columns: { name: true },
     });
     areaNames = areas.map((area) => area.name);
@@ -117,26 +117,26 @@ async function handleFeedbackType(
   return NextResponse.json({
     success: true,
     data: {
-      type: "feedback",
-      id: feedback.id,
-      slug: feedback.slug,
-      title: feedback.title,
-      description: feedback.description || "",
+      type: "request",
+      id: request.id,
+      slug: request.slug,
+      title: request.title,
+      description: request.description || "",
       arr,
-      entriesCount,
+      feedbackCount,
       areaNames: areaNames.length > 0 ? areaNames.join(", ") : null,
-      creatorName: feedbackWithRelations?.user?.name || null,
-      createdAt: feedback.createdAt,
+      creatorName: requestWithRelations?.user?.name || null,
+      createdAt: request.createdAt,
     },
   });
 }
 
-async function handleEntryType(id: string): Promise<NextResponse> {
-  const entry = await db.query.entries.findFirst({
-    where: (entries, { eq }) => eq(entries.id, id),
+async function handleFeedbackType(id: string): Promise<NextResponse> {
+  const feedback = await db.query.feedback.findFirst({
+    where: (fb, { eq }) => eq(fb.id, id),
     with: {
       account: true,
-      feedback: {
+      request: {
         columns: { id: true, title: true },
       },
       user: {
@@ -145,37 +145,37 @@ async function handleEntryType(id: string): Promise<NextResponse> {
     },
   });
 
-  if (!entry) {
+  if (!feedback) {
     return NextResponse.json(
       {
         success: false,
-        error: "Entry not found",
+        error: "Feedback not found",
       },
       { status: 404 },
     );
   }
 
-  const arr = await getAccountArr(entry.accountId);
+  const arr = await getAccountArr(feedback.accountId);
 
-  const entryFeedback = await db.query.feedback.findFirst({
-    where: (feedback, { eq }) => eq(feedback.id, entry.feedbackId),
+  const feedbackRequest = await db.query.requests.findFirst({
+    where: (requests, { eq }) => eq(requests.id, feedback.requestId),
     columns: { slug: true },
   });
 
   return NextResponse.json({
     success: true,
     data: {
-      type: "entry",
-      id: entry.id,
-      title: entry.account?.name || "Unknown Account",
-      description: entry.description,
+      type: "feedback",
+      id: feedback.id,
+      title: feedback.account?.name || "Unknown Account",
+      description: feedback.description,
       arr,
-      severity: entry.severity,
-      externalLinks: entry.externalLinks || [],
-      feedbackTitle: entry.feedback?.title,
-      feedbackSlug: entryFeedback?.slug,
-      entryCreatorName: entry.user?.name || null,
-      createdAt: entry.createdAt,
+      severity: feedback.severity,
+      externalLinks: feedback.externalLinks || [],
+      requestTitle: feedback.request?.title,
+      requestSlug: feedbackRequest?.slug,
+      feedbackCreatorName: feedback.user?.name || null,
+      createdAt: feedback.createdAt,
     },
   });
 }
@@ -208,46 +208,46 @@ async function handleAreaType(
   const areaId = area.id;
   const arr = await getAreaArr(areaId);
 
-  const feedbackItems = await db.query.feedback.findMany({
-    where: (feedback) => arrayContains(feedback.areaIds, [areaId]),
+  const requests = await db.query.requests.findMany({
+    where: (requests) => arrayContains(requests.areaIds, [areaId]),
     columns: { id: true, title: true, slug: true },
   });
 
-  const feedbackWithArr = await Promise.all(
-    feedbackItems.map(async (feedback) => {
-      const entries = await db.query.entries.findMany({
-        where: (entries, { eq }) => eq(entries.feedbackId, feedback.id),
+  const requestsWithArr = await Promise.all(
+    requests.map(async (request) => {
+      const feedbackItems = await db.query.feedback.findMany({
+        where: (fb, { eq }) => eq(fb.requestId, request.id),
         columns: { id: true, opportunityId: true },
       });
 
-      const opportunityIds = entries
+      const opportunityIds = feedbackItems
         .map(({ opportunityId }) => opportunityId)
         .filter(
           (opportunityId): opportunityId is string => opportunityId != null,
         );
 
-      let feedbackArr = 0;
+      let requestArr = 0;
       if (opportunityIds.length > 0) {
         const opportunities = await db.query.sfdcOpportunities.findMany({
           where: (opportunities) => inArray(opportunities.id, opportunityIds),
         });
 
-        feedbackArr = opportunities.reduce((sum, opp) => {
+        requestArr = opportunities.reduce((sum, opp) => {
           if (opp?.arr == null) return sum;
           return sum + opp.arr;
         }, 0);
       }
 
       return {
-        id: feedback.id,
-        title: feedback.title,
-        slug: feedback.slug,
-        arr: feedbackArr,
+        id: request.id,
+        title: request.title,
+        slug: request.slug,
+        arr: requestArr,
       };
     }),
   );
 
-  const topFeatureRequests = feedbackWithArr
+  const topFeatureRequests = requestsWithArr
     .sort((a, b) => b.arr - a.arr)
     .slice(0, 3)
     .map((f) => ({
@@ -265,7 +265,7 @@ async function handleAreaType(
       title: area.name,
       description: area.description || "",
       arr,
-      feedbackCount: feedbackItems.length,
+      requestCount: requests.length,
       topFeatureRequests,
     },
   });
@@ -286,15 +286,15 @@ async function handleAccountType(id: string): Promise<NextResponse> {
 
   const arr = await getAccountArr(account.id);
 
-  const entries = await db.query.entries.findMany({
-    where: (entries, { eq }) => eq(entries.accountId, account.id),
+  const feedbackItems = await db.query.feedback.findMany({
+    where: (fb, { eq }) => eq(fb.accountId, account.id),
     columns: { id: true, severity: true },
   });
 
   const severityCounts = {
-    low: entries.filter((e) => e.severity === "low").length,
-    medium: entries.filter((e) => e.severity === "medium").length,
-    high: entries.filter((e) => e.severity === "high").length,
+    low: feedbackItems.filter((fb) => fb.severity === "low").length,
+    medium: feedbackItems.filter((fb) => fb.severity === "medium").length,
+    high: feedbackItems.filter((fb) => fb.severity === "high").length,
   };
 
   return NextResponse.json({
@@ -308,8 +308,7 @@ async function handleAccountType(id: string): Promise<NextResponse> {
       description: account.type || "",
       website: account.website || null,
       arr,
-      entryCount: entries.length,
-      entriesCount: entries.length,
+      feedbackCount: feedbackItems.length,
       severityCounts,
     },
   });
@@ -322,7 +321,7 @@ export const GET = slackHandler(async (request) => {
       type: searchParams.get("type"),
       slug: searchParams.get("slug") || undefined,
       id: searchParams.get("id") || undefined,
-      entryId: searchParams.get("entryId") || undefined,
+      feedbackId: searchParams.get("feedbackId") || undefined,
     };
 
     // Validate query params
@@ -339,30 +338,30 @@ export const GET = slackHandler(async (request) => {
       );
     }
 
-    const { type, slug, id, entryId } = validationResult.data;
+    const { type, slug, id, feedbackId } = validationResult.data;
 
     switch (type) {
-      case "feedback": {
+      case "request": {
         if (!slug && !id) {
           return NextResponse.json(
             {
               success: false,
-              error: "slug or id is required for feedback type",
+              error: "slug or id is required for request type",
             },
             { status: 400 },
           );
         }
-        return await handleFeedbackType(slug, id, entryId);
+        return await handleRequestType(slug, id, feedbackId);
       }
 
-      case "entry": {
+      case "feedback": {
         if (!id) {
           return NextResponse.json(
-            { success: false, error: "id is required for entry type" },
+            { success: false, error: "id is required for feedback type" },
             { status: 400 },
           );
         }
-        return await handleEntryType(id);
+        return await handleFeedbackType(id);
       }
 
       case "area": {

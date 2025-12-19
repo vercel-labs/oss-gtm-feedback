@@ -3,15 +3,15 @@ import { appUrl } from "@feedback/config/url";
 import { trackEvent } from "../shared/track-event";
 import { getSlackUserEmail } from "../shared/slack/get-slack-user-email";
 import { getSlackMessages } from "../shared/slack/get-messages";
-import { getAllFeedbackItems } from "../shared/get-all-feedback-items";
-import { semanticSearchFeedback } from "../shared/semantic-search-feedback";
-import { createNewFeedbackFromCustomerPain } from "../shared/create-new-feedback";
+import { getAllRequests } from "../shared/get-all-requests";
+import { semanticSearchRequests } from "../shared/semantic-search-requests";
+import { createNewRequestFromCustomerPain } from "../shared/create-new-request";
 import { getAllProductAreas } from "../shared/get-all-product-areas";
 import { getUserByEmail } from "../shared/get-user-by-email";
 import { summarizeMessages } from "./steps/summarize-messages";
 import { postSlackMessage } from "./steps/post-slack-message";
-import { generateFeedbackProposal } from "./steps/generate-feedback-proposal";
-import { getFeedbackSlug } from "./steps/get-feedback-slug";
+import { generateRequestProposal } from "./steps/generate-request-proposal";
+import { getRequestSlug } from "./steps/get-request-slug";
 import { generateMatchMessage } from "./steps/generate-match-message";
 import { generateProposalMessage } from "./steps/generate-proposal-message";
 import { generateCreatedMessage } from "./steps/generate-created-message";
@@ -59,16 +59,16 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
     throw new Error("Failed to get or create user");
   }
 
-  // Step 4: Get all feedback items
-  const allFeedbackItems = await getAllFeedbackItems();
+  // Step 4: Get all requests
+  const allRequests = await getAllRequests();
 
-  // Step 5: Semantic search feedback
+  // Step 5: Semantic search requests
   // Use stricter context for reaction workflow - only match if it's the exact same issue
-  const searchResult = await semanticSearchFeedback(
+  const searchResult = await semanticSearchRequests(
     summary.painDescription,
-    allFeedbackItems,
+    allRequests,
     {
-      context: `IMPORTANT: This is for matching Slack thread content to existing feedback. Be conservative and accurate - only match when the query describes the EXACT SAME feature, issue, or problem. If it's not a clear match, it's better to return no matches so new feedback can be created. Only include matches where the core problem/feature is truly the same.`,
+      context: `IMPORTANT: This is for matching Slack thread content to existing feature requests. Be conservative and accurate - only match when the query describes the EXACT SAME feature, issue, or problem. If it's not a clear match, it's better to return no matches so a new request can be created. Only include matches where the core problem/feature is truly the same.`,
     },
   );
 
@@ -76,31 +76,28 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
   const topMatch = searchResult.matches[0];
   const matchResult = topMatch
     ? {
-        feedbackId: topMatch.feedbackId,
+        requestId: topMatch.requestId,
         confidence: topMatch.confidence,
         reason: topMatch.reason,
       }
-    : { feedbackId: null, confidence: 0, reason: undefined };
+    : { requestId: null, confidence: 0, reason: undefined };
 
   // Step 6: Check if match found
-  if (
-    matchResult.feedbackId &&
-    matchResult.confidence >= CONFIDENCE_THRESHOLD
-  ) {
-    // Match found - get slug and return feedback link
-    const slug = await getFeedbackSlug(matchResult.feedbackId);
+  if (matchResult.requestId && matchResult.confidence >= CONFIDENCE_THRESHOLD) {
+    // Match found - get slug and return request link
+    const slug = await getRequestSlug(matchResult.requestId);
     const baseUrl = appUrl;
-    const feedbackUrl = slug
+    const requestUrl = slug
       ? `${baseUrl}/requests/${slug}`
-      : `${baseUrl}/requests/${matchResult.feedbackId}`;
+      : `${baseUrl}/requests/${matchResult.requestId}`;
 
-    // Get feedback title from search result
-    const feedbackTitle = topMatch.title || "Feedback";
+    // Get request title from search result
+    const requestTitle = topMatch.title || "Request";
 
     // Generate AI-powered match message
     const matchMessage = await generateMatchMessage({
-      feedbackUrl,
-      feedbackTitle,
+      requestUrl,
+      requestTitle,
       summary: summary.summary,
     });
 
@@ -113,22 +110,22 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
     });
 
     await trackEvent({
-      type: "feedback-matched-from-reaction",
-      feedbackId: matchResult.feedbackId,
+      type: "request-matched-from-reaction",
+      requestId: matchResult.requestId,
       confidence: matchResult.confidence,
       user_id,
     });
 
     return {
       status: "matched",
-      feedbackId: matchResult.feedbackId,
+      requestId: matchResult.requestId,
       confidence: matchResult.confidence,
     };
   }
 
   // Step 7: No match found - generate title and description
   const productAreas = await getAllProductAreas();
-  const { title, description } = await generateFeedbackProposal({
+  const { title, description } = await generateRequestProposal({
     customerPain: summary.painDescription,
     productAreas,
   });
@@ -139,7 +136,7 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
   });
 
   // Step 9: Create workflow hook for approval
-  const token = `feedback_approval:${channel}:${message_ts}`;
+  const token = `request_approval:${channel}:${message_ts}`;
   const hook = createHook<{ approved: boolean }>({ token });
 
   // Step 10: Send approval UI to Slack thread
@@ -162,7 +159,7 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
             emoji: true,
           },
           style: "primary",
-          action_id: "feedback_approval_approve",
+          action_id: "request_approval_approve",
           value: `${token}:approve`,
         },
         {
@@ -172,7 +169,7 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
             text: "Ignore",
             emoji: true,
           },
-          action_id: "feedback_approval_ignore",
+          action_id: "request_approval_ignore",
           value: `${token}:ignore`,
         },
       ],
@@ -189,15 +186,15 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
   // Step 11: Await hook response
   const approval = await hook;
 
-  // Step 12: If approved, create feedback
+  // Step 12: If approved, create request
   if (approval.approved) {
-    const newFeedback = await createNewFeedbackFromCustomerPain({
+    const newRequest = await createNewRequestFromCustomerPain({
       customerPain: summary.painDescription,
       productAreas,
       metadata: {
         matchConfidence: matchResult.confidence,
         matchReason: matchResult.reason,
-        matchType: "new_feedback",
+        matchType: "new_request",
         source: "slack_reaction",
         summary: summary.summary,
         isCustomerSpecific: summary.isCustomerSpecific,
@@ -209,18 +206,16 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
     });
 
     const baseUrl = appUrl;
-    const feedbackUrl = newFeedback.slug
-      ? `${baseUrl}/requests/${newFeedback.slug}`
-      : `${baseUrl}/requests/${newFeedback.id}`;
+    const requestUrl = `${baseUrl}/requests/${newRequest.slug}`;
 
     // Generate AI-powered creation message
     const createdMessage = await generateCreatedMessage({
-      feedbackUrl,
-      feedbackTitle: title,
+      requestUrl,
+      requestTitle: title,
     });
 
     // Append CTA about submitting feedback
-    const messageWithCTA = `${createdMessage}\n\n💡 Use \`/submit\` to add a customer entry for this feedback.`;
+    const messageWithCTA = `${createdMessage}\n\n💡 Use \`/submit\` to add customer feedback for this feature request.`;
 
     await postSlackMessage({
       channel,
@@ -230,15 +225,15 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
 
     await trackEvent({
       user_id,
-      feedbackId: newFeedback.id,
-      type: "feedback-created-from-reaction",
+      requestId: newRequest.id,
+      type: "request-created-from-reaction",
     });
 
-    return { status: "created", feedbackId: newFeedback.id, feedbackUrl };
+    return { status: "created", requestId: newRequest.id, requestUrl };
   }
 
   // Step 13: Ignored
-  await trackEvent({ type: "feedback-ignored-from-reaction", user_id });
+  await trackEvent({ type: "request-ignored-from-reaction", user_id });
 
   return { status: "ignored" };
 }

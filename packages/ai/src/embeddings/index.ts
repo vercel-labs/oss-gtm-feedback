@@ -34,9 +34,9 @@ function getVectorIndex(
 }
 
 /**
- * Creates an embedding for feedback text (title + description)
+ * Creates an embedding for request text (title + description)
  */
-export async function createFeedbackEmbedding(
+export async function createRequestEmbedding(
   title: string,
   description: string,
   apiKey: string,
@@ -67,10 +67,10 @@ export async function createFeedbackEmbedding(
 }
 
 /**
- * Creates embeddings for multiple feedback items (title + description)
+ * Creates embeddings for multiple request items (title + description)
  * Uses embedMany for efficient batch processing
  */
-export async function createFeedbackEmbeddings(
+export async function createRequestEmbeddings(
   items: Array<{ title: string; description: string }>,
   apiKey: string,
 ): Promise<number[][] | null> {
@@ -103,10 +103,10 @@ export async function createFeedbackEmbeddings(
 }
 
 /**
- * Stores an embedding for a feedback item in Upstash Vector
+ * Stores an embedding for a request item in Upstash Vector
  */
-export async function storeFeedbackEmbedding(
-  feedbackId: string,
+export async function storeRequestEmbedding(
+  requestId: string,
   embedding: number[],
   url: string,
   token: string,
@@ -115,20 +115,20 @@ export async function storeFeedbackEmbedding(
   try {
     const index = getVectorIndex(url, token);
     if (!index) {
-      console.error(`Failed to get vector index for feedback ${feedbackId}`);
+      console.error(`Failed to get vector index for request ${requestId}`);
       return false;
     }
 
     // Validate embedding dimension
     if (embedding.length !== 384) {
       console.error(
-        `Invalid embedding dimension for ${feedbackId}: expected 384, got ${embedding.length}`,
+        `Invalid embedding dimension for ${requestId}: expected 384, got ${embedding.length}`,
       );
       return false;
     }
 
     await index.upsert({
-      id: feedbackId,
+      id: requestId,
       vector: embedding,
       metadata: metadata || {},
     });
@@ -136,19 +136,19 @@ export async function storeFeedbackEmbedding(
     return true;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Failed to store embedding for ${feedbackId}:`, errorMessage);
+    console.error(`Failed to store embedding for ${requestId}:`, errorMessage);
     return false;
   }
 }
 
 /**
- * Stores multiple embeddings for feedback items in Upstash Vector
+ * Stores multiple embeddings for request items in Upstash Vector
  * Uses batch upsert for efficient storage
- * Returns a Set of feedbackIds that were successfully stored
+ * Returns a Set of requestIds that were successfully stored
  */
-export async function storeFeedbackEmbeddings(
+export async function storeRequestEmbeddings(
   items: Array<{
-    feedbackId: string;
+    requestId: string;
     embedding: number[];
     metadata?: Record<string, unknown>;
   }>,
@@ -177,7 +177,7 @@ export async function storeFeedbackEmbeddings(
 
   try {
     const vectors = items.map((item) => ({
-      id: item.feedbackId,
+      id: item.requestId,
       vector: item.embedding,
       metadata: item.metadata || {},
     }));
@@ -203,7 +203,7 @@ export async function storeFeedbackEmbeddings(
       vectors.map((vector) => index.upsert(vector)),
     );
 
-    // Track which feedbackIds succeeded (results are in the same order as vectors)
+    // Track which requestIds succeeded (results are in the same order as vectors)
     const successfulIds = new Set<string>();
     const failures = results.filter((result, idx) => {
       if (result.status === "fulfilled") {
@@ -251,9 +251,9 @@ export async function storeFeedbackEmbeddings(
 }
 
 /**
- * Searches for similar feedback items using vector similarity
+ * Searches for similar requests using vector similarity
  */
-export async function findSimilarFeedback(
+export async function findSimilarRequests(
   embedding: number[],
   url: string,
   token: string,
@@ -288,30 +288,30 @@ export async function findSimilarFeedback(
       }));
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Failed to search similar feedback:", errorMessage);
+    console.error("Failed to search similar requests:", errorMessage);
     return [];
   }
 }
 
 /**
- * Updates an existing embedding for a feedback item
+ * Updates an existing embedding for a request item
  */
-export async function updateFeedbackEmbedding(
-  feedbackId: string,
+export async function updateRequestEmbedding(
+  requestId: string,
   embedding: number[],
   url: string,
   token: string,
   metadata?: Record<string, unknown>,
 ): Promise<boolean> {
   // Upsert handles both create and update
-  return storeFeedbackEmbedding(feedbackId, embedding, url, token, metadata);
+  return storeRequestEmbedding(requestId, embedding, url, token, metadata);
 }
 
 /**
- * Deletes an embedding for a feedback item
+ * Deletes an embedding for a request item
  */
-export async function deleteFeedbackEmbedding(
-  feedbackId: string,
+export async function deleteRequestEmbedding(
+  requestId: string,
   url: string,
   token: string,
 ): Promise<boolean> {
@@ -321,11 +321,11 @@ export async function deleteFeedbackEmbedding(
   }
 
   try {
-    await index.delete([feedbackId]);
+    await index.delete([requestId]);
     return true;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Failed to delete embedding ${feedbackId}:`, errorMessage);
+    console.error(`Failed to delete embedding ${requestId}:`, errorMessage);
     return false;
   }
 }

@@ -10,7 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import type { TopSubmitter } from "@/lib/queries/feedback";
+import type { TopSubmitter } from "@/lib/queries/requests";
 import { cn, getInitials } from "@/lib/utils";
 
 interface Props {
@@ -68,8 +68,7 @@ export function TopSubmittersAvatars({
             </TooltipTrigger>
             <TooltipContent>
               <p>
-                {submitter.name} • {submitter.entries}{" "}
-                {submitter.entries === 1 ? "entry" : "entries"}
+                {submitter.name} • {submitter.feedbackCount} feedback
               </p>
             </TooltipContent>
           </Tooltip>

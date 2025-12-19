@@ -9,7 +9,7 @@ import type { AreaInsightsContext } from "./types";
  */
 export const severityStatsTool = tool({
   description:
-    "Compute overall severity distribution: counts and ARR for high/medium/low severity entries across all open requests.",
+    "Compute overall severity distribution: counts and ARR for high/medium/low severity feedback across all open requests.",
   inputSchema: z.object({}),
   execute: async (_, { experimental_context }) => {
     const ctx = experimental_context as AreaInsightsContext;
@@ -20,9 +20,9 @@ export const severityStatsTool = tool({
       low: { count: 0, arr: 0, accounts: new Set<string>() },
     };
 
-    for (const entry of ctx.allEntries) {
-      const severity = entry.severity as keyof typeof stats;
-      const account = ctx.accountsById.get(entry.accountId);
+    for (const fb of ctx.allFeedback) {
+      const severity = fb.severity as keyof typeof stats;
+      const account = ctx.accountsById.get(fb.accountId);
 
       stats[severity].count++;
       if (account && !stats[severity].accounts.has(account.id)) {
@@ -38,7 +38,7 @@ export const severityStatsTool = tool({
       highArr: stats.high.arr,
       mediumArr: stats.medium.arr,
       lowArr: stats.low.arr,
-      totalEntries: ctx.allEntries.length,
+      totalFeedback: ctx.allFeedback.length,
       totalRequests: ctx.openRequests.length,
     };
   },

@@ -1,137 +1,127 @@
 "use server";
 
-import { arrayContains } from "drizzle-orm";
-import { connection } from "next/server";
+import { and, eq } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 
 import { db } from "@feedback/db";
-import type { User } from "@feedback/db/types";
+import { feedback, type severityEnum } from "@feedback/db/schema";
+import type {
+  FeedbackWithAccount,
+  FeedbackWithRequestAndAccount,
+} from "@feedback/db/types";
 
-export async function getFeedbackItemBySlugOrId({
-  slug,
-  id,
-}: {
-  slug?: string;
-  id?: string;
-}) {
-  if (slug) {
-    return db.query.feedback.findFirst({
-      where: (feedback, { eq }) => eq(feedback.slug, slug),
-    });
-  }
-
-  if (id) {
-    return db.query.feedback.findFirst({
-      where: (feedback, { eq }) => eq(feedback.id, id),
-    });
-  }
-
-  return undefined;
-}
-
-export async function getFeedbackByCreator(creatorId: string) {
+export async function getFeedback(
+  requestId: string,
+  includeAccount: boolean = false,
+) {
   return db.query.feedback.findMany({
-    where: (feedback, { eq }) => eq(feedback.creator, creatorId),
-  });
-}
-
-export async function getFeedbackByArea(areaId: string) {
-  return db.query.feedback.findMany({
-    where: (feedback) => arrayContains(feedback.areaIds, [areaId]),
-  });
-}
-
-export async function getFeedbackWithEntriesCount(slug: string) {
-  const feedbackItem = await db.query.feedback.findFirst({
-    where: (feedback, { eq }) => eq(feedback.slug, slug),
-  });
-
-  if (!feedbackItem) return null;
-
-  const entriesCount = await db.query.entries.findMany({
-    where: (entries, { eq }) => eq(entries.feedbackId, feedbackItem.id),
-    columns: { id: true },
-  });
-
-  return {
-    ...feedbackItem,
-    entriesCount: entriesCount.length,
-  };
-}
-
-export interface TopSubmitter extends User {
-  entries: number;
-}
-
-export async function getTopSubmitters({
-  feedbackItemId,
-  daysAgo,
-  limit = 5,
-}: {
-  feedbackItemId?: string;
-  daysAgo?: number;
-  limit?: number;
-} = {}): Promise<TopSubmitter[]> {
-  "use server";
-
-  await connection();
-
-  // Get all entries with user data, filtered by criteria
-  const entries = await db.query.entries.findMany({
-    where: (entries, { and, gte, eq }) => {
-      const conditions = [];
-
-      if (daysAgo !== undefined) {
-        const now = new Date();
-        const fromDate = new Date(
-          now.getTime() - daysAgo * 24 * 60 * 60 * 1000,
-        );
-        fromDate.setHours(0, 0, 0, 0);
-        conditions.push(gte(entries.createdAt, fromDate.toISOString()));
-      }
-
-      if (feedbackItemId) {
-        conditions.push(eq(entries.feedbackId, feedbackItemId));
-      }
-
-      return conditions.length > 0 ? and(...conditions) : undefined;
-    },
+    where: (feedback, { eq }) => eq(feedback.requestId, requestId),
     with: {
       user: true,
+      ...(includeAccount && { account: true }),
     },
   });
+}
 
-  // count entries per user
-  const userCounts = new Map<
-    string,
-    { user: (typeof entries)[0]["user"]; count: number }
-  >();
-
-  entries.forEach((entry) => {
-    if (!entry.user) return;
-
-    const userId = entry.user.id;
-    const existing = userCounts.get(userId);
-
-    if (existing) {
-      existing.count++;
-    } else {
-      userCounts.set(userId, { user: entry.user, count: 1 });
-    }
+export async function getFeedbackByCreator<T extends boolean>(
+  creatorId: string,
+  includeRequest: T,
+): Promise<
+  T extends true ? FeedbackWithRequestAndAccount[] : FeedbackWithAccount[]
+> {
+  return db.query.feedback.findMany({
+    where: (feedback, { eq }) => eq(feedback.creator, creatorId),
+    with: { account: true, ...(includeRequest && { request: true }) },
+    orderBy: (feedback, { desc }) => [desc(feedback.createdAt)],
   });
-
-  // convert to result format and sort
-  return Array.from(userCounts.values())
-    .map(({ user, count }) => ({
-      ...user,
-      entries: count,
-    }))
-    .sort((a, b) => b.entries - a.entries)
-    .slice(0, limit);
 }
 
 export async function getRecentFeedback(limit: number = 20) {
   return db.query.feedback.findMany({
+    with: {
+      user: true,
+      account: true,
+      request: true,
+    },
     orderBy: (feedback, { desc }) => [desc(feedback.createdAt)],
     limit,
   });
+}
+
+export async function getFilteredFeedback({
+  requestId,
+  severity,
+  searchTerm,
+  sort,
+}: {
+  requestId: string;
+  severity?: string | null;
+  searchTerm?: string | null;
+  sort?: "arr-asc" | "arr-desc" | "created-asc" | "created-desc" | null;
+}) {
+  // Build filters array
+  const filters: SQL<unknown>[] = [eq(feedback.requestId, requestId)];
+
+  if (severity) {
+    filters.push(
+      eq(
+        feedback.severity,
+        severity as (typeof severityEnum.enumValues)[number],
+      ),
+    );
+  }
+
+  // Fetch feedback with filters applied at DB level
+  // Note: We only do severity filtering at DB level, search filtering is done client-side
+  // to avoid issues with nullable fields and relation searches
+  const fetchedFeedback = await db.query.feedback.findMany({
+    where: and(...filters),
+    with: {
+      user: true,
+      account: true,
+    },
+    // Apply orderBy if sort is specified
+    ...(sort === "created-asc" ||
+    sort === "created-desc" ||
+    sort === "arr-asc" ||
+    sort === "arr-desc"
+      ? {
+          orderBy: (feedback, { asc, desc }) => [
+            sort === "created-asc"
+              ? asc(feedback.createdAt)
+              : sort === "created-desc"
+                ? desc(feedback.createdAt)
+                : sort === "arr-asc"
+                  ? asc(feedback.accountId) // Note: Can't sort by account.arr directly in RQB
+                  : desc(feedback.accountId),
+          ],
+        }
+      : { orderBy: (feedback, { desc }) => [desc(feedback.createdAt)] }),
+  });
+
+  // Client-side filtering for search term (to search description and account name)
+  let filteredFeedback = fetchedFeedback;
+  if (searchTerm?.trim()) {
+    const normalizedSearch = searchTerm.toLowerCase();
+    filteredFeedback = fetchedFeedback.filter(
+      (fb) =>
+        fb.id.toLowerCase().includes(normalizedSearch) ||
+        fb.description?.toLowerCase().includes(normalizedSearch) ||
+        fb.account?.name?.toLowerCase().includes(normalizedSearch) ||
+        fb.accountId?.toLowerCase().includes(normalizedSearch),
+    );
+  }
+
+  // Post-process sorting for ARR (since we can't sort by relation field in RQB)
+  if (sort === "arr-asc") {
+    return [...filteredFeedback].sort(
+      (a, b) => (a.account?.arr || 0) - (b.account?.arr || 0),
+    );
+  } else if (sort === "arr-desc") {
+    return [...filteredFeedback].sort(
+      (a, b) => (b.account?.arr || 0) - (a.account?.arr || 0),
+    );
+  }
+
+  return filteredFeedback;
 }

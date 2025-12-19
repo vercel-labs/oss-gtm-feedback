@@ -5,8 +5,8 @@ import * as schema from "./schema";
 
 import {
   areasRelations,
-  entriesRelations,
   feedbackRelations,
+  requestsRelations,
   sfdcAccountsRelations,
   sfdcOpportunitiesRelations,
   usersRelations,
@@ -17,8 +17,8 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const fullSchema = {
   ...schema,
   usersRelations,
+  requestsRelations,
   feedbackRelations,
-  entriesRelations,
   areasRelations,
   sfdcAccountsRelations,
   sfdcOpportunitiesRelations,

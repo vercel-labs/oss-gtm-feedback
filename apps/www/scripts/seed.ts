@@ -12,8 +12,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  createFeedbackEmbeddings,
-  storeFeedbackEmbeddings,
+  createRequestEmbeddings,
+  storeRequestEmbeddings,
 } from "@feedback/ai/embeddings";
 import { db } from "@feedback/db";
 import * as schema from "@feedback/db/schema";
@@ -55,7 +55,7 @@ interface SeedData {
     stage: string;
     closeDate: string;
   }>;
-  feedback: Array<{
+  requests: Array<{
     id: string;
     title: string;
     description: string;
@@ -68,11 +68,11 @@ interface SeedData {
     relatedLinks: string[];
     linearUrl: string | null;
     followers: string[];
-    relatedFeedbackId: string | null;
+    relatedRequestId: string | null;
     metadata: Record<string, unknown> | null;
   }>;
-  entries: Array<{
-    feedbackId: string;
+  feedback: Array<{
+    requestId: string;
     accountId: string;
     opportunityId: string | null;
     severity: "low" | "medium" | "high";
@@ -157,55 +157,55 @@ async function seedDatabase(seedData: SeedData) {
     .onConflictDoNothing();
   console.log(`   inserted ${seedData.sfdcOpportunities.length} opportunities`);
 
-  // 5. insert feedback items (batch insert)
-  console.log("\n5. inserting feedback items...");
+  // 5. insert requests (batch insert)
+  console.log("\n5. inserting requests...");
+  await db
+    .insert(schema.requests)
+    .values(
+      seedData.requests.map((req) => ({
+        id: req.id,
+        title: req.title,
+        description: req.description,
+        status: req.status,
+        creator: req.creator,
+        slug: req.slug,
+        notes: req.notes,
+        areaIds: req.areaIds,
+        images: req.images,
+        relatedLinks: req.relatedLinks,
+        linearUrl: req.linearUrl,
+        followers: req.followers,
+        relatedRequestId: req.relatedRequestId,
+        metadata: req.metadata,
+      })),
+    )
+    .onConflictDoNothing();
+  console.log(`   inserted ${seedData.requests.length} requests`);
+
+  // 6. insert feedback (batch insert)
+  console.log("\n6. inserting feedback...");
   await db
     .insert(schema.feedback)
     .values(
       seedData.feedback.map((fb) => ({
-        id: fb.id,
-        title: fb.title,
+        requestId: fb.requestId,
+        accountId: fb.accountId,
+        opportunityId: fb.opportunityId,
+        severity: fb.severity,
         description: fb.description,
-        status: fb.status,
         creator: fb.creator,
-        slug: fb.slug,
-        notes: fb.notes,
-        areaIds: fb.areaIds,
+        externalLinks: fb.externalLinks,
         images: fb.images,
-        relatedLinks: fb.relatedLinks,
-        linearUrl: fb.linearUrl,
-        followers: fb.followers,
-        relatedFeedbackId: fb.relatedFeedbackId,
+        slug: fb.slug,
+        creationSource: fb.creationSource,
         metadata: fb.metadata,
       })),
     )
     .onConflictDoNothing();
-  console.log(`   inserted ${seedData.feedback.length} feedback items`);
-
-  // 6. insert entries (batch insert)
-  console.log("\n6. inserting entries...");
-  await db
-    .insert(schema.entries)
-    .values(
-      seedData.entries.map((entry) => ({
-        feedbackId: entry.feedbackId,
-        accountId: entry.accountId,
-        opportunityId: entry.opportunityId,
-        severity: entry.severity,
-        description: entry.description,
-        creator: entry.creator,
-        externalLinks: entry.externalLinks,
-        images: entry.images,
-        slug: entry.slug,
-        creationSource: entry.creationSource,
-        metadata: entry.metadata,
-      })),
-    )
-    .onConflictDoNothing();
-  console.log(`   inserted ${seedData.entries.length} entries`);
+  console.log(`   inserted ${seedData.feedback.length} feedback`);
 }
 
-async function seedEmbeddings(feedbackItems: SeedData["feedback"]) {
+async function seedEmbeddings(requestItems: SeedData["requests"]) {
   const openaiApiKey = process.env.OPENAI_API_KEY;
   const vectorUrl = process.env.UPSTASH_VECTOR_REST_URL;
   const vectorToken = process.env.UPSTASH_VECTOR_REST_TOKEN;
@@ -224,21 +224,21 @@ async function seedEmbeddings(feedbackItems: SeedData["feedback"]) {
   let successCount = 0;
   let failCount = 0;
 
-  for (let i = 0; i < feedbackItems.length; i += batchSize) {
-    const batch = feedbackItems.slice(i, i + batchSize);
+  for (let i = 0; i < requestItems.length; i += batchSize) {
+    const batch = requestItems.slice(i, i + batchSize);
     const batchNum = Math.floor(i / batchSize) + 1;
-    const totalBatches = Math.ceil(feedbackItems.length / batchSize);
+    const totalBatches = Math.ceil(requestItems.length / batchSize);
 
     console.log(
       `   processing batch ${batchNum}/${totalBatches} (${batch.length} items)...`,
     );
 
-    const items = batch.map((fb) => ({
-      title: fb.title,
-      description: fb.description,
+    const items = batch.map((req) => ({
+      title: req.title,
+      description: req.description,
     }));
 
-    const embeddings = await createFeedbackEmbeddings(items, openaiApiKey);
+    const embeddings = await createRequestEmbeddings(items, openaiApiKey);
 
     if (!embeddings) {
       console.error(`   failed to create embeddings for batch ${batchNum}`);
@@ -246,17 +246,17 @@ async function seedEmbeddings(feedbackItems: SeedData["feedback"]) {
       continue;
     }
 
-    const embeddingItems = batch.map((fb, idx) => ({
-      feedbackId: fb.id,
+    const embeddingItems = batch.map((req, idx) => ({
+      requestId: req.id,
       embedding: embeddings[idx],
       metadata: {
-        title: fb.title,
-        status: fb.status,
-        slug: fb.slug,
+        title: req.title,
+        status: req.status,
+        slug: req.slug,
       },
     }));
 
-    const storedIds = await storeFeedbackEmbeddings(
+    const storedIds = await storeRequestEmbeddings(
       embeddingItems,
       vectorUrl,
       vectorToken,
@@ -266,12 +266,12 @@ async function seedEmbeddings(feedbackItems: SeedData["feedback"]) {
     failCount += batch.length - storedIds.size;
 
     // small delay between batches
-    if (i + batchSize < feedbackItems.length) {
+    if (i + batchSize < requestItems.length) {
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
   }
 
-  console.log(`   stored ${successCount}/${feedbackItems.length} embeddings`);
+  console.log(`   stored ${successCount}/${requestItems.length} embeddings`);
   if (failCount > 0) {
     console.log(`   ⚠ ${failCount} embeddings failed`);
   }
@@ -301,15 +301,15 @@ async function seed() {
   console.log(`  - ${seedData.areas.length} product areas`);
   console.log(`  - ${seedData.sfdcAccounts.length} accounts`);
   console.log(`  - ${seedData.sfdcOpportunities.length} opportunities`);
-  console.log(`  - ${seedData.feedback.length} feedback items`);
-  console.log(`  - ${seedData.entries.length} entries`);
+  console.log(`  - ${seedData.requests.length} requests`);
+  console.log(`  - ${seedData.feedback.length} feedback`);
 
   try {
     // seed database
     await seedDatabase(seedData);
 
     // seed embeddings (optional, skips if env vars missing)
-    await seedEmbeddings(seedData.feedback);
+    await seedEmbeddings(seedData.requests);
 
     console.log("\n✓ seeding complete!");
   } catch (error) {

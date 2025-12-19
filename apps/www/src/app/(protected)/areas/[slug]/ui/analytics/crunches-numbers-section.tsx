@@ -32,7 +32,7 @@ import { useRawAnalytics } from "@/hooks/use-raw-analytics";
 import { formatARR } from "@/lib/format";
 import type {
   CreatorData,
-  EntriesData,
+  FeedbackData,
   MonthlyRequestData,
   SeverityData,
 } from "@/lib/queries/analytics";
@@ -110,7 +110,7 @@ export function CrunchesNumbersSection({ slug }: CrunchesNumbersSectionProps) {
                   <MonthlyRequestsChart months={data.months} />
                 </div>
                 <div>
-                  <EntriesSummary entries={data.entries} />
+                  <FeedbackSummary feedback={data.feedback} />
                 </div>
               </div>
 
@@ -150,22 +150,22 @@ const chartConfig = {
     label: "Requests",
     color: "var(--chart-1)",
   },
-  entries: {
-    label: "Entries",
+  feedback: {
+    label: "Feedback",
     color: "var(--chart-2)",
   },
 } satisfies ChartConfig;
 
 function MonthlyRequestsChart({ months }: { months: MonthlyRequestData[] }) {
   const totalRequests = months.reduce((sum, m) => sum + m.requestCount, 0);
-  const totalEntries = months.reduce((sum, m) => sum + m.entryCount, 0);
+  const totalFeedback = months.reduce((sum, m) => sum + m.feedbackCount, 0);
 
   // Transform data for Recharts
   const chartData = months.map((month) => ({
     date: month.monthStart,
     label: month.label,
     requests: month.requestCount,
-    entries: month.entryCount,
+    feedback: month.feedbackCount,
   }));
 
   return (
@@ -175,7 +175,7 @@ function MonthlyRequestsChart({ months }: { months: MonthlyRequestData[] }) {
           Requests over time
         </span>
         <span className="text-xs text-muted-foreground">
-          {totalRequests} requests · {totalEntries} entries (past year)
+          {totalRequests} requests · {totalFeedback} feedback (past year)
         </span>
       </div>
 
@@ -248,18 +248,18 @@ function MonthlyRequestsChart({ months }: { months: MonthlyRequestData[] }) {
   );
 }
 
-function EntriesSummary({ entries }: { entries: EntriesData }) {
-  const avgPerMonth = Math.round(entries.totalEntries / 12);
+function FeedbackSummary({ feedback }: { feedback: FeedbackData }) {
+  const avgPerMonth = Math.round(feedback.totalFeedback / 12);
 
   return (
     <div className="flex h-full flex-col rounded-lg border bg-background p-4">
       <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        Entries
+        Feedback
       </span>
 
       <div className="mt-2">
         <div className="text-2xl font-bold tabular-nums tracking-tight text-foreground">
-          {entries.totalEntries.toLocaleString()}
+          {feedback.totalFeedback.toLocaleString()}
         </div>
         <p className="text-xs text-muted-foreground">in the past year</p>
       </div>
@@ -267,7 +267,7 @@ function EntriesSummary({ entries }: { entries: EntriesData }) {
       <div className="mt-auto flex items-center gap-4 border-t pt-2">
         <div>
           <div className="text-base font-semibold tabular-nums text-foreground">
-            {entries.last30Days}
+            {feedback.last30Days}
           </div>
           <p className="text-[10px] text-muted-foreground">last 30 days</p>
         </div>

@@ -11,9 +11,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useFeedback } from "@/hooks/use-feedback";
+import { useRequest } from "@/hooks/use-request";
 import useSharedQueryStates from "@/hooks/use-shared-query-states";
-import type { Entry, ProductArea, User } from "@feedback/db/types";
+import type { Feedback, ProductArea, User } from "@feedback/db/types";
 import { cn } from "@/lib/utils";
 
 import { Badge } from "./ui/badge";
@@ -22,29 +22,29 @@ import UserAvatar from "./user-avatar";
 export function SheetHeaderMetrics({
   user,
   areas,
-  entries,
-  feedbackId,
+  feedbackItems,
+  requestId,
   openOppArr,
   isInSheet = false,
 }: {
   user: User | undefined;
   areas: ProductArea[];
-  entries: Entry[];
-  feedbackId: string;
+  feedbackItems: Feedback[];
+  requestId: string;
   openOppArr: number;
   isInSheet?: boolean;
 }) {
-  const { setModalState, setFormState, setFeedbackId } = useSharedQueryStates();
-  const { feedback, mutate } = useFeedback(feedbackId);
+  const { setModalState, setFormState, setRequestId } = useSharedQueryStates();
+  const { request, mutate } = useRequest(requestId);
   const { data: session } = useSession();
 
   const canEdit =
     session?.user &&
-    (session.user.id === feedback?.creator || session.user.isAdmin);
+    (session.user.id === request?.creator || session.user.isAdmin);
 
   const handleEdit = () => {
-    setFeedbackId(feedbackId);
-    setFormState("edit-feedback");
+    setRequestId(requestId);
+    setFormState("edit-request");
     setModalState("open");
   };
 
@@ -89,7 +89,7 @@ export function SheetHeaderMetrics({
         <Badge className="gap-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-typography-secondary dark:text-neutral-300 text-sm ring-1 ring-border dark:ring-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800">
           <Blend className="size-4" />
           <span className="font-medium text-xs">
-            {entries.length} {entries.length === 1 ? "entry" : "entries"}
+            {feedbackItems.length} feedback
           </span>
         </Badge>
 
@@ -107,7 +107,7 @@ export function SheetHeaderMetrics({
           </TooltipContent>
         </Tooltip>
 
-        <FollowerCountBadge feedback={feedback} />
+        <FollowerCountBadge request={request} />
       </div>
 
       <div
@@ -115,9 +115,9 @@ export function SheetHeaderMetrics({
           "justify-center": !isInSheet,
         })}
       >
-        <FollowButton feedback={feedback} onChange={() => mutate()} />
+        <FollowButton request={request} onChange={() => mutate()} />
 
-        <LinearBadge linearUrl={feedback?.linearUrl} feedbackId={feedbackId} />
+        <LinearBadge linearUrl={request?.linearUrl} requestId={requestId} />
 
         {canEdit && (
           <Badge

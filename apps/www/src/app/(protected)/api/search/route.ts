@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import {
   queryAccounts,
   queryAreas,
-  queryFeedback,
+  queryRequests,
   queryUsers,
 } from "@/lib/search";
 import type { SearchType } from "@/lib/search/types";
@@ -19,8 +19,8 @@ export async function searchByType(
         const result = await queryAccounts(query, limit);
         return result.data;
       }
-      case "feedback": {
-        const result = await queryFeedback(query, limit);
+      case "request": {
+        const result = await queryRequests(query, limit);
         return result.data;
       }
       case "user": {
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
 
     const results = {
       accounts: {},
-      feedback: {},
+      requests: {},
       users: {},
       areas: {},
     };
@@ -77,9 +77,9 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-      results.feedback = await queryFeedback(query, limit);
+      results.requests = await queryRequests(query, limit);
     } catch (error) {
-      console.error("Feedback search error:", error);
+      console.error("Request search error:", error);
     }
 
     try {
@@ -105,8 +105,7 @@ export async function GET(request: NextRequest) {
           : {
               accounts: [],
               opportunities: [],
-              entries: [],
-              feedback: [],
+              requests: [],
               users: [],
               areas: [],
             },

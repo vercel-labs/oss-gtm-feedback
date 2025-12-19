@@ -32,8 +32,7 @@ export const metadata: Metadata = {
     template: "%s | gtm/feedback",
     default: "gtm/feedback",
   },
-  description:
-    "the home for vercel gtm & product idea sharing and accountability",
+  description: "the home for gtm & product idea sharing and accountability",
   metadataBase:
     process.env.NODE_ENV === "development"
       ? new URL("http://localhost:3000")
@@ -43,8 +42,7 @@ export const metadata: Metadata = {
       template: "%s | gtm/feedback",
       default: "gtm/feedback",
     },
-    description:
-      "the home for vercel gtm & product idea sharing and accountability",
+    description: "the home for gtm & product idea sharing and accountability",
     images: ["/og"],
   },
   twitter: {
@@ -53,8 +51,7 @@ export const metadata: Metadata = {
       template: "%s | gtm/feedback",
       default: "gtm/feedback",
     },
-    description:
-      "the home for vercel gtm & product idea sharing and accountability",
+    description: "the home for gtm & product idea sharing and accountability",
     images: ["/og"],
   },
 };

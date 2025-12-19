@@ -93,16 +93,16 @@ export async function generateAndCacheAreaInsights({
     }
 
     const requestsWithMetrics = context.openRequests.map((request) => {
-      const entries = context.entriesByRequestId.get(request.id) ?? [];
-      const accountIds = new Set(entries.map((e) => e.accountId));
+      const feedbackItems = context.feedbackByRequestId.get(request.id) ?? [];
+      const accountIds = new Set(feedbackItems.map((f) => f.accountId));
       const arr = computeArrForAccounts(accountIds, context.accountsById);
 
       const severityMix = { high: 0, medium: 0, low: 0 };
       let hasEnterpriseAccount = false;
 
-      for (const entry of entries) {
-        severityMix[entry.severity]++;
-        const account = context.accountsById.get(entry.accountId);
+      for (const fb of feedbackItems) {
+        severityMix[fb.severity]++;
+        const account = context.accountsById.get(fb.accountId);
         if (account?.isEnterprise) {
           hasEnterpriseAccount = true;
         }
@@ -113,7 +113,7 @@ export async function generateAndCacheAreaInsights({
         slug: request.slug || request.id,
         title: request.title,
         description: request.description.slice(0, 200),
-        entryCount: entries.length,
+        feedbackCount: feedbackItems.length,
         arr,
         severityMix,
         hasEnterpriseAccount,
@@ -161,9 +161,9 @@ export async function generateAndCacheAreaInsights({
       map.set(key, data);
     };
 
-    for (const entry of context.allEntries) {
-      if (entry.severity !== "high") continue;
-      const account = context.accountsById.get(entry.accountId);
+    for (const fb of context.allFeedback) {
+      if (fb.severity !== "high") continue;
+      const account = context.accountsById.get(fb.accountId);
       if (!account) continue;
 
       // Region (prefer override, fallback to regionName)
@@ -218,7 +218,7 @@ export async function generateAndCacheAreaInsights({
 
 ### Summary
 - Total open requests: ${context.openRequests.length}
-- Total entries: ${context.allEntries.length}
+- Total feedback: ${context.allFeedback.length}
 - Unique accounts: ${context.accountsById.size}
 
 ### Dealbreakers (High Severity + Enterprise)
@@ -229,14 +229,14 @@ ${dealbreakers
   .slice(0, 5)
   .map(
     (d, i) =>
-      `${i + 1}. [slug: ${d.slug}] "${d.title}" - $${Math.round(d.arr / 1000)}k ARR, ${d.entryCount} entries`,
+      `${i + 1}. [slug: ${d.slug}] "${d.title}" - $${Math.round(d.arr / 1000)}k ARR, ${d.feedbackCount} feedback`,
   )
   .join("\n")}
 
 ### Severity Distribution
-- High severity entries: ${context.allEntries.filter((e) => e.severity === "high").length}
-- Medium severity entries: ${context.allEntries.filter((e) => e.severity === "medium").length}
-- Low severity entries: ${context.allEntries.filter((e) => e.severity === "low").length}
+- High severity feedback: ${context.allFeedback.filter((f) => f.severity === "high").length}
+- Medium severity feedback: ${context.allFeedback.filter((f) => f.severity === "medium").length}
+- Low severity feedback: ${context.allFeedback.filter((f) => f.severity === "low").length}
 
 ### High Severity by Segment
 Enterprise accounts: ${enterpriseStats.count} entries, $${Math.round(enterpriseStats.arr / 1000)}k ARR, ${enterpriseStats.accounts.size} accounts
@@ -258,7 +258,7 @@ ${requestsWithMetrics
   .slice(0, 15)
   .map(
     (r, i) =>
-      `${i + 1}. [slug: ${r.slug}] "${r.title}" - $${Math.round(r.arr / 1000)}k ARR, ${r.entryCount} entries, severity: ${r.severityMix.high}H/${r.severityMix.medium}M/${r.severityMix.low}L`,
+      `${i + 1}. [slug: ${r.slug}] "${r.title}" - $${Math.round(r.arr / 1000)}k ARR, ${r.feedbackCount} feedback, severity: ${r.severityMix.high}H/${r.severityMix.medium}M/${r.severityMix.low}L`,
   )
   .join("\n")}
 

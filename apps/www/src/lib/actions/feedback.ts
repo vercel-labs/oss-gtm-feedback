@@ -9,340 +9,236 @@ import { zfd } from "zod-form-data";
 import { authActionClient } from "@/lib/actions/clients/auth";
 import { entityAdminActionClient } from "@/lib/actions/clients/entity-admin";
 import { db } from "@feedback/db";
-import { feedback } from "@feedback/db/schema";
-import { followFeedback, unfollowFeedback } from "@/lib/followers";
-import { newFeedbackWorkflow } from "@/workflows/feedback/new-feedback";
-import { updateFeedbackWorkflow } from "@/workflows/feedback/update-feedback";
+import { feedback, severityEnum } from "@feedback/db/schema";
+import { followRequest } from "@/lib/followers";
 import { redis } from "@feedback/redis";
+import { newFeedbackWorkflow } from "@/workflows/entry/new-entry";
+import { processCustomerFeedback } from "@/workflows/process-customer-entry";
 
-import { getFeedbackItemBySlugOrId } from "../queries/feedback";
-import { track } from "@vercel/analytics/server";
+import { getRequestBySlugOrId } from "../queries/requests";
 
 const createFeedbackInputSchema = zfd.formData({
-  title: zfd.text(
+  requestId: zfd.text(z.string().optional().default("")),
+  severity: zfd.text(
+    z.enum(severityEnum.enumValues, {
+      message: "Severity level is required",
+    }),
+  ),
+  accountId: zfd.text(
     z
       .string()
       .optional()
       .default("")
       .refine((val) => val.trim().length > 0, {
-        message: "Please enter a title for your feedback",
+        message: "Account is required",
       }),
   ),
+  opportunityId: zfd.text(z.string().optional().default("")),
   description: zfd.text(
     z
       .string()
       .optional()
       .default("")
       .refine((val) => val.trim().length > 0, {
-        message: "Please provide a description",
+        message: "Description is required",
       })
       .refine((val) => val.length <= 1000, {
         message: "Description must be less than 1000 characters",
       }),
   ),
-  areaIds: zfd.text(
-    z
-      .string()
-      .optional()
-      .default("")
-      .refine((val) => val.trim().length > 0, {
-        message: "Please select at least one Product Area",
-      })
-      .transform((val) => val.split(","))
-      .refine(
-        (areas) =>
-          areas.length > 0 && !areas.some((area) => area.trim() === ""),
-        {
-          message: "Please select at least one Product Area",
-        },
-      ),
-  ),
-  relatedLinks: zfd.text(
-    z
-      .string()
-      .optional()
-      .default("")
-      .transform((val) => {
-        if (!val || val.trim() === "") return [];
-        return val.split("\n").filter((link) => link.trim() !== "");
-      }),
-  ),
-  linearUrl: zfd.text(z.url().optional()),
+  followRequest: zfd.text(z.stringbool()).optional(),
+  externalLinks: zfd
+    .text(
+      z
+        .string()
+        .optional()
+        .default("")
+        .transform((val) => (val.trim() === "" ? [] : val.split(","))),
+    )
+    .optional(),
 });
-
-export const createNewFeedbackItem = authActionClient
-  .metadata({ actionName: "createNewFeedbackItem", entity: "feedback" })
-  .inputSchema(createFeedbackInputSchema)
-  .action(async ({ parsedInput, ctx: { user } }) => {
-    const slug = parsedInput.title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
-
-    const newFeedback = await db
-      .insert(feedback)
-      .values({ ...parsedInput, creator: user.id, slug })
-      .onConflictDoNothing()
-      .returning({ id: feedback.id })
-      .then((rows) => rows[0]);
-
-    // Handle case where insert was rejected due to unique constraint conflict
-    if (!newFeedback) {
-      throw new Error(
-        "Feedback with this title already exists. Feedback titles must be unique.",
-      );
-    }
-
-    // auto-follow feedback when user creates feedback
-    await followFeedback(newFeedback.id, user.id);
-
-    await start(newFeedbackWorkflow, [
-      {
-        slug,
-        creatorId: user.id,
-        feedbackId: newFeedback.id,
-        areaIds: parsedInput.areaIds,
-        title: parsedInput.title,
-        description: parsedInput.description,
-      },
-    ]);
-
-    return { success: true, data: { id: newFeedback.id, slug } };
-  });
-
-const updateLinearUrlInputSchema = zfd.formData({
-  feedbackId: zfd.text(z.uuid()),
-  linearUrl: zfd.text(
-    z.url().refine((url) => url.includes("linear.app"), {
-      message: "URL must be from linear.app",
-    }),
-  ),
-});
-
-export const updateFeedbackLinearUrl = authActionClient
-  .metadata({ actionName: "updateFeedbackLinearUrl", entity: "feedback" })
-  .inputSchema(updateLinearUrlInputSchema)
-  .action(async ({ parsedInput }) => {
-    const { feedbackId, linearUrl } = parsedInput;
-
-    const [updatedFeedback] = await db
-      .update(feedback)
-      .set({ linearUrl })
-      .where(eq(feedback.id, feedbackId))
-      .returning({
-        id: feedback.id,
-        linearUrl: feedback.linearUrl,
-        slug: feedback.slug,
-        areaIds: feedback.areaIds,
-      });
-
-    revalidatePath(`/requests/${updatedFeedback.slug}`);
-
-    return { success: true, data: updatedFeedback };
-  });
 
 const updateFeedbackInputSchema = zfd.formData({
   feedbackId: zfd.text(z.string().min(1)),
-  title: zfd.text(
-    z
-      .string()
-      .min(1, "Please enter a title for your feedback")
-      .max(200, "Title must be less than 200 characters"),
-  ),
   description: zfd.text(
     z
       .string()
-      .min(1, "Please provide a description")
+      .min(1, "Please describe the customer pain")
       .max(1000, "Description must be less than 1000 characters"),
   ),
-  areaIds: zfd.text(
-    z
-      .string()
-      .min(1, "Please select at least one Product Area")
-      .transform((val) => val.split(","))
-      .refine(
-        (areas) =>
-          areas.length > 0 && !areas.some((area) => area.trim() === ""),
-        {
-          message: "Please select at least one Product Area",
-        },
-      ),
+  severity: zfd.text(
+    z.enum(severityEnum.enumValues, {
+      message: "Please select a severity level",
+    }),
   ),
-  relatedLinks: zfd.text(
-    z
-      .string()
-      .optional()
-      .default("")
-      .transform((val) => {
-        if (!val || val.trim() === "") return [];
-        return val.split("\n").filter((link) => link.trim() !== "");
-      }),
-  ),
-  linearUrl: zfd.text(z.string().optional()),
+  externalLinks: zfd
+    .text(
+      z
+        .string()
+        .optional()
+        .default("")
+        .transform((val) => (val.trim() === "" ? [] : val.split(","))),
+    )
+    .optional(),
 });
+
+const deleteFeedbackInputSchema = z.object({
+  feedbackId: z.string().min(1),
+});
+
+export const createNewCustomerFeedback = authActionClient
+  .metadata({ actionName: "createNewCustomerFeedback", entity: "feedback" })
+  .inputSchema(createFeedbackInputSchema)
+  .action(async ({ parsedInput, ctx: { user } }) => {
+    const {
+      requestId,
+      description,
+      severity,
+      accountId,
+      opportunityId,
+      externalLinks,
+    } = parsedInput;
+
+    if (requestId && requestId.trim().length > 0) {
+      const newFeedback = await db
+        .insert(feedback)
+        .values({
+          requestId,
+          description,
+          severity,
+          accountId,
+          opportunityId: opportunityId || null,
+          externalLinks: externalLinks || [],
+          creator: user.id,
+          creationSource: "manual",
+        })
+        .onConflictDoNothing()
+        .returning()
+        .then((rows) => rows[0]);
+
+      // Handle case where insert was rejected due to unique constraint conflict
+      if (!newFeedback) {
+        throw new Error(
+          "Feedback for this request already exists. Feedback must have unique request IDs and slugs.",
+        );
+      }
+
+      await followRequest(requestId, user.id);
+
+      // Get request to get slug for workflow
+      const request = await getRequestBySlugOrId({ id: requestId });
+
+      // Revalidate the request detail page to show the new feedback
+      if (request?.slug) {
+        revalidatePath(`/requests/${request.slug}`);
+      }
+
+      // Start async workflow for new feedback (includes cache, tracking, SFDC, and firehose)
+      await start(newFeedbackWorkflow, [
+        {
+          feedbackId: newFeedback.id,
+          severity,
+          accountId,
+          requestId,
+          creatorId: user.id,
+          requestSlug: request?.slug || null,
+        },
+      ]);
+
+      return { success: true, data: newFeedback, matched: true };
+    }
+
+    if (!description || description.trim().length === 0) {
+      throw new Error("Description is required when request is not selected");
+    }
+
+    // Generate a unique ID for this unprocessed feedback
+    const feedbackId = `${user.id}-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+
+    // Store feedback data in Redis before starting workflow (for retry capability)
+    const feedbackData = {
+      userId: user.id,
+      customerPain: description,
+      severity,
+      accountId,
+      opportunityId: opportunityId || "",
+      links: externalLinks || [],
+      source: "ui" as const,
+      createdAt: new Date().toISOString(),
+    };
+
+    await redis.set(`unprocessed-feedback:${feedbackId}`, feedbackData);
+
+    // Start workflow asynchronously - no DB operations, returns immediately
+    await start(processCustomerFeedback, [
+      {
+        severity,
+        accountId,
+        source: "ui",
+        userId: user.id,
+        customerPain: description,
+        links: externalLinks || [],
+        opportunityId: opportunityId || "",
+        // Include feedbackId so workflow can clean up Redis on success
+        feedbackId,
+      },
+    ]);
+
+    // Return immediately with success message indicating workflow is processing
+    return { success: true, data: null, matched: false, workflowStarted: true };
+  });
 
 export const updateFeedback = entityAdminActionClient
   .metadata({ actionName: "updateFeedback", entity: "feedback" })
   .inputSchema(updateFeedbackInputSchema)
   .action(async ({ parsedInput }) => {
-    const { feedbackId, ...updateData } = parsedInput;
-
-    // Get old feedback to compare area changes
-    const oldFeedback = await getFeedbackItemBySlugOrId({
-      id: parsedInput.feedbackId,
-    });
-
-    const [updated] = await db
+    const updated = await db
       .update(feedback)
       .set({
-        ...updateData,
-        linearUrl:
-          updateData.linearUrl && updateData.linearUrl.trim() !== ""
-            ? updateData.linearUrl
-            : null,
+        description: parsedInput.description,
+        severity: parsedInput.severity,
+        externalLinks: parsedInput.externalLinks || [],
       })
-      .where(eq(feedback.id, feedbackId))
-      .returning({ slug: feedback.slug, areaIds: feedback.areaIds });
+      .where(eq(feedback.id, parsedInput.feedbackId))
+      .returning({
+        requestId: feedback.requestId,
+        accountId: feedback.accountId,
+      })
+      .then((rows) => rows[0]);
 
-    // Revalidate paths
-    revalidatePath(`/requests/${updated.slug}`);
-
-    if (oldFeedback?.slug && oldFeedback.slug !== updated.slug) {
-      revalidatePath(`/requests/${oldFeedback.slug}`);
-    }
-
-    // Start workflow to update embedding if title or description changed
-    if (updateData.title || updateData.description) {
-      const currentFeedback = await getFeedbackItemBySlugOrId({
-        id: feedbackId,
-      });
-      if (currentFeedback) {
-        const title = updateData.title || currentFeedback.title;
-        const description =
-          updateData.description || currentFeedback.description;
-
-        await start(updateFeedbackWorkflow, [
-          {
-            feedbackId,
-            title,
-            description,
-            areaIds: updated.areaIds,
-          },
-        ]);
-      }
-    }
-
-    return { success: true, slug: updated.slug };
-  });
-
-const followFeedbackInputSchema = z.object({
-  feedbackId: z.uuid(),
-});
-
-export const followFeedbackItem = authActionClient
-  .metadata({ actionName: "followFeedbackItem", entity: "feedback" })
-  .inputSchema(followFeedbackInputSchema)
-  .action(async ({ parsedInput, ctx: { user } }) => {
-    const { feedbackId } = parsedInput;
-
-    await followFeedback(feedbackId, user.id);
-
-    const feedbackItem = await getFeedbackItemBySlugOrId({ id: feedbackId });
-    if (feedbackItem?.slug) {
-      revalidatePath(`/requests/${feedbackItem.slug}`);
-    }
-
-    return { success: true };
-  });
-
-const acceptRelatedFeedbackInputSchema = z.object({
-  feedbackId: z.uuid(),
-  relatedFeedbackId: z.uuid(),
-});
-
-export const acceptRelatedFeedback = entityAdminActionClient
-  .metadata({
-    actionName: "acceptRelatedFeedback",
-    entity: "feedback",
-  })
-  .inputSchema(acceptRelatedFeedbackInputSchema)
-  .action(async ({ parsedInput }) => {
-    const { feedbackId, relatedFeedbackId } = parsedInput;
-
-    // Update feedback record with related feedback ID
-    await db
-      .update(feedback)
-      .set({ relatedFeedbackId })
-      .where(eq(feedback.id, feedbackId));
-
-    // Remove from Redis
-    await redis.del(`related-feedback:${feedbackId}`);
-
-    const feedbackItem = await getFeedbackItemBySlugOrId({ id: feedbackId });
-    if (feedbackItem?.slug) {
-      revalidatePath(`/requests/${feedbackItem.slug}`);
-    }
-
-    return { success: true };
-  });
-
-const unfollowFeedbackInputSchema = z.object({
-  feedbackId: z.uuid(),
-});
-
-export const unfollowFeedbackItem = authActionClient
-  .metadata({ actionName: "unfollowFeedbackItem", entity: "feedback" })
-  .inputSchema(unfollowFeedbackInputSchema)
-  .action(async ({ parsedInput, ctx: { user } }) => {
-    const { feedbackId } = parsedInput;
-
-    await unfollowFeedback(feedbackId, user.id);
-
-    const feedbackItem = await getFeedbackItemBySlugOrId({ id: feedbackId });
-    if (feedbackItem?.slug) {
-      revalidatePath(`/requests/${feedbackItem.slug}`);
-    }
-
-    return { success: true };
-  });
-
-const removeRelatedFeedbackInputSchema = z.object({
-  feedbackId: z.string(),
-  creator: z.string(),
-});
-
-export const removeRelatedFeedback = authActionClient
-  .metadata({ actionName: "removeRelatedFeedback", entity: "feedback" })
-  .inputSchema(removeRelatedFeedbackInputSchema)
-  .action(async ({ parsedInput, ctx: { user } }) => {
-    const { feedbackId, creator } = parsedInput;
-
-    // Authorization: only creator or admins can update
-    if (user.id !== creator && !user.isAdmin) {
-      throw new Error("Not authorized to remove related feedback.");
-    }
-
-    // Remove the related feedback relation
-    await db
-      .update(feedback)
-      .set({ relatedFeedbackId: null })
-      .where(eq(feedback.id, feedbackId));
-
-    // Remove from Redis, if present
-    await redis.del(`related-feedback:${feedbackId}`);
-
-    const feedbackItem = await getFeedbackItemBySlugOrId({ id: feedbackId });
-    if (feedbackItem?.slug) {
-      revalidatePath(`/requests/${feedbackItem.slug}`);
-    }
-
-    // Analytics
-    await track("Remove Related Feedback", {
-      creator,
-      feedbackId,
-      removerId: user.id,
-      timestamp: Date.now(),
+    // Get request to get slug for revalidation
+    const request = await getRequestBySlugOrId({
+      id: updated.requestId,
     });
+
+    if (request?.slug) {
+      revalidatePath(`/requests/${request.slug}`);
+    }
+
+    return { success: true };
+  });
+
+export const deleteFeedback = authActionClient
+  .metadata({ actionName: "deleteFeedback", entity: "feedback" })
+  .inputSchema(deleteFeedbackInputSchema)
+  .action(async ({ parsedInput }) => {
+    const deleted = await db
+      .delete(feedback)
+      .where(eq(feedback.id, parsedInput.feedbackId))
+      .returning({
+        requestId: feedback.requestId,
+        accountId: feedback.accountId,
+      })
+      .then((rows) => rows[0]);
+
+    // Get request to get slug for revalidation
+    const request = await getRequestBySlugOrId({
+      id: deleted.requestId,
+    });
+
+    if (request?.slug) {
+      revalidatePath(`/requests/${request.slug}`);
+    }
 
     return { success: true };
   });

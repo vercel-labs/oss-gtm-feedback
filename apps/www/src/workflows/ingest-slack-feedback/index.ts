@@ -1,4 +1,4 @@
-import { processCustomerEntry } from "../process-customer-entry";
+import { processCustomerFeedback } from "../process-customer-entry";
 import { getUserByEmail } from "../shared/get-user-by-email";
 import { getSlackUserEmail } from "../shared/slack/get-slack-user-email";
 
@@ -36,9 +36,9 @@ export async function ingestSlackFeedbackWorkflow(args: Args) {
     throw new Error("Failed to get or create user");
   }
 
-  // Step 1-4: Process customer entry using shared workflow
+  // Step 1-4: Process customer feedback using shared workflow
   // This will run the workflow within the same workflow context instead of spawning a new runId
-  const result = await processCustomerEntry({
+  const result = await processCustomerFeedback({
     customerPain,
     severity,
     accountId,

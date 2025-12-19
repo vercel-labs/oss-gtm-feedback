@@ -3,19 +3,19 @@
 import { and, arrayContains, gte, inArray, lte } from "drizzle-orm";
 
 import { db } from "@feedback/db";
-import { entries, feedback } from "@feedback/db/schema";
-import { getFeedbackIdsForArea } from "./helpers";
+import { feedback, requests } from "@feedback/db/schema";
+import { getRequestIdsForArea } from "./helpers";
 
 export interface AreaTrendMetrics {
   // Current period
   newRequests: number;
-  newEntries: number;
+  newFeedback: number;
   // Previous period (for comparison)
   prevRequests: number;
-  prevEntries: number;
+  prevFeedback: number;
   // Calculated
   requestsChange: number | null; // percentage change, null if no previous data
-  entriesChange: number | null;
+  feedbackChange: number | null;
 }
 
 export async function getAreaTrendMetrics(
@@ -38,59 +38,59 @@ export async function getAreaTrendMetrics(
   prevStart.setDate(prevEnd.getDate() - days);
   prevStart.setHours(0, 0, 0, 0);
 
-  // Get feedback IDs for this area
-  const feedbackIds = await getFeedbackIdsForArea(areaId);
+  // Get request IDs for this area
+  const requestIds = await getRequestIdsForArea(areaId);
 
-  // Current period: new feedback (requests) created in this area
-  const currentFeedback = await db.query.feedback.findMany({
+  // Current period: new requests created in this area
+  const currentRequests = await db.query.requests.findMany({
     where: and(
-      arrayContains(feedback.areaIds, [areaId]),
-      gte(feedback.createdAt, currentStart.toISOString()),
-      lte(feedback.createdAt, currentEnd.toISOString()),
+      arrayContains(requests.areaIds, [areaId]),
+      gte(requests.createdAt, currentStart.toISOString()),
+      lte(requests.createdAt, currentEnd.toISOString()),
     ),
     columns: { id: true },
   });
 
-  // Current period: new entries for feedback in this area
-  const currentEntries =
-    feedbackIds.length > 0
-      ? await db.query.entries.findMany({
+  // Current period: new feedback for requests in this area
+  const currentFeedback =
+    requestIds.length > 0
+      ? await db.query.feedback.findMany({
           where: and(
-            inArray(entries.feedbackId, feedbackIds),
-            gte(entries.createdAt, currentStart.toISOString()),
-            lte(entries.createdAt, currentEnd.toISOString()),
+            inArray(feedback.requestId, requestIds),
+            gte(feedback.createdAt, currentStart.toISOString()),
+            lte(feedback.createdAt, currentEnd.toISOString()),
           ),
           columns: { id: true },
         })
       : [];
+
+  // Previous period: requests
+  const prevRequests = await db.query.requests.findMany({
+    where: and(
+      arrayContains(requests.areaIds, [areaId]),
+      gte(requests.createdAt, prevStart.toISOString()),
+      lte(requests.createdAt, prevEnd.toISOString()),
+    ),
+    columns: { id: true },
+  });
 
   // Previous period: feedback
-  const prevFeedback = await db.query.feedback.findMany({
-    where: and(
-      arrayContains(feedback.areaIds, [areaId]),
-      gte(feedback.createdAt, prevStart.toISOString()),
-      lte(feedback.createdAt, prevEnd.toISOString()),
-    ),
-    columns: { id: true },
-  });
-
-  // Previous period: entries
-  const prevEntries =
-    feedbackIds.length > 0
-      ? await db.query.entries.findMany({
+  const prevFeedback =
+    requestIds.length > 0
+      ? await db.query.feedback.findMany({
           where: and(
-            inArray(entries.feedbackId, feedbackIds),
-            gte(entries.createdAt, prevStart.toISOString()),
-            lte(entries.createdAt, prevEnd.toISOString()),
+            inArray(feedback.requestId, requestIds),
+            gte(feedback.createdAt, prevStart.toISOString()),
+            lte(feedback.createdAt, prevEnd.toISOString()),
           ),
           columns: { id: true },
         })
       : [];
 
-  const newRequests = currentFeedback.length;
-  const newEntries = currentEntries.length;
-  const prevRequestsCount = prevFeedback.length;
-  const prevEntriesCount = prevEntries.length;
+  const newRequestsCount = currentRequests.length;
+  const newFeedbackCount = currentFeedback.length;
+  const prevRequestsCount = prevRequests.length;
+  const prevFeedbackCount = prevFeedback.length;
 
   // Calculate percentage change
   const calcChange = (current: number, prev: number): number | null => {
@@ -101,11 +101,11 @@ export async function getAreaTrendMetrics(
   };
 
   return {
-    newRequests,
-    newEntries,
+    newRequests: newRequestsCount,
+    newFeedback: newFeedbackCount,
     prevRequests: prevRequestsCount,
-    prevEntries: prevEntriesCount,
-    requestsChange: calcChange(newRequests, prevRequestsCount),
-    entriesChange: calcChange(newEntries, prevEntriesCount),
+    prevFeedback: prevFeedbackCount,
+    requestsChange: calcChange(newRequestsCount, prevRequestsCount),
+    feedbackChange: calcChange(newFeedbackCount, prevFeedbackCount),
   };
 }

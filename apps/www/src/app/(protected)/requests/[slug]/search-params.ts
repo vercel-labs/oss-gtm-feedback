@@ -2,7 +2,7 @@ import { createLoader, parseAsString, parseAsStringEnum } from "nuqs/server";
 
 import { severityEnum } from "@feedback/db/schema";
 
-// Search params for filtering entries on feedback detail page
+// Search params for filtering feedback on request detail page
 export const feedbackDetailSearchParams = {
   sort: parseAsStringEnum([
     "arr-asc",
@@ -12,7 +12,7 @@ export const feedbackDetailSearchParams = {
   ]),
   severity: parseAsStringEnum(severityEnum.enumValues),
   q: parseAsString.withDefault(""),
-  eid: parseAsString.withDefault(""),
+  fid: parseAsString.withDefault(""),
 };
 
 export const loadSearchParams = createLoader(feedbackDetailSearchParams);

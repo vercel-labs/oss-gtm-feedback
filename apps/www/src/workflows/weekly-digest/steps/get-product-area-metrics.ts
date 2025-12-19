@@ -4,11 +4,11 @@ export type ProductAreaMetric = {
   id: string;
   name: string;
   slug: string;
+  requestCount: number;
   feedbackCount: number;
-  entriesCount: number;
   arr: number;
+  previousWeekRequestCount: number;
   previousWeekFeedbackCount: number;
-  previousWeekEntriesCount: number;
   previousWeekArr: number;
 };
 
@@ -33,39 +33,39 @@ export async function getProductAreaMetrics({
     orderBy: (areas, { asc }) => [asc(areas.name)],
   });
 
-  // Get feedback items from current week
+  // Get requests from current week
+  const currentWeekRequests = await db.query.requests.findMany({
+    where: (requests, { and, gte, lte }) =>
+      and(gte(requests.createdAt, startDate), lte(requests.createdAt, endDate)),
+  });
+
+  // Get feedback from current week
   const currentWeekFeedback = await db.query.feedback.findMany({
     where: (feedback, { and, gte, lte }) =>
       and(gte(feedback.createdAt, startDate), lte(feedback.createdAt, endDate)),
-  });
-
-  // Get entries from current week
-  const currentWeekEntries = await db.query.entries.findMany({
-    where: (entries, { and, gte, lte }) =>
-      and(gte(entries.createdAt, startDate), lte(entries.createdAt, endDate)),
     with: {
-      feedback: true,
+      request: true,
     },
   });
 
-  // Get feedback items from previous 7-day period
+  // Get requests from previous 7-day period
+  const previousPeriodRequests = await db.query.requests.findMany({
+    where: (requests, { and, gte, lte }) =>
+      and(
+        gte(requests.createdAt, previousPeriodStart.toISOString()),
+        lte(requests.createdAt, previousPeriodEnd.toISOString()),
+      ),
+  });
+
+  // Get feedback from previous 7-day period
   const previousPeriodFeedback = await db.query.feedback.findMany({
     where: (feedback, { and, gte, lte }) =>
       and(
         gte(feedback.createdAt, previousPeriodStart.toISOString()),
         lte(feedback.createdAt, previousPeriodEnd.toISOString()),
       ),
-  });
-
-  // Get entries from previous 7-day period
-  const previousPeriodEntries = await db.query.entries.findMany({
-    where: (entries, { and, gte, lte }) =>
-      and(
-        gte(entries.createdAt, previousPeriodStart.toISOString()),
-        lte(entries.createdAt, previousPeriodEnd.toISOString()),
-      ),
     with: {
-      feedback: true,
+      request: true,
     },
   });
 
@@ -73,35 +73,35 @@ export async function getProductAreaMetrics({
   const metrics: ProductAreaMetric[] = [];
 
   for (const area of allAreas) {
-    // Count feedback items for this area in current week
-    const currentWeekFeedbackCount = currentWeekFeedback.filter((f) =>
-      f.areaIds.includes(area.id),
+    // Count requests for this area in current week
+    const currentWeekRequestCount = currentWeekRequests.filter((r) =>
+      r.areaIds.includes(area.id),
     ).length;
 
-    // Count entries for this area in current week
-    const currentWeekEntriesCount = currentWeekEntries.filter((e) =>
-      e.feedback.areaIds.includes(area.id),
+    // Count feedback for this area in current week
+    const currentWeekFeedbackCount = currentWeekFeedback.filter((fb) =>
+      fb.request.areaIds.includes(area.id),
     ).length;
 
-    // Count feedback items for this area in previous period
-    const previousPeriodFeedbackCount = previousPeriodFeedback.filter((f) =>
-      f.areaIds.includes(area.id),
+    // Count requests for this area in previous period
+    const previousPeriodRequestCount = previousPeriodRequests.filter((r) =>
+      r.areaIds.includes(area.id),
     ).length;
 
-    // Count entries for this area in previous period
-    const previousPeriodEntriesCount = previousPeriodEntries.filter((e) =>
-      e.feedback.areaIds.includes(area.id),
+    // Count feedback for this area in previous period
+    const previousPeriodFeedbackCount = previousPeriodFeedback.filter((fb) =>
+      fb.request.areaIds.includes(area.id),
     ).length;
 
-    // Calculate ARR for current period (based on entries created in this period)
-    const currentPeriodAreaEntries = currentWeekEntries.filter((e) =>
-      e.feedback.areaIds.includes(area.id),
+    // Calculate ARR for current period (based on feedback created in this period)
+    const currentPeriodAreaFeedback = currentWeekFeedback.filter((fb) =>
+      fb.request.areaIds.includes(area.id),
     );
     let currentPeriodArr = 0;
-    for (const entry of currentPeriodAreaEntries) {
-      if (entry.opportunityId) {
+    for (const fb of currentPeriodAreaFeedback) {
+      if (fb.opportunityId) {
         const opportunity = await db.query.sfdcOpportunities.findFirst({
-          where: (opp, { eq }) => eq(opp.id, entry.opportunityId ?? ""),
+          where: (opp, { eq }) => eq(opp.id, fb.opportunityId ?? ""),
         });
         if (opportunity) {
           currentPeriodArr += opportunity.arr ?? 0;
@@ -109,15 +109,15 @@ export async function getProductAreaMetrics({
       }
     }
 
-    // Calculate ARR for previous period (based on entries created in that period)
-    const previousPeriodAreaEntries = previousPeriodEntries.filter((e) =>
-      e.feedback.areaIds.includes(area.id),
+    // Calculate ARR for previous period (based on feedback created in that period)
+    const previousPeriodAreaFeedback = previousPeriodFeedback.filter((fb) =>
+      fb.request.areaIds.includes(area.id),
     );
     let previousPeriodArr = 0;
-    for (const entry of previousPeriodAreaEntries) {
-      if (entry.opportunityId) {
+    for (const fb of previousPeriodAreaFeedback) {
+      if (fb.opportunityId) {
         const opportunity = await db.query.sfdcOpportunities.findFirst({
-          where: (opp, { eq }) => eq(opp.id, entry.opportunityId ?? ""),
+          where: (opp, { eq }) => eq(opp.id, fb.opportunityId ?? ""),
         });
         if (opportunity) {
           previousPeriodArr += opportunity.arr ?? 0;
@@ -129,18 +129,18 @@ export async function getProductAreaMetrics({
       id: area.id,
       name: area.name,
       slug: area.slug ?? "",
+      requestCount: currentWeekRequestCount,
       feedbackCount: currentWeekFeedbackCount,
-      entriesCount: currentWeekEntriesCount,
       arr: currentPeriodArr,
+      previousWeekRequestCount: previousPeriodRequestCount,
       previousWeekFeedbackCount: previousPeriodFeedbackCount,
-      previousWeekEntriesCount: previousPeriodEntriesCount,
       previousWeekArr: previousPeriodArr,
     });
   }
 
-  // Sort by total activity (feedback + entries)
+  // Sort by total activity (requests + feedback)
   return metrics.sort(
     (a, b) =>
-      b.feedbackCount + b.entriesCount - (a.feedbackCount + a.entriesCount),
+      b.requestCount + b.feedbackCount - (a.requestCount + a.feedbackCount),
   );
 }
