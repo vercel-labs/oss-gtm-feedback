@@ -7,14 +7,10 @@ const serverEnvSchema = z
     // auth
     AUTH_SECRET: z.string().min(1, "AUTH_SECRET is required"),
 
-    AUTH_OKTA_ISSUER: z.url("AUTH_OKTA_ISSUER must be a valid URL"),
-    AUTH_OKTA_CLIENT_ID: z.string().min(1, "AUTH_OKTA_CLIENT_ID is not valid"),
-    AUTH_OKTA_SECRET: z.string().min(1, "AUTH_OKTA_SECRET is not valid"),
-
     AUTH_GOOGLE_CLIENT_ID: z
       .string()
-      .min(1, "AUTH_GOOGLE_CLIENT_ID is not valid"),
-    AUTH_GOOGLE_SECRET: z.string().min(1, "AUTH_GOOGLE_SECRET is not valid"),
+      .min(1, "AUTH_GOOGLE_CLIENT_ID is required"),
+    AUTH_GOOGLE_SECRET: z.string().min(1, "AUTH_GOOGLE_SECRET is required"),
 
     // cron
     CRON_SECRET: z.string().min(1, "CRON_SECRET is required"),

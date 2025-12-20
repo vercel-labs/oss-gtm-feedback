@@ -30,7 +30,7 @@ npx tsc --noEmit
 This is a Next.js 16 application for GTM feedback collection and reporting. It uses:
 
 - **Next.js 16** with App Router and Turbopack for the framework
-- **NextAuth v5** with Okta for authentication
+- **NextAuth v5** with Google for authentication
 - **Drizzle ORM** with PostgreSQL (Neon) for database
 - **Vercel Blob** for image storage
 - **Tailwind CSS v4** with shadcn/ui components for styling
@@ -40,7 +40,7 @@ This is a Next.js 16 application for GTM feedback collection and reporting. It u
 ### Key Architectural Patterns
 
 1. **Authentication Flow**:
-   - NextAuth v5 with Okta provider for enterprise SSO
+   - NextAuth v5 with Google provider
    - Uses Drizzle adapter for database session management
    - Session callbacks extend user data with id and image
 
@@ -85,15 +85,6 @@ This is a Next.js 16 application for GTM feedback collection and reporting. It u
 - `DATABASE_URL` - PostgreSQL connection string (Neon)
 - `AUTH_SECRET` - NextAuth secret for JWT signing
 - `BLOB_READ_WRITE_TOKEN` - Vercel Blob storage token
-
-For authentication, at least one of Okta or Google must be provided.
-
-For using Okta, pass these environmental variables:
-- `AUTH_OKTA_CLIENT_ID` - Okta OAuth client ID
-- `AUTH_OKTA_SECRET` - Okta OAuth client secret
-- `AUTH_OKTA_ISSUER` - Okta issuer URL
-
-For using Google, pass these environmental variables:
 - `AUTH_GOOGLE_CLIENT_ID` - Google OAuth client ID
 - `AUTH_GOOGLE_SECRET` - Google OAuth client secret
 

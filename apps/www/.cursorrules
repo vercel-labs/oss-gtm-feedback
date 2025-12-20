@@ -32,7 +32,7 @@ This is a feedback management system with the following key entities:
 - **Relations**: `src/lib/db/relations.ts`
 - **Database Instance**: `src/lib/db/index.ts`
 - **Server Actions**: next-safe-action v8 for type-safe mutations
-- **Authentication**: Supabase Auth with Google OAuth
+- **Authentication**: Google OAuth
 - **File Storage**: Vercel Blob Storage
 - **External Data**: Snowflake integration
 
@@ -322,12 +322,8 @@ import { cn } from "@/lib/utils"
 # Database
 DATABASE_URL=postgresql://...  # Neon PostgreSQL connection
 
-# Supabase Authentication
-NEXT_PUBLIC_SUPABASE_URL=https://...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-
 # Site Configuration
-APP_URL=https://...
+NEXT_PUBLIC_APP_URL=https://...
 
 # Snowflake Data Warehouse
 SNOWFLAKE_DATA_ACCOUNT=...
@@ -358,7 +354,6 @@ FEEDBACK_WEBHOOK_BYPASS_TOKEN=...
     "drizzle-orm": "^0.44.5",
     "drizzle-kit": "^0.31.4",
     "pg": "^8.16.3",
-    "@supabase/ssr": "^0.6.1",
     "@vercel/analytics": "^1.5.0",
     "@vercel/blob": "^1.1.1",
     "tailwindcss": "^4",

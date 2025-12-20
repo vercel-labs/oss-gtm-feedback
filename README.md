@@ -37,7 +37,7 @@ This template expects you to bring your own:
 - **Redis / key-value store** (e.g. Upstash)
 - **Slack workspace & app** (for the Slack integration)
 - **OpenAI (or compatible) API key** for embedding features
-- **OIDC provider** (e.g. Okta) for authentication
+- **Google OAuth** for authentication
 
 All sensitive values are configured via environment variables; none are committed to the repo.
 
