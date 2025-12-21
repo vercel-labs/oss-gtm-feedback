@@ -39,12 +39,6 @@ const serverEnvSchema = z
     // vercel
     VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
 
-    // vercel blob storage
-    BLOB_READ_WRITE_TOKEN: z
-      .string()
-      .min(1, "BLOB_READ_WRITE_TOKEN is required")
-      .optional(),
-
     // upstash vector
     UPSTASH_VECTOR_REST_URL: z
       .url()

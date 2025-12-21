@@ -2,7 +2,6 @@ import { Blend, ChevronDown, GalleryVerticalEnd, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { EditableAvatar } from "@/components/editable-avatar";
 import PageWrapper from "@/components/page-wrapper";
 import {
   Accordion,
@@ -11,7 +10,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { auth } from "@/lib/auth";
 import { SERVER_ENV } from "@/lib/env.server";
 import { getFeedbackByCreator } from "@/lib/queries/feedback";
 import { getRequestsByCreator } from "@/lib/queries/requests";
@@ -52,7 +50,7 @@ export default async function UserProfilePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const [{ id }, session] = await Promise.all([params, auth()]);
+  const { id } = await params;
   const user = await getUserById(id);
 
   if (user == null) {
@@ -64,25 +62,17 @@ export default async function UserProfilePage({
     getRequestsByCreator(id),
   ]);
 
-  const isCurrentUser = session?.user?.id === id;
   const isSystemUserPage = id === SERVER_ENV.SYSTEM_USER_ID;
 
   return (
     <PageWrapper className="flex flex-col overflow-hidden bg-sidebar dark:bg-[#0a0a0a] pb-4">
       <div className="mx-auto mt-12 w-full max-w-4xl flex-shrink-0 space-y-4 px-4">
-        {isCurrentUser ? (
-          <EditableAvatar
-            userName={user.name}
-            currentAvatar={user?.avatar ?? null}
-          />
-        ) : (
-          <Avatar className="mx-auto size-20">
-            <AvatarImage src={user?.avatar ?? undefined} />
-            <AvatarFallback className="text-2xl">
-              {getInitials(user.name)}
-            </AvatarFallback>
-          </Avatar>
-        )}
+        <Avatar className="mx-auto size-20">
+          <AvatarImage src={user?.avatar ?? undefined} />
+          <AvatarFallback className="text-2xl">
+            {getInitials(user.name)}
+          </AvatarFallback>
+        </Avatar>
         <h1 className="text-balance text-center font-bold text-6xl dark:text-neutral-50">
           {user.name}
         </h1>

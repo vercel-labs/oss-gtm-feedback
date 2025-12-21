@@ -64,7 +64,6 @@ interface SeedData {
     slug: string;
     notes: string | null;
     areaIds: string[];
-    images: string[];
     relatedLinks: string[];
     linearUrl: string | null;
     followers: string[];
@@ -79,7 +78,6 @@ interface SeedData {
     description: string;
     creator: string;
     externalLinks: string[];
-    images: string[];
     slug: string | null;
     creationSource: "manual" | "agent";
     metadata: Record<string, unknown> | null;
@@ -171,7 +169,6 @@ async function seedDatabase(seedData: SeedData) {
         slug: req.slug,
         notes: req.notes,
         areaIds: req.areaIds,
-        images: req.images,
         relatedLinks: req.relatedLinks,
         linearUrl: req.linearUrl,
         followers: req.followers,
@@ -195,7 +192,6 @@ async function seedDatabase(seedData: SeedData) {
         description: fb.description,
         creator: fb.creator,
         externalLinks: fb.externalLinks,
-        images: fb.images,
         slug: fb.slug,
         creationSource: fb.creationSource,
         metadata: fb.metadata,

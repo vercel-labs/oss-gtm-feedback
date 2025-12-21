@@ -129,7 +129,6 @@ export const requests = pgTable(
       .array()
       .notNull()
       .default(sql`ARRAY[]::varchar[]`),
-    images: text("images").array().notNull().default(sql`ARRAY[]::text[]`),
     relatedLinks: text("related_links")
       .array()
       .notNull()
@@ -157,7 +156,6 @@ export const requests = pgTable(
     index("requests_creator_idx").on(table.creator),
     index("requests_updated_at_idx").on(table.updatedAt),
     index("requests_area_ids_idx").using("gin", table.areaIds),
-    index("requests_images_idx").using("gin", table.images),
     index("requests_related_links_idx").using("gin", table.relatedLinks),
     index("requests_followers_idx").using("gin", table.followers),
     index("requests_related_request_id_idx").on(table.relatedRequestId),
@@ -184,7 +182,6 @@ export const feedback = pgTable(
       .array()
       .notNull()
       .default(sql`ARRAY[]::text[]`),
-    images: text("images").array().notNull().default(sql`ARRAY[]::text[]`),
     slug: text("slug"),
     creationSource: feedbackCreationSourceEnum("creation_source")
       .default("manual")
@@ -206,7 +203,6 @@ export const feedback = pgTable(
     index("feedback_request_created_idx").on(table.requestId, table.createdAt),
     index("feedback_account_idx").on(table.accountId),
     index("feedback_creator_idx").on(table.creator),
-    index("feedback_images_idx").using("gin", table.images),
   ],
 );
 
