@@ -10,15 +10,15 @@ const isDev = process.env.NODE_ENV === "development";
 
 export const claudeSonnet = wrapLanguageModel({
   model: gateway("anthropic/claude-sonnet-4-20250514"),
-  middleware: isDev ? devToolsMiddleware() : [],
+  middleware: isDev ? [devToolsMiddleware()] : [],
 });
 
 export const claudeHaiku = wrapLanguageModel({
   model: gateway("anthropic/claude-haiku-4.5"),
-  middleware: isDev ? devToolsMiddleware() : [],
+  middleware: isDev ? [devToolsMiddleware()] : [],
 });
 
 export const gpt4oMini = wrapLanguageModel({
   model: gateway("openai/gpt-4o-mini"),
-  middleware: isDev ? devToolsMiddleware() : [],
+  middleware: isDev ? [devToolsMiddleware()] : [],
 });

@@ -25,7 +25,8 @@
       "@types/react": "19.2.2",
       "@types/react-dom": "19.2.1",
       "react-is": "^19.0.0",
-      "@auth/core": "0.41.1"
+      "@auth/core": "0.41.1",
+      "@ai-sdk/provider": "3.0.0-beta.31"
     },
     "onlyBuiltDependencies": [
       "@vercel/speed-insights"

@@ -136,7 +136,7 @@ const RecentActivityUI = async () => {
                   <MessageSquare className="size-8 text-muted-foreground dark:text-gray-400" />
                   <div className="w-full text-center">
                     <p className="font-medium text-muted-foreground dark:text-gray-300 text-sm">
-                      No entries found.
+                      No feedback found.
                     </p>
                     <p className="text-balance text-muted-foreground dark:text-gray-400 text-xs">
                       This user hasn't created any entries yet.

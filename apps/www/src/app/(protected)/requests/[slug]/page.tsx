@@ -82,7 +82,7 @@ export default async function FeedbackItemPage({
     }
   }
 
-  if (!request || !session?.user) {
+  if (!request) {
     notFound();
   }
 
@@ -100,7 +100,8 @@ export default async function FeedbackItemPage({
         creator={request.creator}
         relatedFeedback={relatedRequest}
         shouldShowRelatedFeedback={
-          session?.user.id === request.creator || session?.user.isAdmin
+          session?.user?.id === request.creator ||
+          session?.user?.isAdmin === true
         }
       />
       <div className="mx-auto mt-12 w-full max-w-4xl shrink-0 space-y-4 px-4">

@@ -30,6 +30,17 @@ You can also run just the web app from `apps/www`:
 pnpm dev --filter www
 ```
 
+## AI SDK DevTools
+
+To debug AI model calls locally, you can enable the [AI SDK DevTools](https://v6.ai-sdk.dev/docs/ai-sdk-core/devtools#how-it-works):
+
+```bash
+npx @ai-sdk/devtools
+```
+
+This will launch a local DevTools server you can use to inspect, replay, and visualize language model calls made in development mode.
+
+
 ### Linting & Type Checking
 
 ```bash

@@ -5,7 +5,7 @@
   "description": "AI package for the GTM Feedback project",
   "license": "MIT",
   "dependencies": {
-    "@ai-sdk/devtools": "0.0.1-beta.1",
+    "@ai-sdk/devtools": "0.0.1-beta.6",
     "@ai-sdk/openai": "^2.0.71",
     "@upstash/vector": "^1.0.0",
     "ai": "6.0.0-beta.159",
@@ -18,10 +18,11 @@
     "typescript": "^5"
   },
   "exports": {
+    ".": "./src/index.ts",
     "./models": "./src/models.ts",
     "./slack": "./src/agents/slack.ts",
     "./embeddings": "./src/embeddings/index.ts",
     "./area-insights": "./src/agents/area-insights.ts",
-    "./tools/area-insights": "./src/tools/area-insights.ts"
+    "./tools/area-insights": "./src/tools/area-insights/index.ts"
   }
 }

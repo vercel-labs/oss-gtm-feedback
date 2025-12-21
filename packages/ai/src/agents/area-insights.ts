@@ -1,8 +1,8 @@
-import { Output, ToolLoopAgent } from "ai";
+import { ToolLoopAgent, Output } from "ai";
 import { z } from "zod";
 import { claudeSonnet } from "../models";
 
-// Mirror the schema from www/lib/area-insights/schema.ts for the agent output
+// Schema for the Area Insights report structure
 const insightVisualKindSchema = z.enum(
   [
     "dealbreakers-metric",
@@ -43,7 +43,7 @@ const insightSectionSchema = z.object({
   visuals: z.array(insightVisualSchema).describe("Visual components to render"),
 });
 
-const areaInsightsReportSchema = z.object({
+export const areaInsightsReportSchema = z.object({
   areaId: z.string().describe("The UUID of the product area"),
   slug: z.string().describe("The slug of the product area"),
   generatedAt: z

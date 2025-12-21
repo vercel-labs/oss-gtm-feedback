@@ -70,8 +70,16 @@ export function AreaInsightsClient({ slug }: AreaInsightsClientProps) {
   // Show error state if present
   if (error) {
     return (
-      <div className="rounded-lg border border-destructive bg-destructive/5 p-4 text-sm text-destructive">
+      <div className="rounded-lg border border-destructive bg-destructive/5 p-4 text-sm flex items-center justify-between text-destructive">
         <p>{error}</p>
+        <button
+          type="button"
+          onClick={regenerate}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-xs ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+        >
+          <RefreshCw className="size-3" />
+          Try Again
+        </button>
       </div>
     );
   }
