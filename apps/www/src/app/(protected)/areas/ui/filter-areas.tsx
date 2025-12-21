@@ -42,18 +42,18 @@ export function FilterAreas() {
           ],
         },
         {
-          label: "Total Entries",
+          label: "Total Feedback",
           icon: <Blend className="size-3.5 text-muted-foreground" />,
           paramKey: "sort",
           items: [
             {
               label: "High to Low",
-              value: "entries-desc",
+              value: "feedback-desc",
               icon: <ArrowDownCircle className="size-3.5" />,
             },
             {
               label: "Low to High",
-              value: "entries-asc",
+              value: "feedback-asc",
               icon: <ArrowUpCircle className="size-3.5" />,
             },
           ],

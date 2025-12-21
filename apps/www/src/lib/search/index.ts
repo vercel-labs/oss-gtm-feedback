@@ -19,24 +19,24 @@ export async function queryAccounts(
   };
 }
 
-export async function queryFeedback(
+export async function queryRequests(
   query: string,
   limit: number,
-): Promise<SearchResult<"feedback">> {
-  const feedback = await db.query.feedback.findMany({
+): Promise<SearchResult<"request">> {
+  const requestItems = await db.query.requests.findMany({
     with: { user: true },
-    where: (feedback, { or, ilike }) =>
+    where: (requests, { or, ilike }) =>
       or(
-        ilike(feedback.title, `%${query}%`),
-        ilike(feedback.description, `%${query}%`),
+        ilike(requests.title, `%${query}%`),
+        ilike(requests.description, `%${query}%`),
       ),
-    orderBy: (feedback, { desc }) => [desc(feedback.updatedAt)],
+    orderBy: (requests, { desc }) => [desc(requests.updatedAt)],
     limit: limit,
   });
 
   return {
-    type: "feedback" as const,
-    data: feedback,
+    type: "request" as const,
+    data: requestItems,
   };
 }
 

@@ -5,8 +5,8 @@ export const areasSearchParams = {
   sort: parseAsStringEnum([
     "feedback-asc",
     "feedback-desc",
-    "entries-asc",
-    "entries-desc",
+    "requests-asc",
+    "requests-desc",
     "arr-asc",
     "arr-desc",
   ]),

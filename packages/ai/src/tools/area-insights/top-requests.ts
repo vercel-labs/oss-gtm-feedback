@@ -9,7 +9,7 @@ import type { AreaInsightsContext } from "./types";
  */
 export const topRequestsTool = tool({
   description:
-    "Get top open requests sorted by ARR impact. Returns request details with ARR, entry count, and severity.",
+    "Get top open requests sorted by ARR impact. Returns request details with ARR, feedback count, and severity.",
   inputSchema: z.object({
     limit: z
       .number()
@@ -20,8 +20,8 @@ export const topRequestsTool = tool({
     const ctx = experimental_context as AreaInsightsContext;
 
     const requestsWithMetrics = ctx.openRequests.map((request) => {
-      const requestEntries = ctx.entriesByRequestId.get(request.id) ?? [];
-      const accountIds = new Set(requestEntries.map((e) => e.accountId));
+      const requestFeedback = ctx.feedbackByRequestId.get(request.id) ?? [];
+      const accountIds = new Set(requestFeedback.map((fb) => fb.accountId));
 
       let arr = 0;
       for (const accountId of accountIds) {
@@ -33,12 +33,12 @@ export const topRequestsTool = tool({
 
       // Determine highest severity
       let highestSeverity: "low" | "medium" | "high" = "low";
-      for (const entry of requestEntries) {
-        if (entry.severity === "high") {
+      for (const fb of requestFeedback) {
+        if (fb.severity === "high") {
           highestSeverity = "high";
           break;
         }
-        if (entry.severity === "medium") {
+        if (fb.severity === "medium") {
           highestSeverity = "medium";
         }
       }
@@ -47,7 +47,7 @@ export const topRequestsTool = tool({
         slug: request.slug ?? request.id,
         title: request.title,
         arr,
-        entryCount: requestEntries.length,
+        feedbackCount: requestFeedback.length,
         highestSeverity,
       };
     });

@@ -6,5 +6,5 @@ export {
   type MonthlyRequestData,
   type CreatorData,
   type SeverityData,
-  type EntriesData,
+  type FeedbackData,
 } from "./raw";

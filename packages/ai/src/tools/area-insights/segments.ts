@@ -40,10 +40,10 @@ export const segmentsTool = tool({
       { count: number; arr: number; accounts: Set<string> }
     >();
 
-    for (const entry of ctx.allEntries) {
-      if (entry.severity !== "high") continue;
+    for (const fb of ctx.allFeedback) {
+      if (fb.severity !== "high") continue;
 
-      const account = ctx.accountsById.get(entry.accountId);
+      const account = ctx.accountsById.get(fb.accountId);
       if (!account) continue;
 
       // Helper to add to a segment map

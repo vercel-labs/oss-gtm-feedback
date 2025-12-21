@@ -1,8 +1,8 @@
 import { sendSlackDigestMessage } from "./steps/send-slack-digest-message";
 import { sendSlackProductAreaMetrics } from "./steps/send-slack-product-area-metrics";
 import { getProductAreaMetrics } from "./steps/get-product-area-metrics";
-import { getRecentEntries } from "./steps/get-recent-entries";
 import { getRecentFeedback } from "./steps/get-recent-feedback";
+import { getRecentRequests } from "./steps/get-recent-requests";
 
 export async function weeklyDigestWorkflow() {
   "use workflow";
@@ -21,15 +21,15 @@ export async function weeklyDigestWorkflow() {
     `Generating weekly digest for last 7 days: ${startDate.toISOString()} to ${endDate.toISOString()}`,
   );
 
-  // Step 1: Get recent feedback items from last 7 days
-  const recentFeedback = await getRecentFeedback({
+  // Step 1: Get recent requests from last 7 days
+  const recentRequests = await getRecentRequests({
     startDate: startDate.toISOString(),
     endDate: endDate.toISOString(),
     limit: 3,
   });
 
-  // Step 2: Get recent entries from last 7 days (unique by account)
-  const recentEntries = await getRecentEntries({
+  // Step 2: Get recent feedback from last 7 days (unique by account)
+  const recentFeedback = await getRecentFeedback({
     startDate: startDate.toISOString(),
     endDate: endDate.toISOString(),
     limit: 3,
@@ -43,8 +43,8 @@ export async function weeklyDigestWorkflow() {
 
   // Step 4: Send main digest message to Slack
   const messageResult = await sendSlackDigestMessage({
+    recentRequests,
     recentFeedback,
-    recentEntries,
     productAreaMetrics,
     periodStart: startDate,
     periodEnd: endDate,
@@ -63,8 +63,8 @@ export async function weeklyDigestWorkflow() {
 
   return {
     status: "success",
+    requestsCount: recentRequests.length,
     feedbackCount: recentFeedback.length,
-    entriesCount: recentEntries.length,
     productAreasCount: productAreaMetrics.length,
   };
 }

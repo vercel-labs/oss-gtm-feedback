@@ -6,8 +6,8 @@ export const accountsSearchParams = {
   sort: parseAsStringEnum([
     "arr-asc",
     "arr-desc",
-    "entries-asc",
-    "entries-desc",
+    "feedback-asc",
+    "feedback-desc",
   ]),
 };
 

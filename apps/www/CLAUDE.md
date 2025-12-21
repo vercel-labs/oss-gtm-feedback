@@ -30,9 +30,8 @@ npx tsc --noEmit
 This is a Next.js 16 application for GTM feedback collection and reporting. It uses:
 
 - **Next.js 16** with App Router and Turbopack for the framework
-- **NextAuth v5** with Okta for authentication
+- **NextAuth v5** with Google for authentication
 - **Drizzle ORM** with PostgreSQL (Neon) for database
-- **Vercel Blob** for image storage
 - **Tailwind CSS v4** with shadcn/ui components for styling
 - **SWR** for data fetching and caching
 - **Biome** for linting and formatting
@@ -40,14 +39,13 @@ This is a Next.js 16 application for GTM feedback collection and reporting. It u
 ### Key Architectural Patterns
 
 1. **Authentication Flow**:
-   - NextAuth v5 with Okta provider for enterprise SSO
+   - NextAuth v5 with Google provider
    - Uses Drizzle adapter for database session management
-   - Session callbacks extend user data with id and image
+   - Session callbacks extend user data with id and avatar
 
 2. **Data Architecture**:
    - Feedback items stored in PostgreSQL via Drizzle ORM
    - Account/opportunity data stored in PostgreSQL
-   - Images stored in Vercel Blob storage
    - Comments system for feedback entries
    - Database entities: Users, Feedback, Entries, Comments, Areas
 
@@ -84,16 +82,6 @@ This is a Next.js 16 application for GTM feedback collection and reporting. It u
 ### Environment Variables Required
 - `DATABASE_URL` - PostgreSQL connection string (Neon)
 - `AUTH_SECRET` - NextAuth secret for JWT signing
-- `BLOB_READ_WRITE_TOKEN` - Vercel Blob storage token
-
-For authentication, at least one of Okta or Google must be provided.
-
-For using Okta, pass these environmental variables:
-- `AUTH_OKTA_CLIENT_ID` - Okta OAuth client ID
-- `AUTH_OKTA_SECRET` - Okta OAuth client secret
-- `AUTH_OKTA_ISSUER` - Okta issuer URL
-
-For using Google, pass these environmental variables:
 - `AUTH_GOOGLE_CLIENT_ID` - Google OAuth client ID
 - `AUTH_GOOGLE_SECRET` - Google OAuth client secret
 
@@ -292,9 +280,8 @@ const result = await db.select().from(Feedback).where(eq(Feedback.id, id))
 
 ### Database Schema Overview
 - **Users**: User accounts with authentication
-- **Feedback**: Product feedback items with areas, status, images
-- **Entries**: Customer-specific feedback entries linked to accounts/opportunities
-- **Comments**: Comments on feedback items with pinning support
+- **Requests**: Feature requests with areas, status, links
+- **Feedback**: Customer-specific feedback linked to accounts/opportunities
 - **Areas**: Product areas for categorization
 
 ### Relations Pattern
@@ -318,7 +305,6 @@ const result = await db.select().from(Feedback).where(eq(Feedback.id, id))
 - **All custom hooks in `src/hooks/` MUST use SWR** for consistent caching and state management
 - Use the established data-table components for any tabular data
 - **Use next-safe-action clients for all server actions** - never create raw server actions
-- Image uploads should go through the Vercel Blob API routes
 - All external data integrations should be properly typed
 - Use the `@/` path alias consistently for imports
 

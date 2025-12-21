@@ -14,20 +14,20 @@ export default function FeedbackDetailHeader() {
   const [searchParams, setSearchParams] = useQueryStates(
     feedbackDetailSearchParams,
   );
-  const { entryId, setEntryId } = useSharedQueryStates();
+  const { feedbackId, setFeedbackId } = useSharedQueryStates();
 
-  // Use entryId if present, otherwise use q
-  const searchValue = entryId || searchParams.q;
+  // Use feedbackId if present, otherwise use q
+  const searchValue = feedbackId || searchParams.q;
 
   const handleClearSearch = () => {
     setSearchParams({ q: "" }, { shallow: false });
-    setEntryId(null);
+    setFeedbackId(null);
   };
 
   const handleSearchChange = (value: string) => {
     setSearchParams({ q: value }, { shallow: false });
-    if (entryId) {
-      setEntryId(null);
+    if (feedbackId) {
+      setFeedbackId(null);
     }
   };
 

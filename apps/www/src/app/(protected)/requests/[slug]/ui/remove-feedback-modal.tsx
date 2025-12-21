@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Unlink } from "lucide-react";
-import { removeRelatedFeedback } from "@/lib/actions/feedback";
+import { removeRelatedRequest } from "@/lib/actions/requests";
 import {
   Tooltip,
   TooltipContent,
@@ -10,10 +10,10 @@ import {
 import { useState } from "react";
 
 interface Props {
-  feedbackId: string;
+  requestId: string;
   creator: string;
 }
-export default function RemoveFeedbackModal({ feedbackId, creator }: Props) {
+export default function RemoveFeedbackModal({ requestId, creator }: Props) {
   const [open, setOpen] = useState(false);
   const handleOpenChange = (open: boolean) => {
     setOpen(open);
@@ -24,7 +24,7 @@ export default function RemoveFeedbackModal({ feedbackId, creator }: Props) {
       centerTitle={false}
       showCloseIcon={false}
       isSubmitButtonDestructive
-      action={removeRelatedFeedback}
+      action={removeRelatedRequest}
       submitButton="Remove Feedback"
       onOpenChange={handleOpenChange}
       loadingButtonText="Removing..."
@@ -47,7 +47,7 @@ export default function RemoveFeedbackModal({ feedbackId, creator }: Props) {
       title="Remove Related Feedback"
       description="Are you sure you want to remove the related feedback? This action cannot be undone."
     >
-      <input type="hidden" name="feedbackId" value={feedbackId} />
+      <input type="hidden" name="requestId" value={requestId} />
       <input type="hidden" name="creator" value={creator} />
     </Modal>
   );

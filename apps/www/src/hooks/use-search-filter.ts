@@ -2,10 +2,10 @@ import { parseAsString, useQueryState } from "nuqs";
 import { useEffect, useMemo, useState } from "react";
 
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
-import type { EntryWithUser, SfdcAccount } from "@feedback/db/types";
+import type { FeedbackWithUser, SfdcAccount } from "@feedback/db/types";
 
 export function useSearchFilter(
-  entries: EntryWithUser[],
+  entries: FeedbackWithUser[],
   defaultValue = "",
   accountsMap?: Map<string, SfdcAccount>,
 ) {

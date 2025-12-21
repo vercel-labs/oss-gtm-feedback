@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import PageWrapper from "@/components/page-wrapper";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getTopSubmitters } from "@/lib/queries/feedback";
+import { getTopSubmitters } from "@/lib/queries/requests";
 import { getInitials } from "@/lib/utils";
 
 const getRankDisplay = (index: number) => {
@@ -76,8 +76,7 @@ function LeaderboardSection({
                     {submitter.name}
                   </p>
                   <span className="shrink-0 rounded-full bg-muted dark:bg-neutral-800 px-2 py-0.5 font-medium text-xs dark:text-neutral-300">
-                    {submitter.entries}{" "}
-                    {submitter.entries === 1 ? "entry" : "entries"}
+                    {submitter.feedbackCount} feedback
                   </span>
                 </div>
               </div>

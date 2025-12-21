@@ -2,14 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { Severity } from "@feedback/db/types";
+
 const DRAFT_STORAGE_KEY = "feedback-draft";
 
 export interface FeedbackDraft {
-  title: string;
+  requestId: string;
+  severity: Severity;
+  accountId: string;
+  opportunityId: string;
   description: string;
-  areaIds: string[];
-  relatedLinks: string[];
-  linearUrl: string;
+  externalLinks: string[];
 }
 
 function getDraft(): FeedbackDraft | null {
@@ -38,11 +41,12 @@ function saveDraft(draft: FeedbackDraft | null): void {
 
 function hasDraftContent(draft: FeedbackDraft): boolean {
   return !!(
-    draft.title?.trim() ||
+    draft.requestId?.trim() ||
+    draft.severity ||
+    draft.accountId?.trim() ||
+    draft.opportunityId?.trim() ||
     draft.description?.trim() ||
-    draft.areaIds?.length ||
-    draft.relatedLinks?.length ||
-    draft.linearUrl?.trim()
+    draft.externalLinks?.length
   );
 }
 
@@ -66,11 +70,16 @@ export function useFeedbackDraft() {
     debounceTimerRef.current = setTimeout(() => {
       const currentDraft = getDraft();
       const updatedDraft: FeedbackDraft = {
-        title: newDraft.title ?? currentDraft?.title ?? "",
+        requestId: newDraft.requestId ?? currentDraft?.requestId ?? "",
+        severity: (newDraft.severity ??
+          currentDraft?.severity ??
+          "low") as Severity,
+        accountId: newDraft.accountId ?? currentDraft?.accountId ?? "",
+        opportunityId:
+          newDraft.opportunityId ?? currentDraft?.opportunityId ?? "",
         description: newDraft.description ?? currentDraft?.description ?? "",
-        areaIds: newDraft.areaIds ?? currentDraft?.areaIds ?? [],
-        relatedLinks: newDraft.relatedLinks ?? currentDraft?.relatedLinks ?? [],
-        linearUrl: newDraft.linearUrl ?? currentDraft?.linearUrl ?? "",
+        externalLinks:
+          newDraft.externalLinks ?? currentDraft?.externalLinks ?? [],
       };
 
       if (hasDraftContent(updatedDraft)) {

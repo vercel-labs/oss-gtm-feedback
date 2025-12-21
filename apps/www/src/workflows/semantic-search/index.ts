@@ -1,5 +1,5 @@
-import { getAllFeedbackItems } from "../shared/get-all-feedback-items";
-import { semanticSearchFeedback } from "../shared/semantic-search-feedback";
+import { getAllRequests } from "../shared/get-all-requests";
+import { semanticSearchRequests } from "../shared/semantic-search-requests";
 
 type Args = {
   query: string;
@@ -10,8 +10,8 @@ export async function semanticSearchWorkflow(args: Args) {
 
   const { query } = args;
 
-  const allFeedbackItems = await getAllFeedbackItems();
-  const { matches } = await semanticSearchFeedback(query, allFeedbackItems);
+  const allRequests = await getAllRequests();
+  const { matches } = await semanticSearchRequests(query, allRequests);
 
   return { matches };
 }

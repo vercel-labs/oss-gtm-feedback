@@ -1,24 +1,24 @@
 import { SERVER_ENV } from "@/lib/env.server";
 import { appUrl } from "@feedback/config/url";
-import type { FeedbackItem, Entry } from "@feedback/db/types";
+import type { Request, Feedback } from "@feedback/db/types";
 import type { ProductAreaMetric } from "./get-product-area-metrics";
 
 export async function sendSlackDigestMessage({
+  recentRequests,
   recentFeedback,
-  recentEntries,
   productAreaMetrics,
   periodStart,
   periodEnd,
 }: {
-  recentFeedback: Array<
-    FeedbackItem & {
+  recentRequests: Array<
+    Request & {
       user?: { name: string | null } | null;
     }
   >;
-  recentEntries: Array<
-    Entry & {
+  recentFeedback: Array<
+    Feedback & {
       account?: { name: string } | null;
-      feedback?: { title: string; slug: string | null } | null;
+      request?: { title: string; slug: string | null } | null;
     }
   >;
   productAreaMetrics: ProductAreaMetric[];
@@ -42,46 +42,44 @@ export async function sendSlackDigestMessage({
 
   // Top movers - product areas with most activity
   const topMovers = productAreaMetrics
-    .filter((area) => area.feedbackCount > 0 || area.entriesCount > 0)
+    .filter((area) => area.requestCount > 0 || area.feedbackCount > 0)
     .slice(0, 3);
 
   if (topMovers.length > 0) {
     message += `*🔥 Top Product Areas*\n`;
     for (const area of topMovers) {
       const areaUrl = `${baseUrl}/areas/${area.slug}?sort=updated-desc`;
-      message += `• *<${areaUrl}|${area.name}>*: ${area.feedbackCount} feedback ${area.feedbackCount === 1 ? "request" : "requests"}, ${area.entriesCount} customer ${area.entriesCount === 1 ? "entry" : "entries"}\n`;
+      message += `• *<${areaUrl}|${area.name}>*: ${area.requestCount} feature ${area.requestCount === 1 ? "request" : "requests"}, ${area.feedbackCount} customer feedback\n`;
     }
     message += `\n`;
   }
 
-  // Recent feedback items
-  if (recentFeedback.length > 0) {
+  // Recent requests
+  if (recentRequests.length > 0) {
     message += `*:gtm-feedback-feedback-icon: New Feature Requests*\n`;
-    for (const item of recentFeedback) {
-      const feedbackUrl = item.slug
-        ? `${baseUrl}/requests/${item.slug}`
-        : `${baseUrl}/requests/${item.id}`;
-      message += `• <${feedbackUrl}|${item.title}>\n`;
+    for (const item of recentRequests) {
+      const requestUrl = `${baseUrl}/requests/${item.slug}`;
+      message += `• <${requestUrl}|${item.title}>\n`;
     }
     message += `\n`;
   }
 
-  // Recent entries (unique by account)
-  if (recentEntries.length > 0) {
+  // Recent feedback (unique by account)
+  if (recentFeedback.length > 0) {
     message += `*:gtm-feedback-entries-icon: New Feedback*\n`;
-    for (const entry of recentEntries) {
-      const accountName = entry.account?.name || entry.accountId;
-      const feedbackTitle = entry.feedback?.title || "Unknown Feedback";
-      const feedbackSlug = entry.feedback?.slug;
-      const feedbackUrl = feedbackSlug
-        ? `${baseUrl}/requests/${feedbackSlug}`
-        : entry.feedbackId
-          ? `${baseUrl}/requests/${entry.feedbackId}`
+    for (const fb of recentFeedback) {
+      const accountName = fb.account?.name || fb.accountId;
+      const requestTitle = fb.request?.title || "Unknown Request";
+      const requestSlug = fb.request?.slug;
+      const requestUrl = requestSlug
+        ? `${baseUrl}/requests/${requestSlug}`
+        : fb.requestId
+          ? `${baseUrl}/requests/${fb.requestId}`
           : "";
-      if (feedbackUrl) {
-        message += `• *${accountName}* - <${feedbackUrl}|${feedbackTitle}>\n`;
+      if (requestUrl) {
+        message += `• *${accountName}* - <${requestUrl}|${requestTitle}>\n`;
       } else {
-        message += `• *${accountName}* - ${feedbackTitle}\n`;
+        message += `• *${accountName}* - ${requestTitle}\n`;
       }
     }
   }

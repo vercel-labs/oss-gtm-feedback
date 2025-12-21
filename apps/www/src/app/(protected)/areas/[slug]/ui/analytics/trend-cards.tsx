@@ -46,17 +46,17 @@ export async function TrendCards({ areaId }: { areaId: string }) {
       <div className="rounded-xl border bg-card p-5">
         <div className="flex items-start justify-between">
           <span className="text-sm text-muted-foreground">New Feedback</span>
-          {metrics.entriesChange !== null && (
-            <TrendBadge change={metrics.entriesChange} />
+          {metrics.feedbackChange !== null && (
+            <TrendBadge change={metrics.feedbackChange} />
           )}
         </div>
         <p className="mt-2 text-4xl font-semibold tabular-nums tracking-tight">
-          {metrics.newEntries.toLocaleString()}
+          {metrics.newFeedback.toLocaleString()}
         </p>
         <div className="mt-3 space-y-0.5">
-          {metrics.entriesChange !== null && (
+          {metrics.feedbackChange !== null && (
             <p className="flex items-center gap-1 text-sm">
-              {metrics.entriesChange >= 0 ? (
+              {metrics.feedbackChange >= 0 ? (
                 <>
                   <span className="font-medium">Trending up this month</span>
                   <TrendingUp className="size-4" />
@@ -64,7 +64,7 @@ export async function TrendCards({ areaId }: { areaId: string }) {
               ) : (
                 <>
                   <span className="font-medium">
-                    Down {Math.abs(metrics.entriesChange)}% this month
+                    Down {Math.abs(metrics.feedbackChange)}% this month
                   </span>
                   <TrendingDown className="size-4" />
                 </>
@@ -72,7 +72,7 @@ export async function TrendCards({ areaId }: { areaId: string }) {
             </p>
           )}
           <p className="text-xs text-muted-foreground">
-            vs. {metrics.prevEntries} last month
+            vs. {metrics.prevFeedback} last month
           </p>
         </div>
       </div>

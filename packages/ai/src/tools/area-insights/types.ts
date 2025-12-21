@@ -9,9 +9,9 @@ export interface OpenRequest {
   updatedAt: string;
 }
 
-export interface EntryData {
+export interface FeedbackData {
   id: string;
-  feedbackId: string;
+  requestId: string;
   accountId: string;
   severity: "low" | "medium" | "high";
   createdAt: string;
@@ -55,10 +55,10 @@ export interface AreaInsightsContext {
   areaSlug: string;
   areaName: string;
   openRequests: OpenRequest[];
-  allEntries: EntryData[];
+  allFeedback: FeedbackData[];
   accountsById: Map<string, AccountData>;
   opportunitiesById: Map<string, OpportunityData>;
-  entriesByRequestId: Map<string, EntryData[]>;
+  feedbackByRequestId: Map<string, FeedbackData[]>;
   requestById: Map<string, OpenRequest>;
   // Execution status (includes shipped/deprioritized)
   statusDistribution: StatusDistribution;

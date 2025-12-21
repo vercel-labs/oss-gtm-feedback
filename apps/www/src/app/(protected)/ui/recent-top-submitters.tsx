@@ -15,7 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import type { TopSubmitter } from "@/lib/queries/feedback";
+import type { TopSubmitter } from "@/lib/queries/requests";
 import { getInitials } from "@/lib/utils";
 
 interface Props {
@@ -104,8 +104,10 @@ export default function RecentTopSubmitters({ children, submitters }: Props) {
                         {submitter.name}
                       </p>
                       <span className="shrink-0 text-muted-foreground text-xs">
-                        {submitter.entries}{" "}
-                        {submitter.entries === 1 ? "entry" : "entries"}
+                        {submitter.feedbackCount}{" "}
+                        {submitter.feedbackCount === 1
+                          ? "feedback"
+                          : "feedback"}
                       </span>
                     </div>
                   </div>

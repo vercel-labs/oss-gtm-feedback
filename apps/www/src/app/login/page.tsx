@@ -1,9 +1,6 @@
 import { AlertCircle } from "lucide-react";
 import { Suspense } from "react";
 
-import { SERVER_ENV } from "@/lib/env.server";
-
-import OktaSignInButton from "@/components/okta-sign-in-button";
 import GoogleSignInButton from "@/components/google-sign-in-button";
 
 interface LoginPageProps {
@@ -120,9 +117,8 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
             <h1>gtm/feedback</h1>
           </div>
 
-          <div className="mb-6 grid grid-cols-2 gap-4">
-            {SERVER_ENV.AUTH_OKTA_ISSUER && <OktaSignInButton />}
-            {SERVER_ENV.AUTH_GOOGLE_CLIENT_ID && <GoogleSignInButton />}
+          <div className="mb-6">
+            <GoogleSignInButton />
           </div>
 
           <Suspense

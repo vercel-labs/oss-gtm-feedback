@@ -10,8 +10,8 @@ import type { ProductArea } from "@feedback/db/types";
 import { formatARR } from "@/lib/format";
 
 interface AreaWithMetrics extends ProductArea {
+  requests: number;
   feedback: number;
-  entries: number;
   arr: number;
 }
 
@@ -66,14 +66,11 @@ export default function AreasGrid({ areas }: Props) {
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2 text-muted-foreground dark:text-neutral-400">
                       <GalleryVerticalEnd className="size-4" />
-                      <span className="text-sm">{area.feedback} requests</span>
+                      <span className="text-sm">{area.requests} requests</span>
                     </div>
                     <div className="flex items-center gap-2 text-muted-foreground dark:text-neutral-400">
                       <Blend className="size-4" />
-                      <span className="text-sm">
-                        {area.entries}{" "}
-                        {area.entries === 1 ? "entry" : "entries"}
-                      </span>
+                      <span className="text-sm">{area.feedback} feedback</span>
                     </div>
                     <div className="flex items-center gap-2 text-muted-foreground dark:text-neutral-400">
                       <ChartNoAxesGantt className="size-4" />

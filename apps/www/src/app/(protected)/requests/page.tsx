@@ -5,7 +5,7 @@ import PageWrapper from "@/components/page-wrapper";
 import { Card, CardContent } from "@/components/ui/card";
 
 import FeedbackHeaderWrapper from "./ui/feedback-header-wrapper";
-import FeedbackList from "./ui/feedback-list";
+import RequestList from "./ui/request-list";
 
 export const metadata: Metadata = {
   title: "Feature Requests",
@@ -51,7 +51,7 @@ export default function FeedbackPage({ searchParams }: Props) {
         </div>
         <Card className="flex flex-1 flex-col overflow-y-auto p-0">
           <CardContent className="flex-1 divide-y overflow-y-auto p-0">
-            <FeedbackList searchParams={searchParams} />
+            <RequestList searchParams={searchParams} />
           </CardContent>
         </Card>
       </div>

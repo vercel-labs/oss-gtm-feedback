@@ -1,12 +1,12 @@
 import { dmMessageAgent } from "@feedback/ai/slack";
 
 export async function generateDmMessage({
-  feedbackUrl,
-  feedbackTitle,
+  requestUrl,
+  requestTitle,
   matched,
 }: {
-  feedbackUrl: string;
-  feedbackTitle?: string;
+  requestUrl: string;
+  requestTitle?: string;
   matched: boolean;
 }): Promise<string> {
   "use step";
@@ -17,8 +17,8 @@ export async function generateDmMessage({
 
   const result = await dmMessageAgent.generate({
     prompt: `Feedback Processing Result: ${matchContext}
-${feedbackTitle ? `Feature request title: "${feedbackTitle}"` : ""}
-Feature request URL: ${feedbackUrl}
+${requestTitle ? `Feature request title: "${requestTitle}"` : ""}
+Feature request URL: ${requestUrl}
 
 ${
   matched
@@ -28,16 +28,16 @@ ${
 
 IMPORTANT: Always mention that their feedback was added/created!
 
-Include the feature request link in Slack markdown format: <${feedbackUrl}|View feature request>`,
+Include the feature request link in Slack markdown format: <${requestUrl}|View feature request>`,
   });
 
   const message = result.output.message?.trim();
 
   if (!message || message.length === 0) {
     // Fallback message if AI doesn't generate one
-    return `✅ Great news! I've ${matchContext}${feedbackTitle ? `: "${feedbackTitle}"` : ""}.
+    return `✅ Great news! I've ${matchContext}${requestTitle ? `: "${requestTitle}"` : ""}.
 
-<${feedbackUrl}|View feature request>`;
+<${requestUrl}|View feature request>`;
   }
 
   return message;

@@ -41,7 +41,7 @@ pnpm lint:fix
 
 The web app relies on environment variables for:
 
-- Authentication (e.g. Okta / OIDC config)
+- Authentication (Google OAuth)
 - Database connection (Postgres)
 - Redis / KV store
 - Optional: AI provider API keys

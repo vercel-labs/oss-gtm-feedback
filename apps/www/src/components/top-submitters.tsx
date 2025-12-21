@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 
-import { getTopSubmitters } from "@/lib/queries/feedback";
+import { getTopSubmitters } from "@/lib/queries/requests";
 
 import { TopSubmittersAvatars } from "./top-submitters-avatars";
 import { Skeleton as SkeletonUI } from "./ui/skeleton";
 
 interface Props {
-  feedbackItemId?: string;
+  requestId?: string;
   prefixDivider?: boolean;
 }
 
@@ -23,8 +23,8 @@ const Skeleton = () => {
   );
 };
 
-const TopSubmittersUI = async ({ feedbackItemId, prefixDivider }: Props) => {
-  const topSubmitters = await getTopSubmitters({ feedbackItemId });
+const TopSubmittersUI = async ({ requestId, prefixDivider }: Props) => {
+  const topSubmitters = await getTopSubmitters({ requestId });
 
   return (
     <TopSubmittersAvatars

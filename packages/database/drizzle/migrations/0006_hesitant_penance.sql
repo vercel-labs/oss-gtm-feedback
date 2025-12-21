@@ -1,1 +1,0 @@
-ALTER TABLE "entries" ALTER COLUMN "creator" SET NOT NULL;

@@ -1,11 +1,11 @@
 import {
-  createFeedbackEmbeddings,
-  storeFeedbackEmbeddings,
+  createRequestEmbeddings,
+  storeRequestEmbeddings,
 } from "@feedback/ai/embeddings";
 import { SERVER_ENV } from "@/lib/env.server";
 import { FatalError } from "workflow";
 
-type FeedbackItem = {
+type RequestItem = {
   id: string;
   title: string;
   description: string;
@@ -13,8 +13,8 @@ type FeedbackItem = {
 };
 
 export async function processBatchEmbeddings(
-  batch: FeedbackItem[],
-): Promise<Array<{ success: boolean; feedbackId: string }>> {
+  batch: RequestItem[],
+): Promise<Array<{ success: boolean; requestId: string }>> {
   "use step";
 
   const url = SERVER_ENV.UPSTASH_VECTOR_REST_URL;
@@ -25,12 +25,12 @@ export async function processBatchEmbeddings(
     console.warn(
       "Missing required environment variables, skipping batch embedding processing",
     );
-    return batch.map((item) => ({ success: false, feedbackId: item.id }));
+    return batch.map((item) => ({ success: false, requestId: item.id }));
   }
 
   try {
     // Create embeddings for all items in batch using embedMany
-    const embeddings = await createFeedbackEmbeddings(
+    const embeddings = await createRequestEmbeddings(
       batch.map((item) => ({
         title: item.title,
         description: item.description,
@@ -51,12 +51,12 @@ export async function processBatchEmbeddings(
       console.error(
         `Expected ${batch.length} embeddings, got ${embeddings.length}`,
       );
-      return batch.map((item) => ({ success: false, feedbackId: item.id }));
+      return batch.map((item) => ({ success: false, requestId: item.id }));
     }
 
     // Store all embeddings in batch
     const itemsToStore = batch.map((item, index) => ({
-      feedbackId: item.id,
+      requestId: item.id,
       embedding: embeddings[index],
       metadata: {
         title: item.title,
@@ -65,7 +65,7 @@ export async function processBatchEmbeddings(
       },
     }));
 
-    const successfulIds = await storeFeedbackEmbeddings(
+    const successfulIds = await storeRequestEmbeddings(
       itemsToStore,
       url,
       token,
@@ -79,7 +79,7 @@ export async function processBatchEmbeddings(
 
     return batch.map((item) => ({
       success: successfulIds.has(item.id),
-      feedbackId: item.id,
+      requestId: item.id,
     }));
   } catch (error) {
     // Re-throw FatalError to let it propagate and fail the workflow
@@ -92,6 +92,6 @@ export async function processBatchEmbeddings(
       `Error processing batch embeddings (${batch.length} items):`,
       errorMessage,
     );
-    return batch.map((item) => ({ success: false, feedbackId: item.id }));
+    return batch.map((item) => ({ success: false, requestId: item.id }));
   }
 }

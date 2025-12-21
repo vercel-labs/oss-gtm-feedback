@@ -22,15 +22,15 @@ import {
   type FilterSubsection,
 } from "@/components/dynamic-filters";
 import { severityIcons, severityLabels } from "@/lib/constants";
-import { feedbackStatusEnum, severityEnum } from "@feedback/db/schema";
-import type { FeedbackStatus, ProductArea } from "@feedback/db/types";
+import { requestStatusEnum, severityEnum } from "@feedback/db/schema";
+import type { RequestStatus, ProductArea } from "@feedback/db/types";
 import { capitalizeFirst } from "@/lib/utils";
 
 interface Props {
   productAreas?: Pick<ProductArea, "id" | "name" | "slug">[];
 }
 
-const statusIcons: Record<FeedbackStatus, ReactNode> = {
+const statusIcons: Record<RequestStatus, ReactNode> = {
   open: <CircleDashed className="size-4 text-blue-700" />,
   shipped: <Ship className="size-4 text-green-700" />,
   deprioritized: <CircleOff className="size-4" />,
@@ -47,7 +47,7 @@ export function FilterFeedback({ productAreas }: Props) {
           label: "Status",
           icon: <SquircleDashed className="size-3.5 text-muted-foreground" />,
           paramKey: "status",
-          items: feedbackStatusEnum.enumValues.map((status) => ({
+          items: requestStatusEnum.enumValues.map((status) => ({
             label: capitalizeFirst(status),
             value: status,
             icon: statusIcons[status],
@@ -91,18 +91,18 @@ export function FilterFeedback({ productAreas }: Props) {
           tooltip: "Sorts by ARR, Total Entries, then most recently updated",
         },
         {
-          label: "Total Entries",
+          label: "Total Feedback",
           icon: <Blend className="size-3.5 text-muted-foreground" />,
           paramKey: "sort",
           items: [
             {
               label: "High to Low",
-              value: "entries-desc",
+              value: "feedback-desc",
               icon: <ArrowDownCircle className="size-3.5" />,
             },
             {
               label: "Low to High",
-              value: "entries-asc",
+              value: "feedback-asc",
               icon: <ArrowUpCircle className="size-3.5" />,
             },
           ],

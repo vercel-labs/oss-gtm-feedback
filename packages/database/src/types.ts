@@ -2,9 +2,9 @@ import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 
 import type {
   areas,
-  entries,
   feedback,
-  feedbackStatusEnum,
+  requests,
+  requestStatusEnum,
   severityEnum,
   sfdcAccounts,
   sfdcOpportunities,
@@ -14,25 +14,25 @@ import type {
 export type User = InferSelectModel<typeof users>;
 export type NewUser = InferInsertModel<typeof users>;
 
-export type FeedbackItem = InferSelectModel<typeof feedback>;
-export type NewFeedbackItem = InferInsertModel<typeof feedback>;
+export type Request = InferSelectModel<typeof requests>;
+export type NewRequest = InferInsertModel<typeof requests>;
 
-export type Entry = InferSelectModel<typeof entries>;
-export type NewEntry = InferInsertModel<typeof entries>;
-export type EntryWithFeedback = Entry & {
-  feedback: FeedbackItem;
+export type Feedback = InferSelectModel<typeof feedback>;
+export type NewFeedback = InferInsertModel<typeof feedback>;
+export type FeedbackWithRequest = Feedback & {
+  request: Request;
 };
-export type EntryWithAccount = Entry & {
+export type FeedbackWithAccount = Feedback & {
   account: SfdcAccount;
 };
-export type EntryWithFeedbackAndAccount = Entry & {
-  feedback: FeedbackItem;
+export type FeedbackWithRequestAndAccount = Feedback & {
+  request: Request;
   account: SfdcAccount;
 };
-export type EntryWithUser = Entry & {
+export type FeedbackWithUser = Feedback & {
   user: User;
 };
-export type EntryWithUserAndAccount = EntryWithUser & {
+export type FeedbackWithUserAndAccount = FeedbackWithUser & {
   account: SfdcAccount;
 };
 
@@ -42,7 +42,7 @@ export type SfdcOpportunity = InferSelectModel<typeof sfdcOpportunities>;
 export type ProductArea = InferSelectModel<typeof areas>;
 export type NewProductArea = InferInsertModel<typeof areas>;
 
-export type SeverityGroup = Pick<Entry, "severity">;
+export type SeverityGroup = Pick<Feedback, "severity">;
 
 export type Severity = (typeof severityEnum.enumValues)[number];
-export type FeedbackStatus = (typeof feedbackStatusEnum.enumValues)[number];
+export type RequestStatus = (typeof requestStatusEnum.enumValues)[number];

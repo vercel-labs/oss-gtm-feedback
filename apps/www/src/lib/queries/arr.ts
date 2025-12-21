@@ -7,12 +7,12 @@ import { db } from "@feedback/db";
 export async function getAccountArr(accountId: string): Promise<number> {
   if (!accountId) return 0;
 
-  const entries = await db.query.entries.findMany({
-    where: (entries, { eq }) => eq(entries.accountId, accountId),
+  const feedbackItems = await db.query.feedback.findMany({
+    where: (feedback, { eq }) => eq(feedback.accountId, accountId),
   });
 
-  const opportunityIds = entries
-    .map((entry) => entry.opportunityId)
+  const opportunityIds = feedbackItems
+    .map((fb) => fb.opportunityId)
     .filter((id): id is string => id != null);
 
   if (opportunityIds.length === 0) return 0;
@@ -27,28 +27,28 @@ export async function getAccountArr(accountId: string): Promise<number> {
 export async function getAreaArr(areaId: string): Promise<number> {
   if (!areaId) return 0;
 
-  const feedbackItems = await db.query.feedback.findMany({
-    where: (feedback) => arrayContains(feedback.areaIds, [areaId]),
+  const requests = await db.query.requests.findMany({
+    where: (requests) => arrayContains(requests.areaIds, [areaId]),
   });
 
-  const feedbackIds = feedbackItems.map((f) => f.id);
+  const requestIds = requests.map((r) => r.id);
 
-  if (feedbackIds.length === 0) {
-    console.debug(`No feedback items found for area ${areaId}`);
+  if (requestIds.length === 0) {
+    console.debug(`No requests found for area ${areaId}`);
     return 0;
   }
 
-  const entries = await db.query.entries.findMany({
-    where: (entries) => inArray(entries.feedbackId, feedbackIds),
+  const feedbackItems = await db.query.feedback.findMany({
+    where: (feedback) => inArray(feedback.requestId, requestIds),
   });
 
-  const opportunityIds = entries
-    .map((entry) => entry.opportunityId)
+  const opportunityIds = feedbackItems
+    .map((fb) => fb.opportunityId)
     .filter((id): id is string => id != null);
 
   if (opportunityIds.length === 0) {
     console.debug(
-      `No opportunity IDs found for area ${areaId} (${entries.length} entries, ${feedbackItems.length} feedback items)`,
+      `No opportunity IDs found for area ${areaId} (${feedbackItems.length} feedback, ${requests.length} requests)`,
     );
     return 0;
   }
@@ -60,12 +60,12 @@ export async function getAreaArr(areaId: string): Promise<number> {
   return opportunities.reduce((sum, opp) => sum + (opp.arr ?? 0), 0);
 }
 
-export async function getFeedbackArr(feedbackId: string): Promise<number> {
-  const entries = await db.query.entries.findMany({
-    where: (entries, { eq }) => eq(entries.feedbackId, feedbackId),
+export async function getRequestArr(requestId: string): Promise<number> {
+  const feedbackItems = await db.query.feedback.findMany({
+    where: (feedback, { eq }) => eq(feedback.requestId, requestId),
   });
 
-  const opportunityIds = entries
+  const opportunityIds = feedbackItems
     .map(({ opportunityId }) => opportunityId)
     .filter((opportunityId): opportunityId is string => opportunityId != null);
 
@@ -81,18 +81,18 @@ export async function getFeedbackArr(feedbackId: string): Promise<number> {
   }, 0);
 }
 
-export async function getEntryArr(entryId: string): Promise<number> {
-  const entry = await db.query.entries.findFirst({
-    where: (entries, { eq }) => eq(entries.id, entryId),
+export async function getFeedbackArr(feedbackId: string): Promise<number> {
+  const fb = await db.query.feedback.findFirst({
+    where: (feedback, { eq }) => eq(feedback.id, feedbackId),
   });
 
-  if (entry?.opportunityId == null) {
+  if (fb?.opportunityId == null) {
     return 0;
   }
 
   const opportunity = await db.query.sfdcOpportunities.findFirst({
     where: (opportunities, { eq }) =>
-      eq(opportunities.id, entry?.opportunityId ?? ""),
+      eq(opportunities.id, fb?.opportunityId ?? ""),
   });
 
   if (opportunity == null) {

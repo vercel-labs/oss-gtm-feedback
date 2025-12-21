@@ -1,10 +1,10 @@
 import { sleep } from "workflow";
 import { SERVER_ENV } from "@/lib/env.server";
-import { getAllFeedbackItems } from "../shared/get-all-feedback-items";
-import { processBatchRelatedFeedback } from "./steps/process-batch-related-feedback";
+import { getAllRequests } from "../shared/get-all-requests";
+import { processBatchRelatedRequests } from "./steps/process-batch-related-requests";
 import { reportSummary } from "./steps/report-summary";
 
-export async function findAllRelatedFeedbackWorkflow() {
+export async function findAllRelatedRequestsWorkflow() {
   "use workflow";
 
   if (
@@ -13,31 +13,31 @@ export async function findAllRelatedFeedbackWorkflow() {
     !SERVER_ENV.OPENAI_API_KEY
   ) {
     console.warn(
-      "Missing required environment variables, skipping related feedback search",
+      "Missing required environment variables, skipping related requests search",
     );
     return;
   }
 
-  const allFeedback = await getAllFeedbackItems();
-  console.log(`Found ${allFeedback.length} feedback items to process`);
+  const allRequests = await getAllRequests();
+  console.log(`Found ${allRequests.length} requests to process`);
 
-  if (allFeedback.length === 0) {
-    console.log("No feedback items to process");
-    return { success: false, message: "No feedback items to process" };
+  if (allRequests.length === 0) {
+    console.log("No requests to process");
+    return { success: false, message: "No requests to process" };
   }
 
   // Process in batches to avoid overwhelming the system
   const batchSize = 10; // Smaller batches since each item requires AI agent call
-  const batches: Array<typeof allFeedback> = [];
-  for (let i = 0; i < allFeedback.length; i += batchSize) {
-    batches.push(allFeedback.slice(i, i + batchSize));
+  const batches: Array<typeof allRequests> = [];
+  for (let i = 0; i < allRequests.length; i += batchSize) {
+    batches.push(allRequests.slice(i, i + batchSize));
   }
 
   console.log(
     `Processing ${batches.length} batches of up to ${batchSize} items each`,
   );
 
-  const results: Array<{ feedbackId: string; success: boolean }> = [];
+  const results: Array<{ requestId: string; success: boolean }> = [];
 
   // Process each batch sequentially
   for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
@@ -46,7 +46,7 @@ export async function findAllRelatedFeedbackWorkflow() {
       `Processing batch ${batchIndex + 1}/${batches.length} (${batch.length} items)`,
     );
 
-    const batchResults = await processBatchRelatedFeedback(batch);
+    const batchResults = await processBatchRelatedRequests(batch);
     results.push(...batchResults);
 
     // Small delay between batches to avoid rate limiting

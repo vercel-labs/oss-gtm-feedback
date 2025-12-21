@@ -1,12 +1,12 @@
 import { arrayContains } from "drizzle-orm";
 
 import { db } from "@feedback/db";
-import { feedback } from "@feedback/db/schema";
+import { requests } from "@feedback/db/schema";
 
-export async function getFeedbackIdsForArea(areaId: string) {
-  const feedbackItems = await db.query.feedback.findMany({
-    where: arrayContains(feedback.areaIds, [areaId]),
+export async function getRequestIdsForArea(areaId: string) {
+  const requestItems = await db.query.requests.findMany({
+    where: arrayContains(requests.areaIds, [areaId]),
     columns: { id: true },
   });
-  return feedbackItems.map((f) => f.id);
+  return requestItems.map((r) => r.id);
 }

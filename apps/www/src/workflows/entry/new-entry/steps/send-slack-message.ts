@@ -1,6 +1,6 @@
 import type {
-  Entry,
-  FeedbackItem,
+  Feedback,
+  Request,
   ProductArea,
   SfdcAccount,
 } from "@feedback/db/types";
@@ -17,8 +17,8 @@ const formatSeverity = (severity: string): string => {
 };
 
 export async function sendFirehoseSlackMessage(
-  entry: Entry,
-  feedbackItem: FeedbackItem,
+  feedback: Feedback,
+  request: Request,
   areas: ProductArea[],
   account: SfdcAccount,
 ) {
@@ -27,8 +27,8 @@ export async function sendFirehoseSlackMessage(
   // skip sending slack messages in local dev
   if (SERVER_ENV.NODE_ENV === "development") {
     console.log(
-      "Skipping Slack message for entry",
-      entry.id,
+      "Skipping Slack message for feedback",
+      feedback.id,
       "due to dev environment",
     );
 
@@ -50,37 +50,37 @@ export async function sendFirehoseSlackMessage(
   // skip if there are no valid firehose channels
   if (validChannels.length === 0) {
     console.log(
-      "Skipping Slack message for entry",
-      entry.id,
+      "Skipping Slack message for feedback",
+      feedback.id,
       "due to no valid channels",
     );
 
     return {
       status: "skipped",
       message:
-        "Entry is not related to any valid product area firehose channels",
+        "Feedback is not related to any valid product area firehose channels",
     };
   }
 
-  const entryUrl = `${appUrl}/requests/${feedbackItem.slug}?eid=${entry.id}`;
+  const feedbackUrl = `${appUrl}/requests/${request.slug}?fid=${feedback.id}`;
 
   // build work object metadata
   const metadata = {
     entities: [
       {
-        app_unfurl_url: entryUrl,
-        url: entryUrl,
+        app_unfurl_url: feedbackUrl,
+        url: feedbackUrl,
         entity_type: "slack#/entities/content_item",
         external_ref: {
-          id: entry.id,
-          type: "entry",
+          id: feedback.id,
+          type: "feedback",
         },
         entity_payload: {
           attributes: {
-            title: { text: feedbackItem.title },
+            title: { text: request.title },
           },
           fields: {
-            description: { value: entry.description },
+            description: { value: feedback.description },
           },
           custom_fields: [
             {
@@ -93,7 +93,7 @@ export async function sendFirehoseSlackMessage(
               key: "severity",
               label: "Severity",
               type: "string" as const,
-              value: formatSeverity(entry.severity),
+              value: formatSeverity(feedback.severity),
             },
           ],
         },
@@ -112,7 +112,7 @@ export async function sendFirehoseSlackMessage(
         },
         body: JSON.stringify({
           channel,
-          text: `<${entryUrl}|${feedbackItem.title}>`,
+          text: `<${feedbackUrl}|${request.title}>`,
           metadata,
         }),
       });
@@ -139,18 +139,18 @@ export async function sendFirehoseSlackMessage(
 
   if (failed.length > 0) {
     console.error(
-      `Failed to send to ${failed.length} channel(s) for entry ${entry.id}`,
+      `Failed to send to ${failed.length} channel(s) for feedback ${feedback.id}`,
       failed.map((r) => (r as PromiseRejectedResult).reason),
     );
   }
 
   console.log(
-    `Slack message sent for entry ${entry.id} to ${successful.length}/${validChannels.length} channel(s): [${validChannels.join(",")}]`,
+    `Slack message sent for feedback ${feedback.id} to ${successful.length}/${validChannels.length} channel(s): [${validChannels.join(",")}]`,
   );
 
   return {
     status: successful.length > 0 ? "success" : "failed",
-    entry: entry,
+    feedback: feedback,
     results: {
       successful: successful.length,
       failed: failed.length,

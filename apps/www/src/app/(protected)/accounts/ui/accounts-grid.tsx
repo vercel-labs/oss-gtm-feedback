@@ -13,7 +13,7 @@ import { formatARR } from "@/lib/format";
 interface Props {
   accounts: (SfdcAccount & {
     arr: number;
-    entries: { id: string }[];
+    feedbackCount: number;
   })[];
 }
 
@@ -72,8 +72,7 @@ export default function AccountsGrid({ accounts }: Props) {
                     </span>
                     <span className="ml-1 inline-flex max-w-max items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground text-xs">
                       <Blend className="size-3" />
-                      {account.entries.length}{" "}
-                      {account.entries.length === 1 ? "entry" : "entries"}
+                      {account.feedbackCount} feedback
                     </span>
                   </div>
                   <Link

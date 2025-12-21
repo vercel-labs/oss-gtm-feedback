@@ -3,8 +3,8 @@ import { and, arrayContains, eq, inArray } from "drizzle-orm";
 import { db } from "@feedback/db";
 import {
   areas,
-  entries,
   feedback,
+  requests,
   sfdcAccounts,
   sfdcOpportunities,
 } from "@feedback/db/schema";
@@ -20,9 +20,9 @@ export interface OpenRequest {
   updatedAt: string;
 }
 
-export interface EntryData {
+export interface FeedbackData {
   id: string;
-  feedbackId: string;
+  requestId: string;
   accountId: string;
   severity: Severity;
   createdAt: string;
@@ -66,10 +66,10 @@ export interface AreaInsightsContext {
   areaSlug: string;
   areaName: string;
   openRequests: OpenRequest[];
-  allEntries: EntryData[];
+  allFeedback: FeedbackData[];
   accountsById: Map<string, AccountData>;
   opportunitiesById: Map<string, OpportunityData>;
-  entriesByRequestId: Map<string, EntryData[]>;
+  feedbackByRequestId: Map<string, FeedbackData[]>;
   requestById: Map<string, OpenRequest>;
   statusDistribution: StatusDistribution;
 }
@@ -89,10 +89,10 @@ export async function loadAreaInsightsContext(
     return null;
   }
 
-  const openRequests = await db.query.feedback.findMany({
+  const openRequests = await db.query.requests.findMany({
     where: and(
-      arrayContains(feedback.areaIds, [area.id]),
-      eq(feedback.status, "open"),
+      arrayContains(requests.areaIds, [area.id]),
+      eq(requests.status, "open"),
     ),
     columns: {
       id: true,
@@ -105,19 +105,19 @@ export async function loadAreaInsightsContext(
     },
   });
 
-  const allFeedbackForArea = await db.query.feedback.findMany({
-    where: arrayContains(feedback.areaIds, [area.id]),
+  const allRequestsForArea = await db.query.requests.findMany({
+    where: arrayContains(requests.areaIds, [area.id]),
     columns: { status: true },
   });
 
-  const openCount = allFeedbackForArea.filter(
-    (f) => f.status === "open",
+  const openCount = allRequestsForArea.filter(
+    (r) => r.status === "open",
   ).length;
-  const shippedCount = allFeedbackForArea.filter(
-    (f) => f.status === "shipped",
+  const shippedCount = allRequestsForArea.filter(
+    (r) => r.status === "shipped",
   ).length;
-  const deprioritizedCount = allFeedbackForArea.filter(
-    (f) => f.status === "deprioritized",
+  const deprioritizedCount = allRequestsForArea.filter(
+    (r) => r.status === "deprioritized",
   ).length;
   const relevantTotal = openCount + shippedCount;
 
@@ -135,10 +135,10 @@ export async function loadAreaInsightsContext(
       areaSlug: area.slug ?? slug,
       areaName: area.name,
       openRequests: [],
-      allEntries: [],
+      allFeedback: [],
       accountsById: new Map(),
       opportunitiesById: new Map(),
-      entriesByRequestId: new Map(),
+      feedbackByRequestId: new Map(),
       requestById: new Map(),
       statusDistribution,
     };
@@ -146,11 +146,11 @@ export async function loadAreaInsightsContext(
 
   const requestIds = openRequests.map((r) => r.id);
 
-  const allEntries = await db.query.entries.findMany({
-    where: inArray(entries.feedbackId, requestIds),
+  const allFeedback = await db.query.feedback.findMany({
+    where: inArray(feedback.requestId, requestIds),
     columns: {
       id: true,
-      feedbackId: true,
+      requestId: true,
       accountId: true,
       severity: true,
       createdAt: true,
@@ -158,9 +158,9 @@ export async function loadAreaInsightsContext(
     },
   });
 
-  const accountIds = [...new Set(allEntries.map((e) => e.accountId))];
+  const accountIds = [...new Set(allFeedback.map((fb) => fb.accountId))];
   const opportunityIds = [
-    ...new Set(allEntries.map((e) => e.opportunityId).filter(Boolean)),
+    ...new Set(allFeedback.map((fb) => fb.opportunityId).filter(Boolean)),
   ] as string[];
 
   const accountsData =
@@ -225,11 +225,11 @@ export async function loadAreaInsightsContext(
     opportunitiesById.set(opp.id, opp);
   }
 
-  const entriesByRequestId = new Map<string, EntryData[]>();
-  for (const entry of allEntries) {
-    const existing = entriesByRequestId.get(entry.feedbackId) ?? [];
-    existing.push(entry as EntryData);
-    entriesByRequestId.set(entry.feedbackId, existing);
+  const feedbackByRequestId = new Map<string, FeedbackData[]>();
+  for (const fb of allFeedback) {
+    const existing = feedbackByRequestId.get(fb.requestId) ?? [];
+    existing.push(fb as FeedbackData);
+    feedbackByRequestId.set(fb.requestId, existing);
   }
 
   const requestById = new Map<string, OpenRequest>();
@@ -242,10 +242,10 @@ export async function loadAreaInsightsContext(
     areaSlug: area.slug ?? slug,
     areaName: area.name,
     openRequests: openRequests as OpenRequest[],
-    allEntries: allEntries as EntryData[],
+    allFeedback: allFeedback as FeedbackData[],
     accountsById,
     opportunitiesById,
-    entriesByRequestId,
+    feedbackByRequestId,
     requestById,
     statusDistribution,
   };

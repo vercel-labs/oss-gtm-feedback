@@ -27,7 +27,7 @@ function SidebarTriggerButton() {
       className="w-full cursor-pointer gap-2 rounded-full shadow-lg bg-black hover:bg-neutral-900 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-white"
       onClick={() => {
         setModalState("open");
-        setFormState("entry");
+        setFormState("feedback");
       }}
     >
       <span className="flex items-center">Add Feedback</span>

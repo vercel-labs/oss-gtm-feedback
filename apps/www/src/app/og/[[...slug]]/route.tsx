@@ -22,19 +22,6 @@ export async function GET(
 
   return new ImageResponse(
     <div tw="flex flex-col justify-center items-start w-full h-full bg-black text-white relative px-16">
-      {/* vercel logo */}
-      <div tw="flex items-center mb-6">
-        <svg
-          width="40"
-          height="40"
-          viewBox="0 0 76 65"
-          fill="none"
-          role="graphics-symbol"
-        >
-          <path d="m37.5274 0 36.1561 61.5H1.3713z" fill="#fff" />
-        </svg>
-      </div>
-
       {/* main title */}
       <div tw="text-6xl font-bold leading-tight" style={font("Geist Black")}>
         gtm feedback

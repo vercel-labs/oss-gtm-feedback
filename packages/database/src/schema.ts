@@ -18,7 +18,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 // ENUMS
-export const feedbackStatusEnum = pgEnum("feedback_status", [
+export const requestStatusEnum = pgEnum("request_status", [
   "open",
   "shipped",
   "deprioritized",
@@ -26,7 +26,7 @@ export const feedbackStatusEnum = pgEnum("feedback_status", [
 
 export const severityEnum = pgEnum("severity", ["low", "medium", "high"]);
 
-export const entryCreationSourceEnum = pgEnum("entry_creation_source", [
+export const feedbackCreationSourceEnum = pgEnum("feedback_creation_source", [
   "manual",
   "agent",
 ]);
@@ -103,13 +103,13 @@ export const authenticators = pgTable(
   ],
 );
 
-export const feedback = pgTable(
-  "feedback",
+export const requests = pgTable(
+  "requests",
   {
     id: uuid().defaultRandom().primaryKey().notNull(),
     title: text().notNull(),
     description: text().notNull(),
-    status: feedbackStatusEnum("status").default("open").notNull(),
+    status: requestStatusEnum("status").default("open").notNull(),
     creator: uuid("creator"),
     createdAt: timestamp("created_at", {
       withTimezone: true,
@@ -129,7 +129,6 @@ export const feedback = pgTable(
       .array()
       .notNull()
       .default(sql`ARRAY[]::varchar[]`),
-    images: text("images").array().notNull().default(sql`ARRAY[]::text[]`),
     relatedLinks: text("related_links")
       .array()
       .notNull()
@@ -139,36 +138,35 @@ export const feedback = pgTable(
       .array()
       .notNull()
       .default(sql`ARRAY[]::uuid[]`),
-    relatedFeedbackId: uuid("related_feedback_id"),
+    relatedRequestId: uuid("related_request_id"),
     metadata: jsonb("metadata"),
   },
   (table) => [
     foreignKey({
       columns: [table.creator],
       foreignColumns: [users.id],
-      name: "feedback_creator_fkey",
+      name: "requests_creator_fkey",
     }),
     foreignKey({
-      columns: [table.relatedFeedbackId],
+      columns: [table.relatedRequestId],
       foreignColumns: [table.id],
-      name: "feedback_related_feedback_id_fkey",
+      name: "requests_related_request_id_fkey",
     }),
-    unique("feedback_slug_key").on(table.slug),
-    index("feedback_creator_idx").on(table.creator),
-    index("feedback_updated_at_idx").on(table.updatedAt),
-    index("feedback_area_ids_idx").using("gin", table.areaIds),
-    index("feedback_images_idx").using("gin", table.images),
-    index("feedback_related_links_idx").using("gin", table.relatedLinks),
-    index("feedback_followers_idx").using("gin", table.followers),
-    index("feedback_related_feedback_id_idx").on(table.relatedFeedbackId),
+    unique("requests_slug_key").on(table.slug),
+    index("requests_creator_idx").on(table.creator),
+    index("requests_updated_at_idx").on(table.updatedAt),
+    index("requests_area_ids_idx").using("gin", table.areaIds),
+    index("requests_related_links_idx").using("gin", table.relatedLinks),
+    index("requests_followers_idx").using("gin", table.followers),
+    index("requests_related_request_id_idx").on(table.relatedRequestId),
   ],
 );
 
-export const entries = pgTable(
-  "entries",
+export const feedback = pgTable(
+  "feedback",
   {
     id: uuid().defaultRandom().primaryKey().notNull(),
-    feedbackId: uuid("feedback_id").notNull(),
+    requestId: uuid("request_id").notNull(),
     accountId: text("account_id").notNull(),
     opportunityId: text("opportunity_id"),
     severity: severityEnum("severity").notNull(),
@@ -184,9 +182,8 @@ export const entries = pgTable(
       .array()
       .notNull()
       .default(sql`ARRAY[]::text[]`),
-    images: text("images").array().notNull().default(sql`ARRAY[]::text[]`),
     slug: text("slug"),
-    creationSource: entryCreationSourceEnum("creation_source")
+    creationSource: feedbackCreationSourceEnum("creation_source")
       .default("manual")
       .notNull(),
     metadata: jsonb("metadata"),
@@ -195,18 +192,17 @@ export const entries = pgTable(
     foreignKey({
       columns: [table.creator],
       foreignColumns: [users.id],
-      name: "entries_creator_fkey",
+      name: "feedback_creator_fkey",
     }),
     foreignKey({
-      columns: [table.feedbackId],
-      foreignColumns: [feedback.id],
-      name: "entries_feedback_id_fkey",
+      columns: [table.requestId],
+      foreignColumns: [requests.id],
+      name: "feedback_request_id_fkey",
     }).onDelete("cascade"),
-    unique("entries_feedback_slug_key").on(table.feedbackId, table.slug),
-    index("entries_feedback_created_idx").on(table.feedbackId, table.createdAt),
-    index("entries_account_idx").on(table.accountId),
-    index("entries_creator_idx").on(table.creator),
-    index("entries_images_idx").using("gin", table.images),
+    unique("feedback_request_slug_key").on(table.requestId, table.slug),
+    index("feedback_request_created_idx").on(table.requestId, table.createdAt),
+    index("feedback_account_idx").on(table.accountId),
+    index("feedback_creator_idx").on(table.creator),
   ],
 );
 

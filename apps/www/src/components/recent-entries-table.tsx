@@ -3,38 +3,38 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import type { Entry } from "@feedback/db/types";
+import type { Feedback } from "@feedback/db/types";
 import { formatARR } from "@/lib/format";
-import { getAreasForFeedback } from "@/lib/queries/areas";
-import { getEntryArr } from "@/lib/queries/arr";
-import { getRecentEntries } from "@/lib/queries/entries";
-import { getFeedbackItemBySlugOrId } from "@/lib/queries/feedback";
+import { getAreasForRequest } from "@/lib/queries/areas";
+import { getFeedbackArr } from "@/lib/queries/arr";
+import { getRecentFeedback } from "@/lib/queries/feedback";
+import { getRequestBySlugOrId } from "@/lib/queries/requests";
 import { getSfdcAccountById } from "@/lib/queries/sfdc";
 import { getUserById } from "@/lib/queries/users";
 import { cn } from "@/lib/utils";
 
-async function EntryItem({ entry }: { entry: Entry }) {
-  const [feedback, account, user] = await Promise.all([
-    getFeedbackItemBySlugOrId({ id: entry.feedbackId }),
-    getSfdcAccountById(entry.accountId),
-    getUserById(entry.creator),
+async function FeedbackItem({ feedback }: { feedback: Feedback }) {
+  const [request, account, user] = await Promise.all([
+    getRequestBySlugOrId({ id: feedback.requestId }),
+    getSfdcAccountById(feedback.accountId),
+    getUserById(feedback.creator),
   ]);
 
-  if (!account || !feedback || !user) {
+  if (!account || !request || !user) {
     return null;
   }
 
-  const [areas, entryArr] = await Promise.all([
-    getAreasForFeedback(feedback.areaIds),
-    getEntryArr(entry.id),
+  const [areas, feedbackArr] = await Promise.all([
+    getAreasForRequest(request.areaIds),
+    getFeedbackArr(feedback.id),
   ]);
 
   return (
     <li
       className={cn("border-l-4 px-4 py-3", {
-        "border-l-red-500": entry.severity === "high",
-        "border-l-orange-400": entry.severity === "medium",
-        "border-l-green-400": entry.severity === "low",
+        "border-l-red-500": feedback.severity === "high",
+        "border-l-orange-400": feedback.severity === "medium",
+        "border-l-green-400": feedback.severity === "low",
       })}
     >
       <div className="flex items-center justify-between">
@@ -57,28 +57,30 @@ async function EntryItem({ entry }: { entry: Entry }) {
               </Avatar>
               {account.name}
               {" • "}
-              {formatARR(entryArr)}
+              {formatARR(feedbackArr)}
             </Link>
           )}
         </div>
         <div className="text-right text-muted-foreground text-xs">
-          {entry.createdAt
-            ? format(new Date(entry.createdAt), "MMM d, yyyy")
+          {feedback.createdAt
+            ? format(new Date(feedback.createdAt), "MMM d, yyyy")
             : "N/A"}
         </div>
       </div>
 
       <Link
-        href={`/requests/${feedback.slug}`}
+        href={`/requests/${request.slug}`}
         className="block py-1 font-bold text-lg"
       >
-        {feedback.title}
+        {request.title}
       </Link>
 
-      <p className="py-2 text-muted-foreground text-xs">{entry.description}</p>
+      <p className="py-2 text-muted-foreground text-xs">
+        {feedback.description}
+      </p>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-        {feedback.areaIds && (
+        {request.areaIds && (
           <ul className="flex flex-wrap gap-2">
             <span className="sr-only">Product Areas</span>
             {areas.map((area) => (
@@ -112,21 +114,24 @@ async function EntryItem({ entry }: { entry: Entry }) {
   );
 }
 
-export async function RecentEntriesTable() {
-  const entries = await getRecentEntries();
+export async function RecentFeedbackTable() {
+  const feedback = await getRecentFeedback();
 
-  if (!entries) return null;
+  if (!feedback) return null;
 
   return (
     <ul className="divide-y text-base">
-      {entries.map((entry) => (
-        <EntryItem entry={entry} key={entry.id || `entry-${Math.random()}`} />
+      {feedback.map((fb) => (
+        <FeedbackItem
+          feedback={fb}
+          key={fb.id || `feedback-${Math.random()}`}
+        />
       ))}
     </ul>
   );
 }
 
-export function RecentEntriesTableSkeleton() {
+export function RecentFeedbackTableSkeleton() {
   return (
     <div className="grid animate-pulse grid-cols-1">
       {/* Repeat 5 times to simulate loading rows */}

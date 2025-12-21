@@ -36,11 +36,11 @@ export async function generateMetadata({
     notFound();
   }
 
-  const entries = await db.query.entries.findMany({
-    where: (entries, { eq }) => eq(entries.accountId, account.id),
+  const feedbackItems = await db.query.feedback.findMany({
+    where: (feedback, { eq }) => eq(feedback.accountId, account.id),
   });
 
-  const description = `${entries.length} feedback entries from ${account.name}`;
+  const description = `${feedbackItems.length} feedback items from ${account.name}`;
 
   return {
     title: account.name,
@@ -77,22 +77,22 @@ export default async function AccountPage({
 
   const accountArr = await getAccountArr(account.id);
 
-  const entries = await db.query.entries.findMany({
-    where: (entries, { eq }) => eq(entries.accountId, account.id),
+  const feedbackItems = await db.query.feedback.findMany({
+    where: (feedback, { eq }) => eq(feedback.accountId, account.id),
     with: {
-      feedback: true,
+      request: true,
       user: true,
     },
-    orderBy: (entries, { desc }) => [
-      desc(entries.severity),
-      desc(entries.createdAt),
+    orderBy: (feedback, { desc }) => [
+      desc(feedback.severity),
+      desc(feedback.createdAt),
     ],
   });
 
-  const numEntries = severityEnum.enumValues.reduce(
+  const numFeedback = severityEnum.enumValues.reduce(
     (acc, severity) => {
-      acc[severity] = entries.filter(
-        (entry) => entry.severity === severity,
+      acc[severity] = feedbackItems.filter(
+        (fb) => fb.severity === severity,
       ).length;
       return acc;
     },
@@ -127,7 +127,7 @@ export default async function AccountPage({
           <div className="flex select-none items-center gap-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-typography-secondary dark:text-neutral-300 ring-1 ring-border dark:ring-neutral-700">
             <Blend className="size-4" />
             <span className="font-medium text-xs">
-              {entries.length} entries
+              {feedbackItems.length} feedback
             </span>
           </div>
           <div className="flex select-none items-center gap-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-typography-secondary dark:text-neutral-300 ring-1 ring-border dark:ring-neutral-700">
@@ -169,7 +169,7 @@ export default async function AccountPage({
               >
                 <AccordionTrigger
                   showChevron={false}
-                  disabled={numEntries[severity] === 0}
+                  disabled={numFeedback[severity] === 0}
                   className="cursor-pointer items-center justify-start gap-2 p-3 py-2 hover:no-underline disabled:opacity-100 [&[data-state=open]>svg]:rotate-0 dark:text-neutral-100"
                 >
                   {severityIcons[severity]}
@@ -177,55 +177,52 @@ export default async function AccountPage({
                     {severityLabels[severity]}
                   </p>
                   <span className="rounded-md bg-muted dark:bg-neutral-800 px-1.5 py-0.5 text-muted-foreground dark:text-neutral-300 text-xs">
-                    {numEntries[severity]} entr
-                    {numEntries[severity] === 1 ? "y" : "ies"}
+                    {numFeedback[severity]} feedback
                   </span>
                 </AccordionTrigger>
                 <CardContent className="flex-1 divide-y overflow-y-auto p-0">
                   <AccordionContent className="divide-y py-0">
-                    {entries
-                      .filter((entry) => entry.severity === severity)
-                      .map((entry) => (
+                    {feedbackItems
+                      .filter((fb) => fb.severity === severity)
+                      .map((fb) => (
                         <Link
-                          key={entry.id}
+                          key={fb.id}
                           className="flex flex-col p-3 hover:bg-muted dark:hover:bg-sidebar-accent"
-                          href={`/requests/${entry.feedback.slug}?eid=${entry.id}`}
+                          href={`/requests/${fb.request.slug}?fid=${fb.id}`}
                         >
                           <div className="flex items-center justify-between gap-3">
                             <h3 className="font-bold text-base dark:text-neutral-100">
-                              {entry.feedback.title}
+                              {fb.request.title}
                             </h3>
                             <div className="flex items-center gap-1">
                               <span
                                 className={cn(
                                   "ml-1 rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground text-xs dark:bg-neutral-800 dark:text-neutral-300",
-                                  entry.feedback.status === "open" &&
+                                  fb.request.status === "open" &&
                                     "bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
-                                  entry.feedback.status === "shipped" &&
+                                  fb.request.status === "shipped" &&
                                     "bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300",
-                                  entry.feedback.status === "deprioritized" &&
+                                  fb.request.status === "deprioritized" &&
                                     "bg-muted text-muted-foreground dark:bg-neutral-800 dark:text-neutral-400",
                                 )}
                               >
-                                {entry.feedback.status[0].toUpperCase() +
-                                  entry.feedback.status.slice(1)}
+                                {fb.request.status[0].toUpperCase() +
+                                  fb.request.status.slice(1)}
                               </span>
                             </div>
                           </div>
                           <p className="py-2 text-muted-foreground dark:text-neutral-400 text-xs">
-                            {entry.description}
+                            {fb.description}
                           </p>
                           <div className="flex items-center gap-2">
                             <Avatar className="size-5">
-                              <AvatarImage
-                                src={entry.user?.avatar ?? undefined}
-                              />
+                              <AvatarImage src={fb.user?.avatar ?? undefined} />
                               <AvatarFallback>
-                                {entry.user.name.charAt(0).toUpperCase() || "?"}
+                                {fb.user.name.charAt(0).toUpperCase() || "?"}
                               </AvatarFallback>
                             </Avatar>
                             <p className="text-muted-foreground dark:text-neutral-400 text-xs">
-                              {format(new Date(entry.createdAt), "MMM d, yyyy")}
+                              {format(new Date(fb.createdAt), "MMM d, yyyy")}
                             </p>
                           </div>
                         </Link>

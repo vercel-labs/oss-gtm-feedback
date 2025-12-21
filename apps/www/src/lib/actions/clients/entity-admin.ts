@@ -9,31 +9,6 @@ export const entityAdminActionClient = authActionClient.use(
   async ({ ctx, clientInput, next }) => {
     const { user } = ctx;
 
-    // Check if this is an entry operation that requires creator permission
-    if (
-      clientInput &&
-      typeof clientInput === "object" &&
-      "entryId" in clientInput
-    ) {
-      const entryId = clientInput.entryId as string;
-
-      // Fetch the entry to check creator
-      const entry = await db.query.entries.findFirst({
-        where: (entries, { eq }) => eq(entries.id, entryId),
-        columns: { creator: true },
-      });
-
-      if (!entry) {
-        throw new Error("Entry not found");
-      }
-
-      if (entry.creator !== user.id && !user.isAdmin) {
-        throw new Error(
-          "You don't have permission to perform this action on this entry",
-        );
-      }
-    }
-
     // Check if this is a feedback operation that requires creator permission
     if (
       clientInput &&
@@ -43,18 +18,43 @@ export const entityAdminActionClient = authActionClient.use(
       const feedbackId = clientInput.feedbackId as string;
 
       // Fetch the feedback to check creator
-      const feedback = await db.query.feedback.findFirst({
+      const feedbackItem = await db.query.feedback.findFirst({
         where: (feedback, { eq }) => eq(feedback.id, feedbackId),
         columns: { creator: true },
       });
 
-      if (!feedback) {
+      if (!feedbackItem) {
         throw new Error("Feedback not found");
       }
 
-      if (feedback.creator !== user.id && !user.isAdmin) {
+      if (feedbackItem.creator !== user.id && !user.isAdmin) {
         throw new Error(
           "You don't have permission to perform this action on this feedback",
+        );
+      }
+    }
+
+    // Check if this is a request operation that requires creator permission
+    if (
+      clientInput &&
+      typeof clientInput === "object" &&
+      "requestId" in clientInput
+    ) {
+      const requestId = clientInput.requestId as string;
+
+      // Fetch the request to check creator
+      const request = await db.query.requests.findFirst({
+        where: (requests, { eq }) => eq(requests.id, requestId),
+        columns: { creator: true },
+      });
+
+      if (!request) {
+        throw new Error("Request not found");
+      }
+
+      if (request.creator !== user.id && !user.isAdmin) {
+        throw new Error(
+          "You don't have permission to perform this action on this request",
         );
       }
     }

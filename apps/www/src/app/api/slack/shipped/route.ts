@@ -3,7 +3,7 @@ import { start } from "workflow/api";
 import { z } from "zod";
 
 import { slackHandler } from "@/lib/api/handlers";
-import { markFeedbackShippedWorkflow } from "@/workflows/feedback/mark-shipped";
+import { markRequestShippedWorkflow } from "@/workflows/request/mark-shipped";
 
 const shippedSchema = z.object({
   slug: z.string().min(1, "Feedback slug is required"),
@@ -30,7 +30,7 @@ export const POST = slackHandler(async (request) => {
     const { slug } = validationResult.data;
 
     // Start the workflow and await the result
-    const run = await start(markFeedbackShippedWorkflow, [{ slug }]);
+    const run = await start(markRequestShippedWorkflow, [{ slug }]);
     const result = await run.returnValue;
 
     return NextResponse.json(result);

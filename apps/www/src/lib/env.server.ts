@@ -7,14 +7,10 @@ const serverEnvSchema = z
     // auth
     AUTH_SECRET: z.string().min(1, "AUTH_SECRET is required"),
 
-    AUTH_OKTA_ISSUER: z.url("AUTH_OKTA_ISSUER must be a valid URL"),
-    AUTH_OKTA_CLIENT_ID: z.string().min(1, "AUTH_OKTA_CLIENT_ID is not valid"),
-    AUTH_OKTA_SECRET: z.string().min(1, "AUTH_OKTA_SECRET is not valid"),
-
     AUTH_GOOGLE_CLIENT_ID: z
       .string()
-      .min(1, "AUTH_GOOGLE_CLIENT_ID is not valid"),
-    AUTH_GOOGLE_SECRET: z.string().min(1, "AUTH_GOOGLE_SECRET is not valid"),
+      .min(1, "AUTH_GOOGLE_CLIENT_ID is required"),
+    AUTH_GOOGLE_SECRET: z.string().min(1, "AUTH_GOOGLE_SECRET is required"),
 
     // cron
     CRON_SECRET: z.string().min(1, "CRON_SECRET is required"),
@@ -42,12 +38,6 @@ const serverEnvSchema = z
 
     // vercel
     VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
-
-    // vercel blob storage
-    BLOB_READ_WRITE_TOKEN: z
-      .string()
-      .min(1, "BLOB_READ_WRITE_TOKEN is required")
-      .optional(),
 
     // upstash vector
     UPSTASH_VECTOR_REST_URL: z

@@ -10,7 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { updateFeedbackLinearUrl } from "@/lib/actions/feedback";
+import { updateRequestLinearUrl } from "@/lib/actions/requests";
 import { getFieldError } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
@@ -18,10 +18,10 @@ import { Modal } from "./ui/modal";
 
 export function LinearBadge({
   linearUrl,
-  feedbackId,
+  requestId,
 }: {
   linearUrl?: string | null;
-  feedbackId: string;
+  requestId: string;
 }) {
   if (linearUrl) {
     return (
@@ -50,7 +50,7 @@ export function LinearBadge({
     <Modal
       centerTitle={false}
       title="Add Linear Ticket"
-      action={updateFeedbackLinearUrl}
+      action={updateRequestLinearUrl}
       submitButton="Add Ticket"
       loadingButtonText="Adding..."
       contentClassName="sm:max-w-md"
@@ -63,7 +63,7 @@ export function LinearBadge({
     >
       {(validationErrors) => (
         <div className="space-y-4 px-4 py-6">
-          <input name="feedbackId" type="hidden" value={feedbackId} />
+          <input name="requestId" type="hidden" value={requestId} />
           <FormField error={getFieldError(validationErrors, "linearUrl")}>
             <div className="space-y-2">
               <Label htmlFor="linearUrl">

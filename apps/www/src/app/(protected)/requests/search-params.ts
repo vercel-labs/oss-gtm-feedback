@@ -5,7 +5,7 @@ import {
   parseAsStringEnum,
 } from "nuqs/server";
 
-import { feedbackStatusEnum, severityEnum } from "@feedback/db/schema";
+import { requestStatusEnum, severityEnum } from "@feedback/db/schema";
 
 // Describe your search params, and reuse this in useQueryStates / createSerializer:
 export const feedbackSearchParams = {
@@ -16,11 +16,11 @@ export const feedbackSearchParams = {
     "created-desc",
     "updated-asc",
     "updated-desc",
-    "entries-asc",
-    "entries-desc",
+    "feedback-asc",
+    "feedback-desc",
     "smart-desc",
   ]),
-  status: parseAsStringEnum(feedbackStatusEnum.enumValues),
+  status: parseAsStringEnum(requestStatusEnum.enumValues),
   area: parseAsString,
   severity: parseAsStringEnum(severityEnum.enumValues),
   q: parseAsString.withDefault(""),
