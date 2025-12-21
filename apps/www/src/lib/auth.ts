@@ -35,8 +35,9 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     sessionsTable: sessions,
   }),
   callbacks: {
-    authorized: async ({ auth }) => {
-      return !!auth;
+    authorized: async () => {
+      // Allow public access - anyone can view content
+      return true;
     },
     async session({ session, user }) {
       // attach user id/avatar/isAdmin to session.user

@@ -1,10 +1,12 @@
 "use client";
 
-import { ChevronsUpDown, User, LogOut } from "lucide-react";
+import { ChevronsUpDown, User, LogOut, LogIn } from "lucide-react";
+import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,17 +27,32 @@ import { useRouter } from "next/navigation";
 export function NavUser() {
   const router = useRouter();
   const { isMobile } = useSidebar();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
 
   const handleSignOut = async () => {
     await signOut();
   };
 
-  if (session?.user == null) {
+  // Show loading state while session is being fetched
+  if (status === "loading") {
     return (
       <div className="flex w-full items-center justify-center gap-2 p-2">
-        <div className="flex size-8 min-w-8 items-center justify-center rounded-full bg-gray-200" />
-        <div className="h-6 w-full rounded-full bg-gray-200" />
+        <div className="flex size-8 min-w-8 animate-pulse items-center justify-center rounded-full bg-muted" />
+        <div className="h-6 w-full animate-pulse rounded-full bg-muted" />
+      </div>
+    );
+  }
+
+  // Show sign in button when not authenticated
+  if (session?.user == null) {
+    return (
+      <div className="p-2">
+        <Button asChild variant="outline" className="w-full gap-2">
+          <Link href="/login">
+            <LogIn className="size-4" />
+            Sign in
+          </Link>
+        </Button>
       </div>
     );
   }
