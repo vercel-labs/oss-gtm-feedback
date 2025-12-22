@@ -8,8 +8,9 @@ It is built with **Bolt for JavaScript (TypeScript)** and the **Nitro** server f
 
 - Provides a Slack slash command and/or shortcuts for submitting feedback
 - Sends payloads to the web app for storage and display
-- Unfurls feedback URLs shared in Slack
+- Unfurls feedback URLs shared in Slack (rich previews)
 - Posts weekly digests and notifications
+- Supports AI-powered assistant interactions
 
 ## Getting Started
 
@@ -30,7 +31,7 @@ pnpm dev --filter slack-app
 
 ## Create a Slack App
 
-1. Go to `https://api.slack.com/apps` and create a new app “from an app manifest”.
+1. Go to `https://api.slack.com/apps` and create a new app "from an app manifest".
 2. Choose your development workspace.
 3. Copy the contents of `apps/slack-app/manifest.json` into the manifest editor (JSON tab).
 4. Review and create the app.
@@ -57,4 +58,7 @@ For local development using a tunneling service (e.g. ngrok), configure the publ
 - `server/api/slack/events.post.ts` – Slack Events API handler
 - `server/listeners` – Bolt listeners grouped by feature (shortcuts, commands, events, etc.)
 
-You can customize commands, views, and workflows by editing the listener files in `server/listeners/**`.
+- **Add new commands**: Create a handler in `server/listeners/commands/` and register it in `index.ts`
+- **Add new shortcuts**: Create a handler in `server/listeners/shortcuts/` and register it
+- **Modify AI behavior**: Edit `server/lib/ai/respond-to-message.ts` and add tools in `server/lib/ai/tools/`
+- **Update manifest**: Edit `manifest.json` to add new scopes, events, or commands

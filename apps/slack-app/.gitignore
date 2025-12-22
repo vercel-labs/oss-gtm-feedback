@@ -5,10 +5,13 @@ dist
 .cache
 .output
 .env
-.vercel
+.env.*
+!.env.example
 .env*.local
+.vercel
 .slack/apps.json
 .slack/apps.dev.json
 .slack/config.json
 friction.md
 .vscode
+.turbo
