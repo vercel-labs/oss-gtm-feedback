@@ -5,11 +5,11 @@
   "description": "AI package for the GTM Feedback project",
   "license": "MIT",
   "dependencies": {
-    "@ai-sdk/devtools": "0.0.1-beta.6",
-    "@ai-sdk/openai": "^2.0.71",
+    "@ai-sdk/devtools": "0.0.1",
+    "@ai-sdk/openai": "^3.0.0",
     "@upstash/vector": "^1.0.0",
-    "ai": "6.0.0-beta.159",
-    "zod": "^4.1.12"
+    "ai": "6.0.1",
+    "zod": "^4.2.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

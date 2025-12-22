@@ -79,7 +79,7 @@
     "tailwind-merge": "^2.6.0",
     "vaul": "^1.1.2",
     "workflow": "4.0.1-beta.33",
-    "zod": "^4.1.13",
+    "zod": "^4.2.1",
     "zod-form-data": "^3.0.1"
   },
   "devDependencies": {

@@ -1,6 +1,8 @@
 import { ToolLoopAgent, Output } from "ai";
 import { z } from "zod";
 import { claudeSonnet } from "../models";
+import { areaInsightTools } from "../tools/area-insights";
+import type { AreaInsightsContext } from "../tools/area-insights/types";
 
 // Schema for the Area Insights report structure
 const insightVisualKindSchema = z.enum(
@@ -55,18 +57,7 @@ export const areaInsightsReportSchema = z.object({
     .describe("Up to 4 insight sections for this area"),
 });
 
-/**
- * Area Insights Agent
- *
- * Analyzes OPEN feature requests for a product area and produces
- * a structured insights report with up to 4 sections.
- *
- * The agent has access to tools that operate on a pre-fetched context
- * containing all open requests, entries, and account data.
- */
-export const areaInsightsAgent = new ToolLoopAgent({
-  model: claudeSonnet,
-  instructions: `You are a product analytics strategist analyzing OPEN feature requests for a single product area.
+const AREA_INSIGHTS_INSTRUCTIONS = `You are a product analytics strategist analyzing OPEN feature requests for a single product area.
 
 Your job is to produce a concise AreaInsightsReport with up to 4 sections that help Product Managers understand and prioritize their work.
 
@@ -107,11 +98,28 @@ CRITICAL REQUIREMENT FOR SLUGS:
 - When referencing requests (in topItems, exampleRequests, etc.), you MUST use the EXACT slugs provided in the data
 - The slugs are provided in the format [slug: xxx] - extract and use these exact values
 - NEVER invent or guess slugs - only use slugs that appear in the data
-- Each request in the data has a unique slug - match the slug to its corresponding title exactly`,
-  output: Output.object({
-    schema: areaInsightsReportSchema,
-  }),
-});
+- Each request in the data has a unique slug - match the slug to its corresponding title exactly`;
+
+/**
+ * Creates an Area Insights Agent configured with the provided context.
+ *
+ * Analyzes OPEN feature requests for a product area and produces
+ * a structured insights report with up to 4 sections.
+ *
+ * The agent has access to tools that operate on a pre-fetched context
+ * containing all open requests, entries, and account data.
+ */
+export function createAreaInsightsAgent(context: AreaInsightsContext) {
+  return new ToolLoopAgent({
+    model: claudeSonnet,
+    tools: areaInsightTools,
+    instructions: AREA_INSIGHTS_INSTRUCTIONS,
+    experimental_context: context,
+    output: Output.object({
+      schema: areaInsightsReportSchema,
+    }),
+  });
+}
 
 // Re-export types for consumers
 export type AreaInsightsReport = z.infer<typeof areaInsightsReportSchema>;
