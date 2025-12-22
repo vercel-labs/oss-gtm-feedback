@@ -145,7 +145,12 @@ export const createNewCustomerFeedback = authActionClient
         },
       ]);
 
-      return { success: true, data: newFeedback, matched: true };
+      return {
+        success: true,
+        data: newFeedback,
+        matched: true,
+        requestSlug: request?.slug || null,
+      };
     }
 
     if (!description || description.trim().length === 0) {

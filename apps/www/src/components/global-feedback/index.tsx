@@ -164,37 +164,48 @@ export default function GlobalFeedbackModal() {
       };
       message = messages[formState] || "Operation completed successfully";
     }
-    if (message) {
-      toast.success(message, {
-        action:
-          formState === "feedback"
-            ? undefined
-            : {
-                label: "View",
-                onClick: () => {
-                  if (
-                    formState === "request" &&
-                    data &&
-                    typeof data === "object" &&
-                    "data" in data &&
-                    data.data &&
-                    typeof data.data === "object" &&
-                    "data" in data.data &&
-                    data.data.data &&
-                    typeof data.data.data === "object" &&
-                    "slug" in data.data.data
-                  ) {
-                    const resultData = data.data.data as {
-                      id: string;
-                      slug: string;
-                    };
-                    router.push(`/requests/${resultData.slug}`);
-                  }
-                },
-              },
-      });
+    toast.success(message);
+
+    // Navigate to the feature request page after success
+    // This naturally clears the modal URL params
+    let requestSlug: string | null = null;
+
+    // For new feature requests
+    if (
+      formState === "feedback" &&
+      data &&
+      typeof data === "object" &&
+      "data" in data &&
+      data.data &&
+      typeof data.data === "object" &&
+      "data" in data.data &&
+      data.data.data &&
+      typeof data.data.data === "object" &&
+      "slug" in data.data.data
+    ) {
+      requestSlug = (data.data.data as { slug: string }).slug;
     }
 
+    // For new entries that matched to an existing feature request
+    if (
+      formState === "feedback" &&
+      data &&
+      typeof data === "object" &&
+      "data" in data &&
+      data.data &&
+      typeof data.data === "object" &&
+      "requestSlug" in data.data &&
+      data.data.requestSlug
+    ) {
+      requestSlug = data.data.requestSlug as string;
+    }
+
+    if (requestSlug) {
+      router.push(`/requests/${requestSlug}?sort=created-desc`);
+      return;
+    }
+
+    // For other cases (workflow started, edit operations), reset states to close modal
     resetStates();
   };
 
