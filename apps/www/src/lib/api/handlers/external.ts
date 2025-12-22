@@ -9,6 +9,13 @@ import type { Handler } from ".";
 function validateExternalApiVerification(
   request: Request | NextRequest,
 ): Response | null {
+  if (!SERVER_ENV.EXTERNAL_API_VERIFICATION) {
+    return NextResponse.json(
+      { error: "EXTERNAL_API_VERIFICATION not configured" },
+      { status: 503 },
+    );
+  }
+
   const verificationHeader = request.headers.get("x-ext-verify");
   if (!verificationHeader) {
     return NextResponse.json(

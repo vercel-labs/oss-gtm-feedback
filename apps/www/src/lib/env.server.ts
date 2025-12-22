@@ -5,60 +5,47 @@ import { clientEnvSchema } from "@/lib/env.client";
 const serverEnvSchema = z
   .object({
     // auth
-    AUTH_SECRET: z.string().min(1, "AUTH_SECRET is required"),
-
-    AUTH_GOOGLE_CLIENT_ID: z
-      .string()
-      .min(1, "AUTH_GOOGLE_CLIENT_ID is required"),
-    AUTH_GOOGLE_SECRET: z.string().min(1, "AUTH_GOOGLE_SECRET is required"),
+    AUTH_GOOGLE_CLIENT_ID: z.string().optional(),
+    AUTH_GOOGLE_SECRET: z.string().optional(),
 
     // cron
-    CRON_SECRET: z.string().min(1, "CRON_SECRET is required"),
+    CRON_SECRET: z.string().optional(),
 
-    // slack app
-    SLACK_APP_VERIFICATION: z
-      .string()
-      .min(1, "SLACK_APP_VERIFICATION is required"),
-    SLACK_BOT_TOKEN: z.string().min(1, "SLACK_BOT_TOKEN is required"),
+    // slack
+    SLACK_APP_VERIFICATION: z.string().optional(),
+    SLACK_BOT_TOKEN: z.string().optional(),
+    SLACK_DIGEST_CHANNEL_ID: z.string().optional(),
+    SLACK_GTM_FEEDBACK_CHANNEL_ID: z.string().optional(),
 
     // external api
-    EXTERNAL_API_VERIFICATION: z
-      .string()
-      .min(1, "EXTERNAL_API_VERIFICATION is required"),
-    SLACK_DIGEST_CHANNEL_ID: z
-      .string()
-      .min(1, "SLACK_DIGEST_CHANNEL_ID is required"),
-    SLACK_GTM_FEEDBACK_CHANNEL_ID: z
-      .string()
-      .min(1, "SLACK_GTM_FEEDBACK_CHANNEL_ID is required"),
+    EXTERNAL_API_VERIFICATION: z.string().optional(),
+
     // node
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),
 
     // vercel
-    VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
+    VERCEL_ENV: z
+      .enum(["development", "preview", "production"])
+      .optional()
+      .default("development"),
 
     // upstash vector
-    UPSTASH_VECTOR_REST_URL: z
-      .url()
-      .min(1, "UPSTASH_VECTOR_REST_URL must be a valid URL")
-      .optional(),
+    UPSTASH_VECTOR_REST_URL: z.url().optional(),
     UPSTASH_VECTOR_REST_TOKEN: z.string().optional(),
 
     // openai
-    OPENAI_API_KEY: z.string().min(1, "OPENAI_API_KEY is required"),
+    OPENAI_API_KEY: z.string().optional(),
 
     // upstash redis (kv)
-    KV_REST_API_URL: z.url().min(1, "KV_REST_API_URL must be a valid URL"),
-    KV_REST_API_TOKEN: z.string().min(1, "KV_REST_API_TOKEN is required"),
-    KV_REST_API_READ_ONLY_TOKEN: z
-      .string()
-      .min(1, "KV_REST_API_READ_ONLY_TOKEN is required"),
-    KV_URL: z.string().min(1, "KV_URL is required"),
+    KV_REST_API_URL: z.url().optional(),
+    KV_REST_API_TOKEN: z.string().optional(),
+    KV_REST_API_READ_ONLY_TOKEN: z.string().optional(),
+    KV_URL: z.string().optional(),
 
-    // system user in database for automated actions (used for feedback creation, entry creation, etc.)
-    SYSTEM_USER_ID: z.string().min(1, "SYSTEM_USER_ID is required"),
+    // agent user in database
+    SYSTEM_USER_ID: z.string().default("00000000-0000-0000-0000-000000000001"),
   })
   .extend(clientEnvSchema.shape);
 

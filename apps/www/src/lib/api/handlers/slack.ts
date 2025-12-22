@@ -37,6 +37,13 @@ import type { Handler } from ".";
 function validateSlackVerification(
   request: Request | NextRequest,
 ): Response | null {
+  if (!SERVER_ENV.SLACK_APP_VERIFICATION) {
+    return NextResponse.json(
+      { error: "SLACK_APP_VERIFICATION not configured" },
+      { status: 503 },
+    );
+  }
+
   const verificationHeader = request.headers.get("x-slack-app-verification");
   if (!verificationHeader) {
     return NextResponse.json(
