@@ -1,64 +1,82 @@
 # Slack Feedback App (`apps/slack-app`)
 
-This directory contains the Slack app used to capture and unfurl feedback from Slack.
+Slack app for capturing feedback via reactions, commands, and AI assistant. Built with Bolt and Nitro.
 
-It is built with **Bolt for JavaScript (TypeScript)** and the **Nitro** server framework.
+## Deploy
 
-## What This App Does
+1. **Create Slack App**
 
-- Provides a Slack slash command and/or shortcuts for submitting feedback
-- Sends payloads to the web app for storage and display
-- Unfurls feedback URLs shared in Slack (rich previews)
-- Posts weekly digests and notifications
-- Supports AI-powered assistant interactions
+   - Go to [api.slack.com/apps](https://api.slack.com/apps) → Create New App → From manifest
+   - Paste contents of [`manifest.json`](./manifest.json) into the manifest editor
+   - Install to workspace and note your credentials:
+     - **Signing Secret** (Basic Information → App Credentials)
+     - **Bot Token** (OAuth & Permissions → Bot User OAuth Token, starts with `xoxb-`)
+   - Generate a random string for `SLACK_APP_VERIFICATION` (shared secret between this app and the web app)
 
-## Getting Started
+2. **Deploy to Vercel**
 
-From the repo root (recommended):
+   Click below and enter your Slack credentials when prompted:
 
-```bash
-pnpm install
-pnpm dev
-```
+   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel-saleseng/ai-cloud-feedback-demo&root-directory=apps/slack-app&project-name=gtm-feedback-slack&repository-name=gtm-feedback&env=SLACK_SIGNING_SECRET,SLACK_BOT_TOKEN,SLACK_APP_VERIFICATION&envDescription=Slack%20app%20credentials%20from%20api.slack.com%2Fapps&envLink=https://api.slack.com/apps)
 
-This will start the Nitro server for the Slack app, alongside the web app.
+3. **Update Slack App URLs**
 
-To work only on the Slack app:
+   After deployment, update your Slack app's Request URL to point to your Vercel deployment:
+   - Event Subscriptions → Request URL: `https://your-app.vercel.app/api/slack/events`
+   - Interactivity → Request URL: `https://your-app.vercel.app/api/slack/events`
 
-```bash
-pnpm dev --filter slack-app
-```
+## Local Development
 
-## Create a Slack App
+1. **Install dependencies**
 
-1. Go to `https://api.slack.com/apps` and create a new app "from an app manifest".
-2. Choose your development workspace.
-3. Copy the contents of `apps/slack-app/manifest.json` into the manifest editor (JSON tab).
-4. Review and create the app.
-5. Install the app to your workspace and note:
-   - **Bot User OAuth Token** → `SLACK_BOT_TOKEN`
-   - **Signing Secret** → `SLACK_SIGNING_SECRET`
+   ```bash
+   pnpm install
+   ```
 
-## Environment Setup
+2. **Set up environment**
 
-Create a `.env` file for the Slack app (or use your hosting provider’s secrets UI) and set:
+   ```bash
+   cp .env.example .env
+   ```
 
-- `SLACK_SIGNING_SECRET` – from your Slack app settings
-- `SLACK_BOT_TOKEN` – bot token (starts with `xoxb-…`)
-- Any additional environment variables referenced in:
-  - `apps/slack-app/server/lib/constants.ts`
-  - `apps/slack-app/nitro.config.ts`
+   Add your `SLACK_SIGNING_SECRET`, `SLACK_BOT_TOKEN`, and other credentials.
 
-For local development using a tunneling service (e.g. ngrok), configure the public URL in `manifest.json` and in any Nitro or Slack settings files that reference it. You can find more setup steps [here](https://vercel.com/templates/ai/slack-agent-template).
+3. **Link to your Slack app**
+
+   ```bash
+   slack app link
+   ```
+
+   - Select "yes" when prompted to update the manifest source to remote
+   - Enter your App ID from [api.slack.com/apps](https://api.slack.com/apps)
+   - Select "Local" when prompted
+
+4. **Start the dev server**
+
+   ```bash
+   slack run
+   ```
+
+   This starts the server with automatic tunneling. Select "yes" if asked to update app settings with local manifest changes.
+
+5. **Test in Slack**
+
+   Add your app to a channel and mention it or send a DM.
 
 ## Project Structure
 
-- `manifest.json` – Slack app manifest
-- `server/app.ts` – Nitro entrypoint
-- `server/api/slack/events.post.ts` – Slack Events API handler
-- `server/listeners` – Bolt listeners grouped by feature (shortcuts, commands, events, etc.)
-
-- **Add new commands**: Create a handler in `server/listeners/commands/` and register it in `index.ts`
-- **Add new shortcuts**: Create a handler in `server/listeners/shortcuts/` and register it
-- **Modify AI behavior**: Edit `server/lib/ai/respond-to-message.ts` and add tools in `server/lib/ai/tools/`
-- **Update manifest**: Edit `manifest.json` to add new scopes, events, or commands
+```
+server/
+├── app.ts                 # bolt app init
+├── api/slack/events.post.ts
+├── lib/
+│   ├── ai/                # ai response + tools
+│   └── slack/             # utilities
+└── listeners/
+    ├── actions/           # button handlers
+    ├── commands/          # slash commands
+    ├── events/            # reactions, mentions, unfurls
+    ├── messages/          # dm handlers
+    ├── shortcuts/         # global shortcuts
+    └── views/             # modal submissions
+```
