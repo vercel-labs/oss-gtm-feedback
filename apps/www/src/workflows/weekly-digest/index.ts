@@ -56,7 +56,7 @@ export async function weeklyDigestWorkflow() {
 
   // Step 5: Send product area metrics in thread
   await sendSlackProductAreaMetrics({
-    channel: messageResult.channel,
+    channel: messageResult.channel ?? "",
     threadTs: messageResult.ts,
     productAreaMetrics,
   });
