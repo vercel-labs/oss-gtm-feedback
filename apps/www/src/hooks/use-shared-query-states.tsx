@@ -1,48 +1,56 @@
 import { useSearchParams } from "next/navigation";
-import { parseAsStringEnum, useQueryState } from "nuqs";
+import {
+  parseAsString,
+  parseAsStringEnum,
+  parseAsStringLiteral,
+  useQueryStates,
+} from "nuqs";
 import { useMemo } from "react";
 
-const sharedOptions = { defaultValue: "", clearOnDefault: true };
+const formStates = [
+  "request",
+  "feedback",
+  "edit-feedback",
+  "edit-request",
+] as const;
+export type FormState = (typeof formStates)[number];
+
+const modalQueryParams = {
+  modalState: parseAsStringEnum(["open", "closed"])
+    .withDefault("closed")
+    .withOptions({ clearOnDefault: true }),
+  formState: parseAsStringLiteral(formStates)
+    .withDefault(formStates[0])
+    .withOptions({ clearOnDefault: true }),
+  requestId: parseAsString
+    .withDefault("")
+    .withOptions({ clearOnDefault: true }),
+  feedbackId: parseAsString
+    .withDefault("")
+    .withOptions({ clearOnDefault: true }),
+  followRequest: parseAsString
+    .withDefault("false")
+    .withOptions({ clearOnDefault: true }),
+  accountId: parseAsString
+    .withDefault("")
+    .withOptions({ clearOnDefault: true }),
+  opportunityId: parseAsString
+    .withDefault("")
+    .withOptions({ clearOnDefault: true }),
+};
+
+const urlKeys = {
+  modalState: "fbm",
+  formState: "state",
+  requestId: "rid",
+  feedbackId: "fid",
+  followRequest: "fr",
+  accountId: "aid",
+  opportunityId: "oid",
+} as const;
 
 export default function useSharedQueryStates() {
-  const [modalState, setModalState] = useQueryState(
-    "fbm",
-    parseAsStringEnum(["open", "closed"]).withDefault("closed").withOptions({
-      clearOnDefault: true,
-    }),
-  );
-
-  const [formState, setFormState] = useQueryState(
-    "state",
-    parseAsStringEnum([
-      "none",
-      "request",
-      "feedback",
-      "edit-feedback",
-      "edit-request",
-    ])
-      .withDefault("none")
-      .withOptions({
-        clearOnDefault: true,
-      }),
-  );
-
-  const [requestId, setRequestId] = useQueryState("rid", sharedOptions);
-  const [feedbackId, setFeedbackId] = useQueryState("fid", sharedOptions);
-  const [followRequest, setFollowRequest] = useQueryState("fr", {
-    defaultValue: "false",
-    clearOnDefault: true,
-  });
-
-  const [accountId, setAccountId] = useQueryState("aid", {
-    defaultValue: "",
-    clearOnDefault: true,
-  });
-
-  const [opportunityId, setOpportunityId] = useQueryState("oid", {
-    defaultValue: "",
-    clearOnDefault: true,
-  });
+  const [states, setStates] = useQueryStates(modalQueryParams, { urlKeys });
 
   const searchParams = useSearchParams();
 
@@ -54,21 +62,23 @@ export default function useSharedQueryStates() {
     return params.toString() ? `?${params.toString()}` : "";
   }, [searchParams]);
 
+  const clearAllStates = () => setStates(null);
+
   return {
+    ...states,
     currentParams,
-    modalState,
-    setModalState,
-    formState,
-    setFormState,
-    accountId,
-    setAccountId,
-    requestId,
-    setRequestId,
-    feedbackId,
-    setFeedbackId,
-    followRequest,
-    setFollowRequest,
-    opportunityId,
-    setOpportunityId,
+    setStates,
+    clearAllStates,
+    // Individual setters for components that need them
+    setModalState: (value: "open" | "closed" | null) =>
+      setStates({ modalState: value }),
+    setFormState: (value: FormState | null) => setStates({ formState: value }),
+    setAccountId: (value: string | null) => setStates({ accountId: value }),
+    setRequestId: (value: string | null) => setStates({ requestId: value }),
+    setFeedbackId: (value: string | null) => setStates({ feedbackId: value }),
+    setFollowRequest: (value: string | null) =>
+      setStates({ followRequest: value }),
+    setOpportunityId: (value: string | null) =>
+      setStates({ opportunityId: value }),
   };
 }

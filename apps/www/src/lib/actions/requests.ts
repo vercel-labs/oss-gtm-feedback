@@ -112,9 +112,27 @@ export const createNewRequest = authActionClient
 const updateLinearUrlInputSchema = zfd.formData({
   requestId: zfd.text(z.uuid()),
   linearUrl: zfd.text(
-    z.url().refine((url) => url.includes("linear.app"), {
-      message: "URL must be from linear.app",
-    }),
+    z
+      .string()
+      .optional()
+      .default("")
+      .refine((val) => val.trim().length > 0, {
+        message: "Please enter a Linear URL",
+      })
+      .refine(
+        (url) => {
+          try {
+            new URL(url);
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        { message: "Please enter a valid URL" },
+      )
+      .refine((url) => url.includes("linear.app"), {
+        message: "URL must be from linear.app",
+      }),
   ),
 });
 

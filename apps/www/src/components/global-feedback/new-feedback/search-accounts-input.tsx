@@ -185,9 +185,7 @@ export default function SearchAccountsInput({
                     onSelect={() => {
                       const newValue = value === account.id ? "" : account.id;
                       setValue(newValue);
-                      void setAccountId((prevAccountId) =>
-                        prevAccountId === account.id ? null : account.id,
-                      );
+                      void setAccountId(newValue || null);
                       onChange?.(newValue);
                       setOpen(false);
                     }}

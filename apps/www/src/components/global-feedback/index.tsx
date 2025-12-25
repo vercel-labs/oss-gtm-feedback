@@ -7,40 +7,137 @@ import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 
 import { Modal } from "@/components/ui/modal";
-import { useFeedbackDraft } from "@/hooks/use-feedback-draft";
 import { useRequestDraft } from "@/hooks/use-request-draft";
-import useSharedQueryStates from "@/hooks/use-shared-query-states";
+import { useFeedbackDraft } from "@/hooks/use-feedback-draft";
+import useSharedQueryStates, {
+  type FormState,
+} from "@/hooks/use-shared-query-states";
+import { createNewRequest, updateRequest } from "@/lib/actions/requests";
 import {
   createNewCustomerFeedback,
   updateFeedback,
 } from "@/lib/actions/feedback";
-import { createNewRequest, updateRequest } from "@/lib/actions/requests";
 import type { ActionError } from "@/lib/errors";
 import { getErrorMessage } from "@/lib/errors";
-
-import NewFeedbackForm from "./new-feedback/new-feedback-form";
 import NewRequestForm from "./new-request/new-request-form";
+import NewFeedbackForm from "./new-feedback/new-feedback-form";
+import { ArrowLeft } from "lucide-react";
 
-const titleMap = {
+const titleMap: Record<FormState, string> = {
   request: "Add New Feature Request",
   feedback: "Add Feedback",
   "edit-feedback": "Edit Feedback",
   "edit-request": "Edit Feature Request",
 };
 
+const actionMap: Record<FormState, any> = {
+  request: createNewRequest,
+  feedback: createNewCustomerFeedback,
+  "edit-feedback": updateFeedback,
+  "edit-request": updateRequest,
+};
+
+const submitButtonMap: Record<FormState, string> = {
+  request: "Add",
+  feedback: "Add",
+  "edit-feedback": "Update",
+  "edit-request": "Update",
+};
+
+const loadingButtonTextMap: Record<FormState, string> = {
+  request: "Adding...",
+  feedback: "Adding...",
+  "edit-feedback": "Updating...",
+  "edit-request": "Updating...",
+};
+
+const successMessageMap: Record<FormState, string> = {
+  request: "Feature request created successfully",
+  feedback: "Feedback created successfully",
+  "edit-feedback": "Feedback updated successfully",
+  "edit-request": "Feature request updated successfully",
+};
+
+const errorContextMap: Record<FormState, string> = {
+  request: "creating this feature request",
+  feedback: "creating this feedback",
+  "edit-feedback": "updating this feedback",
+  "edit-request": "updating this feature request",
+};
+
+// Helper to extract feedback slug from action response
+function getSlugFromResponse(
+  data: unknown,
+  formState: FormState,
+): string | null {
+  if (formState === "request") {
+    // Response structure: { data: { data: { slug } } }
+    if (
+      data &&
+      typeof data === "object" &&
+      "data" in data &&
+      data.data &&
+      typeof data.data === "object" &&
+      "data" in data.data &&
+      data.data.data &&
+      typeof data.data.data === "object" &&
+      "slug" in data.data.data
+    ) {
+      return (data.data.data as { slug: string }).slug;
+    }
+  }
+
+  if (formState === "feedback") {
+    // Response structure: { data: { feedbackSlug } }
+    if (
+      data &&
+      typeof data === "object" &&
+      "data" in data &&
+      data.data &&
+      typeof data.data === "object" &&
+      "feedbackSlug" in data.data &&
+      data.data.feedbackSlug
+    ) {
+      return data.data.feedbackSlug as string;
+    }
+  }
+
+  return null;
+}
+
+// Helper to check if workflow was started (entry without immediate match)
+function wasWorkflowStarted(data: unknown): boolean {
+  if (
+    data &&
+    typeof data === "object" &&
+    "data" in data &&
+    data.data &&
+    typeof data.data === "object" &&
+    "workflowStarted" in data.data &&
+    data.data.workflowStarted === true
+  ) {
+    return true;
+  }
+  if (
+    data &&
+    typeof data === "object" &&
+    "workflowStarted" in data &&
+    (data as { workflowStarted: boolean }).workflowStarted === true
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export default function GlobalFeedbackModal() {
   const {
     followRequest,
     modalState,
-    setModalState,
     formState,
-    setFormState,
-    setAccountId,
-    setRequestId,
     feedbackId,
-    setFeedbackId,
     requestId,
-    setOpportunityId,
+    setStates,
+    clearAllStates,
   } = useSharedQueryStates();
 
   const [clearErrors, setClearErrors] = useState(false);
@@ -57,11 +154,7 @@ export default function GlobalFeedbackModal() {
   } = useRequestDraft();
 
   const resetStates = () => {
-    setFormState("none"); // Set to default to clear from URL
-    setAccountId(null);
-    setRequestId(null);
-    setFeedbackId(null);
-    setOpportunityId(null);
+    clearAllStates();
     setClearErrors(true);
     setTimeout(() => setClearErrors(false), 100);
   };
@@ -70,8 +163,8 @@ export default function GlobalFeedbackModal() {
     const handleCommandN = (event: KeyboardEvent) => {
       if (event.metaKey && event.key.toLowerCase() === "n") {
         event.preventDefault();
-        void setModalState("open");
-        void setFormState("feedback");
+        // Open modal with feedback form using batch update
+        void setStates({ modalState: "open", formState: "feedback" });
       }
     };
 
@@ -80,17 +173,18 @@ export default function GlobalFeedbackModal() {
     return () => {
       window.removeEventListener("keydown", handleCommandN);
     };
-  }, [setModalState, setFormState]);
+  }, [setStates]);
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
+      // Don't show confirmation if we're closing after a successful submission
       if (isClosingAfterSuccessRef.current) {
         isClosingAfterSuccessRef.current = false;
-        void setModalState("closed");
-        setTimeout(resetStates, 300);
+        resetStates();
         return;
       }
 
+      // Check if we have unsaved changes
       const hasUnsavedChanges =
         (formState === "request" && hasUnsavedRequestChanges()) ||
         (formState === "feedback" && hasUnsavedFeedbackChanges());
@@ -100,160 +194,86 @@ export default function GlobalFeedbackModal() {
           "You have unsaved changes. Are you sure you want to close without saving? Your draft will be lost.",
         );
         if (!confirmed) {
+          // User cancelled, keep modal open
           return;
         }
+        // User confirmed, clear draft and close
         if (formState === "request") {
           clearRequestDraft();
         } else if (formState === "feedback") {
           clearFeedbackDraft();
         }
       }
-      void setModalState("closed");
-      setTimeout(resetStates, 300);
+      // Proceed with closing
+      resetStates();
     } else {
-      void setModalState("open");
+      void setStates({ modalState: "open" });
+      // Reset the flag when opening the modal
       isClosingAfterSuccessRef.current = false;
     }
   };
 
   const handleSuccess = (data: unknown) => {
-    if (formState === "request") {
-      clearRequestDraft();
-    } else if (formState === "feedback") {
-      clearFeedbackDraft();
-    }
+    // Clear draft first to ensure hasUnsavedChanges() returns false
+    if (formState === "request") clearRequestDraft();
+    if (formState === "feedback") clearFeedbackDraft();
 
+    // Mark closing after success to skip confirmation dialog
     isClosingAfterSuccessRef.current = true;
 
     // Invalidate SWR cache for editing operations
     if (formState === "edit-feedback" && feedbackId) {
-      const cacheKey = `/api/feedback/${encodeURIComponent(feedbackId)}`;
-      mutate(cacheKey);
+      mutate(`/api/feedback/${encodeURIComponent(feedbackId)}`);
     }
     if (formState === "edit-request" && requestId) {
-      const cacheKey = `/api/requests/${encodeURIComponent(requestId)}`;
-      mutate(cacheKey);
+      mutate(`/api/requests/${encodeURIComponent(requestId)}`);
     }
 
-    // Show appropriate success message
-    let message: string;
-
-    if (formState === "feedback") {
-      // Check if workflow was started (no requestId provided)
-      const workflowStarted =
-        (data &&
-          typeof data === "object" &&
-          "data" in data &&
-          data.data &&
-          typeof data.data === "object" &&
-          "workflowStarted" in data.data &&
-          data.data.workflowStarted === true) ||
-        (data &&
-          typeof data === "object" &&
-          "workflowStarted" in data &&
-          data.workflowStarted === true);
-
-      message = workflowStarted
+    // Show success message
+    const message =
+      formState === "feedback" && wasWorkflowStarted(data)
         ? "Thanks for adding feedback!"
-        : "Feedback created successfully";
-    } else {
-      const messages: Record<string, string> = {
-        "edit-feedback": "Feedback updated successfully",
-        request: "Feature request created successfully",
-        "edit-request": "Feature request updated successfully",
-      };
-      message = messages[formState] || "Operation completed successfully";
-    }
+        : successMessageMap[formState];
     toast.success(message);
 
-    // Navigate to the feature request page after success
-    // This naturally clears the modal URL params
-    let requestSlug: string | null = null;
-
-    // For new feature requests
-    if (
-      formState === "feedback" &&
-      data &&
-      typeof data === "object" &&
-      "data" in data &&
-      data.data &&
-      typeof data.data === "object" &&
-      "data" in data.data &&
-      data.data.data &&
-      typeof data.data.data === "object" &&
-      "slug" in data.data.data
-    ) {
-      requestSlug = (data.data.data as { slug: string }).slug;
-    }
-
-    // For new entries that matched to an existing feature request
-    if (
-      formState === "feedback" &&
-      data &&
-      typeof data === "object" &&
-      "data" in data &&
-      data.data &&
-      typeof data.data === "object" &&
-      "requestSlug" in data.data &&
-      data.data.requestSlug
-    ) {
-      requestSlug = data.data.requestSlug as string;
-    }
-
-    if (requestSlug) {
-      router.push(`/requests/${requestSlug}?sort=created-desc`);
+    // For NEW creations, navigate to the feature request page
+    const feedbackSlug = getSlugFromResponse(data, formState);
+    if (feedbackSlug && (formState === "request" || formState === "feedback")) {
+      router.push(`/requests/${feedbackSlug}?sort=created-desc`);
       return;
     }
 
-    // For other cases (workflow started, edit operations), reset states to close modal
+    // For edits and workflow-started cases, just close the modal
     resetStates();
   };
 
   const handleError = (error: ActionError) => {
-    const errorMessages = {
-      feedback: "creating this feedback",
-      "edit-feedback": "updating this feedback",
-      request: "creating this feature request",
-      "edit-request": "updating this feature request",
-    };
-
-    const actionType =
-      errorMessages[formState as keyof typeof errorMessages] ||
-      "performing this action";
-    const errorMessage = getErrorMessage(
-      error,
-      `There was an issue ${actionType}`,
-    );
-    toast.error(errorMessage);
+    const context = errorContextMap[formState] || "performing this action";
+    toast.error(getErrorMessage(error, `There was an issue ${context}`));
   };
 
-  const headerAccessory = null;
+  const headerAccessory =
+    formState === "request" ? (
+      <button
+        type="button"
+        onClick={() => setStates({ formState: "feedback" })}
+        className="cursor-pointer absolute top-4 left-4 flex items-center gap-1.5 rounded-lg py-1 pr-2 pl-0 text-muted-foreground transition-all hover:bg-neutral-50 hover:pl-2"
+      >
+        <ArrowLeft className="size-4" />
+        <span className="font-medium text-xs">Back</span>
+      </button>
+    ) : null;
 
   const formProps = {
-    action:
-      formState === "feedback"
-        ? createNewCustomerFeedback
-        : formState === "edit-feedback"
-          ? updateFeedback
-          : formState === "request"
-            ? createNewRequest
-            : formState === "edit-request"
-              ? updateRequest
-              : createNewRequest,
-    submitButton:
-      formState === "edit-feedback" || formState === "edit-request"
-        ? "Update"
-        : "Add",
-    loadingButtonText:
-      formState === "edit-feedback" || formState === "edit-request"
-        ? "Updating..."
-        : "Adding...",
+    action: actionMap[formState],
+    submitButton: submitButtonMap[formState],
+    loadingButtonText: loadingButtonTextMap[formState],
     showCancelButton: true,
   };
 
   return (
     <Modal
-      centerTitle={false}
+      centerTitle
       showCloseIcon={false}
       title={
         titleMap[formState as keyof typeof titleMap] ||
@@ -266,10 +286,11 @@ export default function GlobalFeedbackModal() {
       onSuccess={handleSuccess}
       onError={handleError}
       clearErrors={clearErrors}
+      closeOnSuccess={false}
       {...formProps}
     >
       {(validationErrors) => (
-        <div className="max-h-[80vh] overflow-y-auto p-4">
+        <div className="max-h-[80vh] overflow-y-auto p-4 py-2">
           <input type="hidden" name="followRequest" value={followRequest} />
           <AnimatePresence mode="popLayout">
             <motion.div
