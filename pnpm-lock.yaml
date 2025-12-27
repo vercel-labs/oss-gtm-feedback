@@ -326,6 +326,12 @@ importers:
       '@ai-sdk/openai':
         specifier: ^3.0.0
         version: 3.0.0(zod@4.2.1)
+      '@feedback/db':
+        specifier: workspace:*
+        version: link:../database
+      '@feedback/redis':
+        specifier: workspace:*
+        version: link:../redis
       '@upstash/vector':
         specifier: ^1.0.0
         version: 1.2.2

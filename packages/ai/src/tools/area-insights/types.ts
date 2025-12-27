@@ -25,12 +25,12 @@ export interface AccountData {
   isEnterprise: boolean | null;
   regionName: string | null;
   type: string | null;
-  // segment fields (optional, from external data sources)
+  // Salesforce segment fields (from Snowflake via Verceforce)
   industry: string | null;
   territory: string | null;
   segment: string | null;
   subSegment: string | null;
-  region: string | null;
+  region: string | null; // Snowflake-derived region (override > base)
   salesType: string | null;
 }
 

@@ -207,7 +207,7 @@ The messages may contain:
 
 Your goal is to:
 1. Summarize what's happening in the messages
-2. Extract the core pain point or feature request in a clear, concise way that can be matched against existing requests
+2. Extract the core pain point or feature request in a clear, concise way that can be matched against existing feedback
 3. Determine if this is customer-specific or general
 
 Return:

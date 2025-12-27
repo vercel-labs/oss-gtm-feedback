@@ -7,6 +7,8 @@
   "dependencies": {
     "@ai-sdk/devtools": "0.0.1",
     "@ai-sdk/openai": "^3.0.0",
+    "@feedback/db": "workspace:*",
+    "@feedback/redis": "workspace:*",
     "@upstash/vector": "^1.0.0",
     "ai": "6.0.1",
     "zod": "^4.2.1"
@@ -20,7 +22,13 @@
   "exports": {
     ".": "./src/index.ts",
     "./models": "./src/models.ts",
+    "./agents": "./src/agents/index.ts",
+    "./agents/slack": "./src/agents/slack/index.ts",
+    "./agents/feedback": "./src/agents/feedback/index.ts",
+    "./agents/search": "./src/agents/search/index.ts",
+    "./agents/analytics": "./src/agents/analytics/index.ts",
     "./slack": "./src/agents/slack.ts",
+    "./wrapped": "./src/agents/wrapped.ts",
     "./embeddings": "./src/embeddings/index.ts",
     "./area-insights": "./src/agents/area-insights.ts",
     "./tools/area-insights": "./src/tools/area-insights/index.ts"

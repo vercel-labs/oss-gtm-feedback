@@ -1,16 +1,16 @@
 import type { App } from "@slack/bolt";
 import { feedbackButtonsCallback } from "./feedback-button-action";
-import { feedbackApprovalCallback } from "./feedback-approval-action";
-import { entryMatchApprovalCallback } from "./entry-match-approval-action";
+import { requestApprovalCallback } from "./request-approval-action";
+import { feedbackMatchApprovalCallback } from "./feedback-match-approval-action";
 import sampleActionCallback from "./sample-action";
 
 const register = (app: App) => {
   app.action("sample_action_id", sampleActionCallback);
   app.action("feedback", feedbackButtonsCallback);
-  app.action("feedback_approval_approve", feedbackApprovalCallback);
-  app.action("feedback_approval_ignore", feedbackApprovalCallback);
-  app.action("entry_match_approval_approve", entryMatchApprovalCallback);
-  app.action("entry_match_approval_decline", entryMatchApprovalCallback);
+  app.action("request_approval_approve", requestApprovalCallback);
+  app.action("request_approval_ignore", requestApprovalCallback);
+  app.action("feedback_match_approval_approve", feedbackMatchApprovalCallback);
+  app.action("feedback_match_approval_decline", feedbackMatchApprovalCallback);
 };
 
 export default { register };

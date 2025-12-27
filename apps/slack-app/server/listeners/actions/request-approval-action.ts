@@ -7,7 +7,7 @@ import { appUrl } from "@feedback/config/url";
 
 import { slackAppFetch } from "~/lib/fetcher";
 
-export const feedbackApprovalCallback = async ({
+export const requestApprovalCallback = async ({
   action,
   ack,
   logger,
@@ -19,26 +19,26 @@ export const feedbackApprovalCallback = async ({
 
     const { value } = action;
     if (!value) {
-      logger.error("No value in feedback approval action");
+      logger.error("No value in request approval action");
       return;
     }
 
-    // Value format: feedback_approval:${channel}:${message_ts}:${action}
+    // Value format: request_approval:${channel}:${message_ts}:${action}
     const parts = value.split(":");
-    if (parts.length !== 4 || parts[0] !== "feedback_approval") {
-      logger.error(`Invalid feedback approval value format: ${value}`);
+    if (parts.length !== 4 || parts[0] !== "request_approval") {
+      logger.error(`Invalid request approval value format: ${value}`);
       return;
     }
 
     const [, channel, message_ts, actionType] = parts;
-    const token = `feedback_approval:${channel}:${message_ts}`;
+    const token = `request_approval:${channel}:${message_ts}`;
     const approved = actionType === "approve";
 
     // Get thread_ts from the message where the button was clicked
     // Use the message's thread_ts if in a thread, otherwise use the message_ts from the token
     const thread_ts = body.message?.thread_ts || body.message?.ts || message_ts;
 
-    logger.info(`Feedback approval: ${approved ? "approved" : "ignored"}`, {
+    logger.info(`Request approval: ${approved ? "approved" : "ignored"}`, {
       token,
       channel,
       message_ts,
@@ -52,7 +52,7 @@ export const feedbackApprovalCallback = async ({
     if (messageTimestamp) {
       try {
         const statusText = approved
-          ? "✅ *Approved* - Creating feature request..."
+          ? "✅ *Approved* - Creating request..."
           : "❌ *Ignored*";
 
         // Get the original message content (first section block)
@@ -61,7 +61,7 @@ export const feedbackApprovalCallback = async ({
           (block: { type?: string }) => block.type === "section",
         );
         const originalText =
-          originalSectionBlock?.text?.text || "New Feature Request Proposal";
+          originalSectionBlock?.text?.text || "New Request Proposal";
 
         const updateChannel = body.channel?.id || channel;
 
@@ -127,7 +127,7 @@ export const feedbackApprovalCallback = async ({
           channel: body.channel?.id || channel,
           user: body.user.id,
           thread_ts,
-          text: "Creating feature request...",
+          text: "Creating request...",
         });
       }
     } catch (error) {
@@ -140,6 +140,6 @@ export const feedbackApprovalCallback = async ({
       });
     }
   } catch (error) {
-    logger.error("Feedback approval action handler failed:", error);
+    logger.error("Request approval action handler failed:", error);
   }
 };
