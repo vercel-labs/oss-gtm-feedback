@@ -1,4 +1,4 @@
-import { requestCreatorAgent } from "@feedback/ai/slack";
+import { halo } from "@feedback/ai/agents";
 
 export async function generateRequestProposal({
   customerPain,
@@ -13,12 +13,20 @@ export async function generateRequestProposal({
 }> {
   "use step";
 
-  const result = await requestCreatorAgent.generate({
-    prompt: `Customer Pain: ${customerPain}
-
-Available Product Areas:
-${productAreas.map((area) => `- ID: ${area.id}\n  Name: ${area.name}`).join("\n\n")}`,
+  const result = await halo.request.generate({
+    mode: "create",
+    customerPain,
+    productAreas,
   });
 
-  return result.output;
+  const output = result.output;
+  if (output.type !== "create") {
+    throw new Error(`Expected create output, got ${output.type}`);
+  }
+
+  return {
+    title: output.title,
+    description: output.description,
+    areaIds: output.areaIds,
+  };
 }

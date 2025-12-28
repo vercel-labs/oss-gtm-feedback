@@ -1,4 +1,4 @@
-import { requestCreatedMessageAgent } from "@feedback/ai/slack";
+import { halo } from "@feedback/ai/agents";
 
 export async function generateCreatedMessage({
   requestUrl,
@@ -9,19 +9,16 @@ export async function generateCreatedMessage({
 }): Promise<string> {
   "use step";
 
-  const result = await requestCreatedMessageAgent.generate({
-    prompt: `Feature Request Title: ${requestTitle}
-Feature Request URL: ${requestUrl}
-
-Generate a friendly message celebrating that the feature request was created, including the feature request link in format: <${requestUrl}|${requestTitle}>`,
+  const result = await halo.slack.generate({
+    mode: "compose",
+    composeType: "created_confirmation",
+    composeContext: { requestUrl, requestTitle },
   });
 
-  const message = result.output.message?.trim();
-
-  if (!message || message.length === 0) {
-    // Fallback message if AI doesn't generate one
-    return `✅ Feature request created: <${requestUrl}|${requestTitle}>`;
+  const output = result.output;
+  if (output.type !== "compose") {
+    throw new Error(`Expected compose output, got ${output.type}`);
   }
 
-  return message;
+  return output.message?.trim() || "";
 }

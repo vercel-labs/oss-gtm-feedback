@@ -37,7 +37,7 @@ export async function generateRequestFromPainStep(
 ) {
   "use step";
 
-  const result = await halo.feedback.generate({
+  const result = await halo.request.generate({
     mode: "create",
     customerPain,
     productAreas,
@@ -61,7 +61,7 @@ export async function createRequestStep({
 }) {
   "use step";
 
-  const generated = await halo.feedback.generate({
+  const generated = await halo.request.generate({
     mode: "create",
     customerPain,
     productAreas,

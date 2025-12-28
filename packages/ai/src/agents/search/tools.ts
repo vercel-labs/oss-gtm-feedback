@@ -146,7 +146,7 @@ export const createEmbeddingTool = tool({
 
 export const searchSimilar = tool({
   description:
-    "Search for similar feedback items using vector similarity. Returns candidates ranked by similarity.",
+    "Search for similar requests using vector similarity. Returns candidates ranked by similarity.",
   inputSchema: z.object({
     embedding: z
       .array(z.number())

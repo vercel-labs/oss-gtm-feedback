@@ -3,7 +3,6 @@ import { appUrl } from "@feedback/config/url";
 import { trackEvent } from "../shared/track-event";
 import { getSlackUserEmail } from "../shared/slack/get-slack-user-email";
 import { getSlackMessages } from "../shared/slack/get-messages";
-import { getAllRequests } from "../shared/get-all-requests";
 import { semanticSearchRequests } from "../shared/semantic-search-requests";
 import { createNewRequestFromCustomerPain } from "../shared/create-new-request";
 import { getAllProductAreas } from "../shared/get-all-product-areas";
@@ -59,18 +58,10 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
     throw new Error("Failed to get or create user");
   }
 
-  // Step 4: Get all requests
-  const allRequests = await getAllRequests();
-
-  // Step 5: Semantic search requests
-  // Use stricter context for reaction workflow - only match if it's the exact same issue
-  const searchResult = await semanticSearchRequests(
-    summary.painDescription,
-    allRequests,
-    {
-      context: `IMPORTANT: This is for matching Slack thread content to existing feature requests. Be conservative and accurate - only match when the query describes the EXACT SAME feature, issue, or problem. If it's not a clear match, it's better to return no matches so a new request can be created. Only include matches where the core problem/feature is truly the same.`,
-    },
-  );
+  // Step 4: Semantic search feedback (agent uses tools to fetch candidates via vector search)
+  const searchResult = await semanticSearchRequests(summary.painDescription, {
+    context: `IMPORTANT: This is for matching Slack thread content to existing feedback. Be conservative and accurate - only match when the query describes the EXACT SAME feature, issue, or problem. If it's not a clear match, it's better to return no matches so new feedback can be created. Only include matches where the core problem/feature is truly the same.`,
+  });
 
   const CONFIDENCE_THRESHOLD = 0.8;
   const topMatch = searchResult.matches[0];

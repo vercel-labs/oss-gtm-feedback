@@ -1,21 +1,24 @@
-import { shippedNotificationAgent } from "@feedback/ai/slack";
+import { halo } from "@feedback/ai/agents";
 import { appUrl } from "@feedback/config/url";
 
 export async function generateShippedNotification(
-  feedbackTitle: string,
-  feedbackSlugOrId: string,
+  requestTitle: string,
+  requestSlug: string,
 ): Promise<string> {
   "use step";
 
-  const baseUrl = appUrl;
-  const feedbackUrl = `${baseUrl}/requests/${feedbackSlugOrId}`;
+  const requestUrl = `${appUrl}/requests/${requestSlug}`;
 
-  const aiResult = await shippedNotificationAgent.generate({
-    prompt: `Feature request title: "${feedbackTitle}"
-Feature request URL: ${feedbackUrl}
-
-Generate a celebratory message to notify followers that this feature has shipped.`,
+  const result = await halo.slack.generate({
+    mode: "compose",
+    composeType: "shipped_notification",
+    composeContext: { requestUrl, requestTitle },
   });
 
-  return aiResult.output.message;
+  const output = result.output;
+  if (output.type !== "compose") {
+    throw new Error(`Expected compose output, got ${output.type}`);
+  }
+
+  return output.message?.trim() || "";
 }

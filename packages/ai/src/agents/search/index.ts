@@ -70,9 +70,9 @@ export function createSearchAgent(context: SearchToolContext = {}): HaloSearch {
       }
 
       if (input.candidates) {
-        prompt += `\n\nAvailable Feedback Items:\n${formatCandidates(input.candidates)}`;
+        prompt += `\n\nAvailable Requests:\n${formatCandidates(input.candidates)}`;
       } else {
-        prompt += `\n\nUse searchFeedback tool to find matching feedback items.`;
+        prompt += `\n\nUse searchRequests tool to find matching requests.`;
       }
 
       if (input.scope?.areaIds?.length) {

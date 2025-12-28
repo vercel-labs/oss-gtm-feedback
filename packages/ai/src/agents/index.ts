@@ -5,7 +5,7 @@
  * ```ts
  * import { halo } from "@feedback/ai/agents";
  *
- * const match = await halo.feedback.generate({
+ * const match = await halo.request.generate({
  *   customerPain: "Users can't export data to CSV",
  * });
  *
@@ -20,17 +20,17 @@
  * ```
  */
 
-import { createSlackAgent } from "./slack/index";
-import { createFeedbackAgent } from "./feedback/index";
-import { createSearchAgent } from "./search/index";
-import { createAnalyticsAgent } from "./analytics/index";
-import { createIdentityAgent } from "./identity/index";
+import { createSlackAgent } from "./slack";
+import { createRequestAgent } from "./requests";
+import { createSearchAgent } from "./search";
+import { createAnalyticsAgent } from "./analytics";
+import { createIdentityAgent } from "./identity";
 
 import { type SlackToolContext, defaultSlackToolContext } from "./slack/tools";
 import {
-  type FeedbackToolContext,
-  defaultFeedbackToolContext,
-} from "./feedback/tools";
+  type RequestToolContext,
+  defaultRequestToolContext,
+} from "./requests/tools";
 import {
   type SearchToolContext,
   defaultSearchToolContext,
@@ -44,7 +44,7 @@ import type { Halo as HaloType } from "./types";
 
 export interface HaloContext {
   slack?: Partial<SlackToolContext>;
-  feedback?: Partial<FeedbackToolContext>;
+  request?: Partial<RequestToolContext>;
   search?: Partial<SearchToolContext>;
   analytics?: Partial<AnalyticsToolContext>;
 }
@@ -55,9 +55,9 @@ export function createHalo(overrides: HaloContext = {}): HaloType {
     ...overrides.slack,
   };
 
-  const feedbackContext: FeedbackToolContext = {
-    ...defaultFeedbackToolContext,
-    ...overrides.feedback,
+  const requestContext: RequestToolContext = {
+    ...defaultRequestToolContext,
+    ...overrides.request,
   };
 
   const searchContext: SearchToolContext = {
@@ -72,7 +72,7 @@ export function createHalo(overrides: HaloContext = {}): HaloType {
 
   return {
     slack: createSlackAgent(slackContext),
-    feedback: createFeedbackAgent(feedbackContext),
+    request: createRequestAgent(requestContext),
     search: createSearchAgent(searchContext),
     analytics: createAnalyticsAgent(analyticsContext),
     identity: createIdentityAgent(),
@@ -93,13 +93,13 @@ export type {
   SlackChatOutput,
   SlackComposeOutput,
   SlackRef,
-  HaloFeedback,
-  FeedbackGenerateInput,
-  FeedbackGenerateOutput,
-  FeedbackMatchOutput,
-  FeedbackCreateOutput,
-  FeedbackMatchOrCreateOutput,
-  FeedbackRelatedOutput,
+  HaloRequest,
+  RequestGenerateInput,
+  RequestGenerateOutput,
+  RequestMatchOutput,
+  RequestCreateOutput,
+  RequestMatchOrCreateOutput,
+  RequestRelatedOutput,
   HaloSearch,
   SearchGenerateInput,
   SearchGenerateOutput,
@@ -115,23 +115,23 @@ export type {
 } from "./types";
 
 export type { SlackToolContext } from "./slack/tools";
-export type { FeedbackToolContext } from "./feedback/tools";
+export type { RequestToolContext } from "./requests/tools";
 export type { SearchToolContext } from "./search/tools";
 export type { AnalyticsToolContext } from "./analytics/tools";
 
 export { defaultSlackToolContext } from "./slack/tools";
-export { defaultFeedbackToolContext } from "./feedback/tools";
+export { defaultRequestToolContext } from "./requests/tools";
 export { defaultSearchToolContext } from "./search/tools";
 export { defaultAnalyticsToolContext } from "./analytics/tools";
 
-export { createSlackAgent } from "./slack/index";
-export { createFeedbackAgent } from "./feedback/index";
-export { createSearchAgent } from "./search/index";
-export { createAnalyticsAgent } from "./analytics/index";
-export { createIdentityAgent } from "./identity/index";
+export { createSlackAgent } from "./slack";
+export { createRequestAgent } from "./requests";
+export { createSearchAgent } from "./search";
+export { createAnalyticsAgent } from "./analytics";
+export { createIdentityAgent } from "./identity";
 
 export { slackTools } from "./slack/tools";
-export { feedbackTools } from "./feedback/tools";
+export { requestTools } from "./requests/tools";
 export { searchTools } from "./search/tools";
 export { analyticsTools } from "./analytics/tools";
 export { identityTools } from "./identity/tools";

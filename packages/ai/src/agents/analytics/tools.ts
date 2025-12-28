@@ -7,7 +7,7 @@ export type { AreaInsightsContext } from "../../tools/area-insights";
 
 export type AnalyticsToolContext = {
   getOpenRequests?: (areaSlug: string) => Promise<unknown[]>;
-  getEntriesForRequests?: (requestIds: string[]) => Promise<unknown[]>;
+  getFeedbackForRequests?: (requestIds: string[]) => Promise<unknown[]>;
   getAccountsByIds?: (accountIds: string[]) => Promise<unknown[]>;
   getOpportunitiesByIds?: (opportunityIds: string[]) => Promise<unknown[]>;
   getStatusDistribution?: (areaSlug: string) => Promise<unknown>;
@@ -41,7 +41,7 @@ export const defaultGetOpenRequests = async (
   return requests.filter((r) => r.areaIds.includes(area.id));
 };
 
-export const defaultGetEntriesForRequests = async (
+export const defaultGetFeedbackForRequests = async (
   requestIds: string[],
 ): Promise<unknown[]> => {
   if (requestIds.length === 0) return [];
@@ -133,7 +133,7 @@ export const defaultGetStatusDistribution = async (
 
 export const defaultAnalyticsToolContext: AnalyticsToolContext = {
   getOpenRequests: defaultGetOpenRequests,
-  getEntriesForRequests: defaultGetEntriesForRequests,
+  getFeedbackForRequests: defaultGetFeedbackForRequests,
   getAccountsByIds: defaultGetAccountsByIds,
   getOpportunitiesByIds: defaultGetOpportunitiesByIds,
   getStatusDistribution: defaultGetStatusDistribution,
@@ -152,17 +152,17 @@ export const getOpenRequests = tool({
   },
 });
 
-export const getEntriesForRequests = tool({
+export const getFeedbackForRequests = tool({
   description:
-    "Get customer entries (pain points) for specific feature requests. Each entry includes severity, account, and timing.",
+    "Get customer feedback (pain points) for specific feature requests. Each feedback item includes severity, account, and timing.",
   inputSchema: z.object({
     requestIds: z
       .array(z.string())
-      .describe("Array of request IDs to get entries for"),
+      .describe("Array of request IDs to get feedback for"),
   }),
   execute: async ({ requestIds }, { experimental_context }) => {
     const ctx = experimental_context as AnalyticsToolContext;
-    const fn = ctx.getEntriesForRequests ?? defaultGetEntriesForRequests;
+    const fn = ctx.getFeedbackForRequests ?? defaultGetFeedbackForRequests;
     return fn(requestIds);
   },
 });
@@ -248,17 +248,17 @@ export const calculateArrImpact = tool({
 export const identifyDealbreakers = tool({
   description:
     "Identify dealbreaker requests: high-severity issues from enterprise accounts with significant ARR at risk. " +
-    "Pass entries and accounts data from previous tool calls.",
+    "Pass feedback and accounts data from previous tool calls.",
   inputSchema: z.object({
-    entries: z
+    feedback: z
       .array(
         z.object({
-          feedbackId: z.string(),
+          requestId: z.string(),
           accountId: z.string(),
           severity: z.enum(["low", "medium", "high"]),
         }),
       )
-      .describe("Entries to analyze"),
+      .describe("Feedback to analyze"),
     accounts: z
       .array(
         z.object({
@@ -278,32 +278,32 @@ export const identifyDealbreakers = tool({
       )
       .describe("Request details"),
   }),
-  execute: async ({ entries, accounts, requests }) => {
+  execute: async ({ feedback, accounts, requests }) => {
     const accountsById = new Map(accounts.map((a) => [a.id, a]));
     const requestsById = new Map(requests.map((r) => [r.id, r]));
 
     const requestMetrics = new Map<
       string,
-      { arr: number; entryCount: number; enterpriseCount: number }
+      { arr: number; feedbackCount: number; enterpriseCount: number }
     >();
 
-    for (const entry of entries) {
-      if (entry.severity !== "high") continue;
+    for (const item of feedback) {
+      if (item.severity !== "high") continue;
 
-      const account = accountsById.get(entry.accountId);
+      const account = accountsById.get(item.accountId);
       if (!account?.isEnterprise) continue;
 
-      const current = requestMetrics.get(entry.feedbackId) ?? {
+      const current = requestMetrics.get(item.requestId) ?? {
         arr: 0,
-        entryCount: 0,
+        feedbackCount: 0,
         enterpriseCount: 0,
       };
 
       current.arr += account.arr ?? 0;
-      current.entryCount += 1;
+      current.feedbackCount += 1;
       current.enterpriseCount += 1;
 
-      requestMetrics.set(entry.feedbackId, current);
+      requestMetrics.set(item.requestId, current);
     }
 
     const dealbreakers = [...requestMetrics.entries()]
@@ -330,7 +330,7 @@ export const identifyDealbreakers = tool({
 
 export const analyticsTools = {
   getOpenRequests,
-  getEntriesForRequests,
+  getFeedbackForRequests,
   getAccountDetails,
   getOpportunityDetails,
   getExecutionStatus,

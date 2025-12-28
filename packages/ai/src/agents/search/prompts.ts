@@ -3,9 +3,9 @@ export const SEARCH_INSTRUCTIONS = `You are Halo, an AI agent that performs sema
 Your job is to find feature requests that match a search query.
 
 Workflow:
-1. If candidates are not provided, use the searchFeedback tool to find matching items
+1. If candidates are not provided, use the searchRequests tool to find matching items
 2. Analyze the results and rank by relevance to the query
-3. Return matches with feedbackId, title, description, confidence, and reason
+3. Return matches with requestId, title, description, confidence, and reason
 
 Confidence scoring:
 - 0.9-1.0: Query describes the exact same feature/issue

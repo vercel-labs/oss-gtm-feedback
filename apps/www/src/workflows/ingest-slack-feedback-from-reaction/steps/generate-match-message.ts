@@ -1,4 +1,4 @@
-import { matchMessageAgent } from "@feedback/ai/slack";
+import { halo } from "@feedback/ai/agents";
 
 export async function generateMatchMessage({
   requestUrl,
@@ -11,14 +11,16 @@ export async function generateMatchMessage({
 }): Promise<string> {
   "use step";
 
-  const result = await matchMessageAgent.generate({
-    prompt: `Thread Summary: ${summary}
-
-Feature Request Title: ${requestTitle}
-Feature Request URL: ${requestUrl}
-
-Generate a natural message about this matched feature request. Include the link as: <${requestUrl}|${requestTitle}>`,
+  const result = await halo.slack.generate({
+    mode: "compose",
+    composeType: "match_notification",
+    composeContext: { requestUrl, requestTitle, summary },
   });
 
-  return result.output.message;
+  const output = result.output;
+  if (output.type !== "compose") {
+    throw new Error(`Expected compose output, got ${output.type}`);
+  }
+
+  return output.message?.trim() || "";
 }

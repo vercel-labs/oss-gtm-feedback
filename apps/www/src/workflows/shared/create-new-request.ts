@@ -1,4 +1,4 @@
-import { requestCreatorAgent } from "@feedback/ai/slack";
+import { halo } from "@feedback/ai/agents";
 import { db } from "@feedback/db";
 import { requests } from "@feedback/db/schema";
 import { SERVER_ENV } from "@/lib/env.server";
@@ -17,17 +17,18 @@ export async function createNewRequestFromCustomerPain({
 }) {
   "use step";
 
-  // Use AI to generate title, description, and assign product areas
-  const result = await requestCreatorAgent.generate({
-    prompt: `Customer Pain: ${customerPain}
-
-Available Product Areas:
-${productAreas.map((area) => `- ID: ${area.id}\n  Name: ${area.name}`).join("\n\n")}`,
+  const result = await halo.request.generate({
+    mode: "create",
+    customerPain,
+    productAreas,
   });
 
-  const object = result.output;
+  const output = result.output;
+  if (output.type !== "create") {
+    throw new Error(`Expected create output, got ${output.type}`);
+  }
 
-  const slug = object.title
+  const slug = output.title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
@@ -35,11 +36,11 @@ ${productAreas.map((area) => `- ID: ${area.id}\n  Name: ${area.name}`).join("\n\
   const [newRequest] = await db
     .insert(requests)
     .values({
-      title: object.title,
-      description: object.description,
+      title: output.title,
+      description: output.description,
       creator: SYSTEM_USER_ID,
       slug,
-      areaIds: object.areaIds,
+      areaIds: output.areaIds,
       metadata: metadata || null,
     })
     .returning()

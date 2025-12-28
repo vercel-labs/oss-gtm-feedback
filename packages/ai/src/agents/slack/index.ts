@@ -69,11 +69,11 @@ function getComposePrompt(input: SlackGenerateInput): string {
   switch (input.composeType) {
     case "match_notification":
       return `Generate a natural Slack message letting someone know their thread matches an existing feature request.
-Feature Request Title: ${ctx.feedbackTitle || "Unknown"}
-Feature Request URL: ${ctx.feedbackUrl || ""}
+Feature Request Title: ${ctx.requestTitle || "Unknown"}
+Feature Request URL: ${ctx.requestUrl || ""}
 Thread Summary: ${ctx.summary || ""}
 
-Include the link as: <${ctx.feedbackUrl}|${ctx.feedbackTitle}>
+Include the link as: <${ctx.requestUrl}|${ctx.requestTitle}>
 Encourage them to add their feedback.`;
 
     case "proposal":
@@ -85,47 +85,47 @@ Do NOT include any buttons or links - those will be added separately.`;
 
     case "created_confirmation":
       return `Generate a celebratory message that a feature request was created successfully.
-Feature Request Title: ${ctx.feedbackTitle || ""}
-Feature Request URL: ${ctx.feedbackUrl || ""}
+Feature Request Title: ${ctx.requestTitle || ""}
+Feature Request URL: ${ctx.requestUrl || ""}
 
-Include the link as: <${ctx.feedbackUrl}|${ctx.feedbackTitle}>
+Include the link as: <${ctx.requestUrl}|${ctx.requestTitle}>
 Keep it to 1 sentence.`;
 
     case "dm_notification":
       return `Generate a friendly DM message about feedback being processed.
 ${ctx.matched ? "The user's feedback was matched to an existing feature request." : "A new feature request was created from the user's submission."}
-Feature Request Title: ${ctx.feedbackTitle || ""}
-Feature Request URL: ${ctx.feedbackUrl || ""}
+Feature Request Title: ${ctx.requestTitle || ""}
+Feature Request URL: ${ctx.requestUrl || ""}
 
 Always mention that their feedback was added/created!
-Include the link as: <${ctx.feedbackUrl}|View feature request>`;
+Include the link as: <${ctx.requestUrl}|View feature request>`;
 
     case "shipped_notification":
       return `Generate a celebratory DM message that a feature the user was following has shipped! 🎉
-Feature Request Title: ${ctx.feedbackTitle || ""}
-Feature Request URL: ${ctx.feedbackUrl || ""}
+Feature Request Title: ${ctx.requestTitle || ""}
+Feature Request URL: ${ctx.requestUrl || ""}
 
 Thank them for their feedback and patience.
-Include the link as: <${ctx.feedbackUrl}|View feature request>`;
+Include the link as: <${ctx.requestUrl}|View feature request>`;
 
     case "approval_request":
       return `Generate a friendly, action-oriented message asking if the user wants to add their feedback to this existing feature request.
 Customer Pain: ${ctx.customerPain || ""}
-Feature Request Title: ${ctx.feedbackTitle || ""}
-Feature Request URL: ${ctx.feedbackUrl || ""}
+Feature Request Title: ${ctx.requestTitle || ""}
+Feature Request URL: ${ctx.requestUrl || ""}
 
 The message should:
 - Be direct and action-oriented (focus on the action: "add your feedback to this feature request")
 - NOT reiterate that you "found a match" - assume they already know this is a potential match
 - Ask clearly: "Would you like to add your feedback to this existing feature request?"
 - Be conversational and friendly
-- Include the feature request title as a clickable link: <${ctx.feedbackUrl}|${ctx.feedbackTitle}>
+- Include the feature request title as a clickable link: <${ctx.requestUrl}|${ctx.requestTitle}>
 - Be concise (1-2 sentences max)`;
 
     case "high_confidence_match":
       return `Generate a friendly, celebratory message that we found an existing feature request that matches the user's feedback with high confidence.
-Feature Request Title: ${ctx.feedbackTitle || ""}
-Feature Request URL: ${ctx.feedbackUrl || ""}
+Feature Request Title: ${ctx.requestTitle || ""}
+Feature Request URL: ${ctx.requestUrl || ""}
 
 The system found an existing feature request that matches the user's customer pain with high confidence (>= 0.9), and automatically added their feedback to it.
 
@@ -134,7 +134,7 @@ Generate a message that:
 - Mentions that their feedback was automatically added
 - Is casual and friendly (e.g., "Hey, we were able to find this feature request. Cool!")
 - Encourages them to view the feature request
-- Includes the link as: <${ctx.feedbackUrl}|View feature request>
+- Includes the link as: <${ctx.requestUrl}|View feature request>
 
 Keep it concise and natural.`;
 

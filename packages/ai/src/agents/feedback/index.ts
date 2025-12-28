@@ -1,7 +1,7 @@
 import { Output, ToolLoopAgent } from "ai";
 import { z } from "zod";
 import { claudeHaiku } from "../../models";
-import { feedbackTools, type FeedbackToolContext } from "./tools";
+import { requestTools, type RequestToolContext } from "./tools";
 import {
   MATCH_INSTRUCTIONS,
   CREATE_INSTRUCTIONS,
@@ -9,17 +9,17 @@ import {
   RELATED_INSTRUCTIONS,
 } from "./prompts";
 import type {
-  FeedbackGenerateInput,
-  FeedbackGenerateOutput,
-  HaloFeedback,
+  RequestGenerateInput,
+  RequestGenerateOutput,
+  HaloRequest,
   HaloResult,
 } from "../types";
 
 const matchOutputSchema = z.object({
-  feedbackId: z
+  requestId: z
     .string()
     .nullable()
-    .describe("The ID of the matching feedback, or null if no match"),
+    .describe("The ID of the matching request, or null if no match"),
   confidence: z
     .number()
     .min(0)
@@ -43,11 +43,11 @@ const createOutputSchema = z.object({
 
 const matchOrCreateOutputSchema = z.object({
   decision: z.enum(["matched", "created"]).describe("What action was taken"),
-  feedbackId: z
+  requestId: z
     .string()
     .nullable()
     .optional()
-    .describe("Matched feedback ID (if matched)"),
+    .describe("Matched request ID (if matched)"),
   confidence: z.number().optional().describe("Match confidence (if matched)"),
   title: z.string().optional().describe("New title (if created)"),
   description: z.string().optional().describe("New description (if created)"),
@@ -56,22 +56,22 @@ const matchOrCreateOutputSchema = z.object({
 });
 
 const relatedOutputSchema = z.object({
-  relatedFeedbackId: z
+  relatedRequestId: z
     .string()
     .nullable()
-    .describe("ID of related feedback, or null if none found"),
+    .describe("ID of related request, or null if none found"),
   confidence: z
     .number()
     .min(0)
     .max(1)
     .describe("Confidence score for the relation"),
-  reason: z.string().optional().describe("Why this feedback is related"),
+  reason: z.string().optional().describe("Why this request is related"),
 });
 
-function createMatchAgent(context: FeedbackToolContext, hasTools: boolean) {
+function createMatchAgent(context: RequestToolContext, hasTools: boolean) {
   return new ToolLoopAgent({
     model: claudeHaiku,
-    tools: hasTools ? feedbackTools : undefined,
+    tools: hasTools ? requestTools : undefined,
     instructions: MATCH_INSTRUCTIONS,
     experimental_context: context,
     output: Output.object({ schema: matchOutputSchema }),
@@ -79,12 +79,12 @@ function createMatchAgent(context: FeedbackToolContext, hasTools: boolean) {
 }
 
 function createCreateRequestAgent(
-  context: FeedbackToolContext,
+  context: RequestToolContext,
   hasTools: boolean,
 ) {
   return new ToolLoopAgent({
     model: claudeHaiku,
-    tools: hasTools ? feedbackTools : undefined,
+    tools: hasTools ? requestTools : undefined,
     instructions: CREATE_INSTRUCTIONS,
     experimental_context: context,
     output: Output.object({ schema: createOutputSchema }),
@@ -92,12 +92,12 @@ function createCreateRequestAgent(
 }
 
 function createMatchOrCreateRequestAgent(
-  context: FeedbackToolContext,
+  context: RequestToolContext,
   hasTools: boolean,
 ) {
   return new ToolLoopAgent({
     model: claudeHaiku,
-    tools: hasTools ? feedbackTools : undefined,
+    tools: hasTools ? requestTools : undefined,
     instructions: MATCH_OR_CREATE_INSTRUCTIONS,
     experimental_context: context,
     output: Output.object({ schema: matchOrCreateOutputSchema }),
@@ -105,12 +105,12 @@ function createMatchOrCreateRequestAgent(
 }
 
 function createRelatedRequestAgent(
-  context: FeedbackToolContext,
+  context: RequestToolContext,
   hasTools: boolean,
 ) {
   return new ToolLoopAgent({
     model: claudeHaiku,
-    tools: hasTools ? feedbackTools : undefined,
+    tools: hasTools ? requestTools : undefined,
     instructions: RELATED_INSTRUCTIONS,
     experimental_context: context,
     output: Output.object({ schema: relatedOutputSchema }),
@@ -118,21 +118,21 @@ function createRelatedRequestAgent(
 }
 
 function inferMode(
-  input: FeedbackGenerateInput,
+  input: RequestGenerateInput,
 ): "match" | "create" | "match_or_create" | "find_related" {
   if (input.mode) return input.mode;
-  if (input.feedbackId) return "find_related";
+  if (input.requestId) return "find_related";
   if (input.candidates && input.customerPain) return "match";
   if (input.productAreas && input.customerPain && !input.candidates)
     return "create";
   if (input.customerPain) return "match_or_create";
   throw new Error(
-    "Cannot infer mode: provide mode, feedbackId, or customerPain",
+    "Cannot infer mode: provide mode, requestId, or customerPain",
   );
 }
 
 function formatCandidates(
-  candidates: NonNullable<FeedbackGenerateInput["candidates"]>,
+  candidates: NonNullable<RequestGenerateInput["candidates"]>,
 ): string {
   return candidates
     .map(
@@ -143,18 +143,18 @@ function formatCandidates(
 }
 
 function formatProductAreas(
-  areas: NonNullable<FeedbackGenerateInput["productAreas"]>,
+  areas: NonNullable<RequestGenerateInput["productAreas"]>,
 ): string {
   return areas.map((a) => `- ID: ${a.id}\n  Name: ${a.name}`).join("\n\n");
 }
 
-export function createFeedbackAgent(
-  context: FeedbackToolContext = {},
-): HaloFeedback {
+export function createRequestAgent(
+  context: RequestToolContext = {},
+): HaloRequest {
   return {
     async generate(
-      input: FeedbackGenerateInput,
-    ): Promise<HaloResult<FeedbackGenerateOutput>> {
+      input: RequestGenerateInput,
+    ): Promise<HaloResult<RequestGenerateOutput>> {
       const mode = inferMode(input);
       let hasTools: boolean;
 
@@ -166,7 +166,7 @@ export function createFeedbackAgent(
         hasTools = !input.candidates || !input.productAreas;
       } else {
         // find_related
-        hasTools = !!input.feedbackId;
+        hasTools = !!input.requestId;
       }
 
       if (mode === "match") {
@@ -174,9 +174,9 @@ export function createFeedbackAgent(
 
         let prompt = `Customer Pain Description:\n${input.customerPain}`;
         if (input.candidates) {
-          prompt += `\n\nAvailable Feedback Items:\n${formatCandidates(input.candidates)}`;
+          prompt += `\n\nAvailable Requests:\n${formatCandidates(input.candidates)}`;
         } else {
-          prompt += `\n\nUse getCandidateFeedback to find potential matches.`;
+          prompt += `\n\nUse getCandidateRequests to find potential matches.`;
         }
 
         const result = await agent.generate({ prompt });
@@ -218,7 +218,7 @@ export function createFeedbackAgent(
 
         let prompt = `Customer Pain: ${input.customerPain}`;
         if (input.candidates) {
-          prompt += `\n\nAvailable Feedback Items:\n${formatCandidates(input.candidates)}`;
+          prompt += `\n\nAvailable Requests:\n${formatCandidates(input.candidates)}`;
         }
         if (input.productAreas) {
           prompt += `\n\nAvailable Product Areas:\n${formatProductAreas(input.productAreas)}`;
@@ -242,11 +242,11 @@ export function createFeedbackAgent(
       if (mode === "find_related") {
         const agent = createRelatedRequestAgent(context, hasTools);
 
-        let prompt = `Find related feedback for feedback ID: ${input.feedbackId}`;
+        let prompt = `Find related requests for request ID: ${input.requestId}`;
         if (input.candidates) {
-          prompt += `\n\nCandidate Related Feedback:\n${formatCandidates(input.candidates)}`;
+          prompt += `\n\nCandidate Related Requests:\n${formatCandidates(input.candidates)}`;
         } else {
-          prompt += `\n\nUse getFeedbackById to get the feedback details, then getCandidateFeedback to find candidates.`;
+          prompt += `\n\nUse getRequestById to get the request details, then getCandidateRequests to find candidates.`;
         }
 
         const result = await agent.generate({ prompt });
@@ -266,4 +266,4 @@ export function createFeedbackAgent(
   };
 }
 
-export { feedbackTools, type FeedbackToolContext } from "./tools";
+export { requestTools, type RequestToolContext } from "./tools";

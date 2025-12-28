@@ -31,11 +31,13 @@ export interface SlackGenerateInput {
     | "created_confirmation"
     | "dm_notification"
     | "shipped_notification"
+    | "shipped_ephemeral"
     | "approval_request"
+    | "approval_followup"
     | "high_confidence_match";
   composeContext?: {
-    feedbackUrl?: string;
-    feedbackTitle?: string;
+    requestUrl?: string;
+    requestTitle?: string;
     summary?: string;
     matched?: boolean;
     customerPain?: string;
@@ -65,9 +67,9 @@ export type SlackGenerateOutput =
   | SlackChatOutput
   | SlackComposeOutput;
 
-// Feedback types
+// Request types
 
-export interface FeedbackGenerateInput {
+export interface RequestGenerateInput {
   customerPain?: string;
   candidates?: Array<{
     id: string;
@@ -76,28 +78,28 @@ export interface FeedbackGenerateInput {
     areaIds?: string[];
   }>;
   productAreas?: Array<{ id: string; name: string }>;
-  feedbackId?: string;
+  requestId?: string;
   mode?: "match" | "create" | "match_or_create" | "find_related";
 }
 
-export interface FeedbackMatchOutput {
+export interface RequestMatchOutput {
   type: "match";
-  feedbackId: string | null;
+  requestId: string | null;
   confidence: number;
   reason?: string;
 }
 
-export interface FeedbackCreateOutput {
+export interface RequestCreateOutput {
   type: "create";
   title: string;
   description: string;
   areaIds: string[];
 }
 
-export interface FeedbackMatchOrCreateOutput {
+export interface RequestMatchOrCreateOutput {
   type: "match_or_create";
   decision: "matched" | "created";
-  feedbackId?: string | null;
+  requestId?: string | null;
   confidence?: number;
   title?: string;
   description?: string;
@@ -105,18 +107,18 @@ export interface FeedbackMatchOrCreateOutput {
   reason?: string;
 }
 
-export interface FeedbackRelatedOutput {
+export interface RequestRelatedOutput {
   type: "find_related";
-  relatedFeedbackId: string | null;
+  relatedRequestId: string | null;
   confidence: number;
   reason?: string;
 }
 
-export type FeedbackGenerateOutput =
-  | FeedbackMatchOutput
-  | FeedbackCreateOutput
-  | FeedbackMatchOrCreateOutput
-  | FeedbackRelatedOutput;
+export type RequestGenerateOutput =
+  | RequestMatchOutput
+  | RequestCreateOutput
+  | RequestMatchOrCreateOutput
+  | RequestRelatedOutput;
 
 // Search types
 
@@ -186,10 +188,10 @@ export interface HaloSlack {
   generate(input: SlackGenerateInput): Promise<HaloResult<SlackGenerateOutput>>;
 }
 
-export interface HaloFeedback {
+export interface HaloRequest {
   generate(
-    input: FeedbackGenerateInput,
-  ): Promise<HaloResult<FeedbackGenerateOutput>>;
+    input: RequestGenerateInput,
+  ): Promise<HaloResult<RequestGenerateOutput>>;
 }
 
 export interface HaloSearch {
@@ -212,7 +214,7 @@ export interface HaloIdentity {
 
 export interface Halo {
   slack: HaloSlack;
-  feedback: HaloFeedback;
+  request: HaloRequest;
   search: HaloSearch;
   analytics: HaloAnalytics;
   identity: HaloIdentity;

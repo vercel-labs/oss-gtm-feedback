@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "@feedback/db";
 import { createRequestEmbedding, findSimilarRequests } from "../../embeddings";
 
-export type FeedbackToolContext = {
+export type RequestToolContext = {
   fetchCandidateRequests?: (
     query: string,
     areaIds?: string[],
@@ -97,7 +97,7 @@ export const defaultFetchRequestById = async (id: string): Promise<unknown> => {
   return request;
 };
 
-export const defaultFeedbackToolContext: FeedbackToolContext = {
+export const defaultRequestToolContext: RequestToolContext = {
   fetchCandidateRequests: defaultFetchCandidateRequests,
   fetchProductAreas: defaultFetchProductAreas,
   fetchRequestById: defaultFetchRequestById,
@@ -115,7 +115,7 @@ export const getCandidateRequests = tool({
     limit: z.number().optional().default(50).describe("Max results to return"),
   }),
   execute: async ({ query, areaIds, limit }, { experimental_context }) => {
-    const ctx = experimental_context as FeedbackToolContext;
+    const ctx = experimental_context as RequestToolContext;
     const fetchFn = ctx.fetchCandidateRequests ?? defaultFetchCandidateRequests;
     return fetchFn(query, areaIds, limit ?? 50);
   },
@@ -125,7 +125,7 @@ export const getProductAreas = tool({
   description: "Fetch all available product areas for categorization.",
   inputSchema: z.object({}),
   execute: async (_, { experimental_context }) => {
-    const ctx = experimental_context as FeedbackToolContext;
+    const ctx = experimental_context as RequestToolContext;
     const fetchFn = ctx.fetchProductAreas ?? defaultFetchProductAreas;
     return fetchFn();
   },
@@ -137,13 +137,13 @@ export const getRequestById = tool({
     id: z.string().describe("The request ID to fetch"),
   }),
   execute: async ({ id }, { experimental_context }) => {
-    const ctx = experimental_context as FeedbackToolContext;
+    const ctx = experimental_context as RequestToolContext;
     const fetchFn = ctx.fetchRequestById ?? defaultFetchRequestById;
     return fetchFn(id);
   },
 });
 
-export const feedbackTools = {
+export const requestTools = {
   getCandidateRequests,
   getProductAreas,
   getRequestById,
