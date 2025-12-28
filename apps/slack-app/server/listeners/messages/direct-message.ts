@@ -46,10 +46,8 @@ export const directMessageCallback = async ({
 
     const textStream = await createTextStream({
       messages,
-      channel,
-      thread_ts,
-      botId,
       event,
+      botId,
     });
 
     const streamer = client.chatStream({

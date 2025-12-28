@@ -1,13 +1,19 @@
-import { Output, ToolLoopAgent } from "ai";
+import { Output, ToolLoopAgent, stepCountIs } from "ai";
 import { z } from "zod";
 import { gpt4oMini } from "../../models";
 import { slackTools, type SlackToolContext } from "./tools";
-import { EXTRACTION_INSTRUCTIONS, COMPOSE_INSTRUCTIONS } from "./prompts";
+import {
+  EXTRACTION_INSTRUCTIONS,
+  COMPOSE_INSTRUCTIONS,
+  CHAT_INSTRUCTIONS,
+} from "./prompts";
 import type {
   HaloResult,
   HaloSlack,
   SlackGenerateInput,
   SlackGenerateOutput,
+  SlackChatOutput,
+  SlackChatInput,
   SlackRef,
 } from "../types";
 
@@ -43,6 +49,26 @@ function createComposeAgent() {
     model: gpt4oMini,
     instructions: COMPOSE_INSTRUCTIONS,
     output: Output.object({ schema: composeOutputSchema }),
+  });
+}
+
+function createChatAgent(input: SlackChatInput) {
+  const instructions = input.isDirectMessage
+    ? CHAT_INSTRUCTIONS
+    : CHAT_INSTRUCTIONS.replace(
+        /In direct messages only:[\s\S]*?don't mention it\./,
+        "",
+      );
+
+  return new ToolLoopAgent({
+    model: gpt4oMini,
+    tools: input.tools,
+    instructions,
+    experimental_context: input.context,
+    stopWhen: stepCountIs(5),
+    prepareStep: () => ({
+      activeTools: input.getActiveTools?.(),
+    }),
   });
 }
 
@@ -145,6 +171,14 @@ Keep it concise and natural.`;
 
 export function createSlackAgent(context: SlackToolContext = {}): HaloSlack {
   return {
+    async chat(input: SlackChatInput): Promise<SlackChatOutput> {
+      const agent = createChatAgent(input);
+
+      return agent.stream({
+        messages: input.messages,
+      });
+    },
+
     async generate(
       input: SlackGenerateInput,
     ): Promise<HaloResult<SlackGenerateOutput>> {
@@ -213,7 +247,7 @@ After fetching, analyze and extract the pain point or feature request.`,
 
       if (mode === "chat") {
         throw new Error(
-          "Chat mode is not yet implemented - use streamText directly for now",
+          "Chat mode uses streaming - use halo.slack.chat() instead",
         );
       }
 

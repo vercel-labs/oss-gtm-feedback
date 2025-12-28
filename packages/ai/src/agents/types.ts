@@ -1,4 +1,4 @@
-import type { UIMessageChunk } from "ai";
+import type { ModelMessage, StreamTextResult, UIMessageChunk } from "ai";
 
 export interface HaloResult<T> {
   output: T;
@@ -44,6 +44,17 @@ export interface SlackGenerateInput {
   };
 }
 
+export interface SlackChatInput {
+  messages: ModelMessage[];
+  isDirectMessage?: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  tools?: Record<string, any>;
+  getActiveTools?: () => string[];
+  /** Context passed to tools via experimental_context */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  context?: Record<string, any>;
+}
+
 export interface SlackExtractionOutput {
   type: "extraction";
   summary?: string;
@@ -52,20 +63,15 @@ export interface SlackExtractionOutput {
   source: "message" | "thread";
 }
 
-export interface SlackChatOutput {
-  type: "chat";
-  textStream: AsyncIterable<UIMessageChunk>;
-}
-
 export interface SlackComposeOutput {
   type: "compose";
   message: string;
 }
 
-export type SlackGenerateOutput =
-  | SlackExtractionOutput
-  | SlackChatOutput
-  | SlackComposeOutput;
+export type SlackGenerateOutput = SlackExtractionOutput | SlackComposeOutput;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type SlackChatOutput = StreamTextResult<any, any>;
 
 // Request types
 
@@ -186,6 +192,7 @@ export interface AnalyticsGenerateOutput {
 
 export interface HaloSlack {
   generate(input: SlackGenerateInput): Promise<HaloResult<SlackGenerateOutput>>;
+  chat(input: SlackChatInput): Promise<SlackChatOutput>;
 }
 
 export interface HaloRequest {
