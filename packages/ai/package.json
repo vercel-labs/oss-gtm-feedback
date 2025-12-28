@@ -28,7 +28,6 @@
     "./agents/search": "./src/agents/search/index.ts",
     "./agents/analytics": "./src/agents/analytics/index.ts",
     "./agents/identity": "./src/agents/identity/index.ts",
-    "./slack": "./src/agents/slack.ts",
     "./embeddings": "./src/embeddings/index.ts"
   }
 }
