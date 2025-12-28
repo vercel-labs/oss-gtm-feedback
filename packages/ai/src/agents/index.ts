@@ -24,6 +24,7 @@ import { createSlackAgent } from "./slack/index";
 import { createFeedbackAgent } from "./feedback/index";
 import { createSearchAgent } from "./search/index";
 import { createAnalyticsAgent } from "./analytics/index";
+import { createIdentityAgent } from "./identity/index";
 
 import { type SlackToolContext, defaultSlackToolContext } from "./slack/tools";
 import {
@@ -74,6 +75,7 @@ export function createHalo(overrides: HaloContext = {}): HaloType {
     feedback: createFeedbackAgent(feedbackContext),
     search: createSearchAgent(searchContext),
     analytics: createAnalyticsAgent(analyticsContext),
+    identity: createIdentityAgent(),
   };
 }
 
@@ -107,6 +109,9 @@ export type {
   AnalyticsGenerateOutput,
   AnalyticsSection,
   AnalyticsScope,
+  HaloIdentity,
+  IdentityGenerateInput,
+  IdentityGenerateOutput,
 } from "./types";
 
 export type { SlackToolContext } from "./slack/tools";
@@ -123,8 +128,10 @@ export { createSlackAgent } from "./slack/index";
 export { createFeedbackAgent } from "./feedback/index";
 export { createSearchAgent } from "./search/index";
 export { createAnalyticsAgent } from "./analytics/index";
+export { createIdentityAgent } from "./identity/index";
 
 export { slackTools } from "./slack/tools";
 export { feedbackTools } from "./feedback/tools";
 export { searchTools } from "./search/tools";
 export { analyticsTools } from "./analytics/tools";
+export { identityTools } from "./identity/tools";

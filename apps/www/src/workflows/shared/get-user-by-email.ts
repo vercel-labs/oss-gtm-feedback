@@ -1,4 +1,4 @@
-import { emailMatchingAgent } from "@feedback/ai/slack";
+import { halo } from "@feedback/ai/agents";
 import { db } from "@feedback/db";
 import { users } from "@feedback/db/schema";
 
@@ -21,30 +21,14 @@ export async function getUserByEmail(
     return user.id;
   }
 
-  // If no exact match, use AI to find potential matches
+  // Use AI to find potential matches
   // This handles cases where emails might be aliases or name variations
-  const allUsers = await db.query.users.findMany({
-    columns: {
-      id: true,
-      email: true,
-      name: true,
-    },
-  });
+  const result = await halo.identity.generate({ email });
+  const match = result.output;
 
-  if (allUsers.length > 0) {
-    const result = await emailMatchingAgent.generate({
-      prompt: `Target email to match: ${email}
-
-Available user emails:
-${allUsers.map((u) => `- User ID: ${u.id}\n  Email: ${u.email}\n  Name: ${u.name}`).join("\n\n")}`,
-    });
-
-    const match = result.output;
-
-    // Only return userId if confidence is >= 0.8
-    if (match.confidence >= 0.8 && match.userId) {
-      return match.userId;
-    }
+  // Only return userId if confidence is >= 0.8
+  if (match.confidence >= 0.8 && match.userId) {
+    return match.userId;
   }
 
   // If no match found, create a new user

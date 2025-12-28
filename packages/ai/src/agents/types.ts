@@ -146,6 +146,18 @@ export interface SearchGenerateOutput {
   matches: SearchMatch[];
 }
 
+// Identity types
+
+export interface IdentityGenerateInput {
+  email: string;
+}
+
+export interface IdentityGenerateOutput {
+  userId: string | null;
+  confidence: number;
+  reason?: string;
+}
+
 // Analytics types
 
 export interface AnalyticsGenerateInput {
@@ -192,9 +204,16 @@ export interface HaloAnalytics {
   ): Promise<HaloResult<AnalyticsGenerateOutput>>;
 }
 
+export interface HaloIdentity {
+  generate(
+    input: IdentityGenerateInput,
+  ): Promise<HaloResult<IdentityGenerateOutput>>;
+}
+
 export interface Halo {
   slack: HaloSlack;
   feedback: HaloFeedback;
   search: HaloSearch;
   analytics: HaloAnalytics;
+  identity: HaloIdentity;
 }

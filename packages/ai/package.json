@@ -27,10 +27,8 @@
     "./agents/feedback": "./src/agents/feedback/index.ts",
     "./agents/search": "./src/agents/search/index.ts",
     "./agents/analytics": "./src/agents/analytics/index.ts",
+    "./agents/identity": "./src/agents/identity/index.ts",
     "./slack": "./src/agents/slack.ts",
-    "./wrapped": "./src/agents/wrapped.ts",
-    "./embeddings": "./src/embeddings/index.ts",
-    "./area-insights": "./src/agents/area-insights.ts",
-    "./tools/area-insights": "./src/tools/area-insights/index.ts"
+    "./embeddings": "./src/embeddings/index.ts"
   }
 }
