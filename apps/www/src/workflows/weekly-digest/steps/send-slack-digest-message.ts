@@ -18,7 +18,7 @@ export async function sendSlackDigestMessage({
   recentFeedback: Array<
     Feedback & {
       account?: { name: string } | null;
-      request?: { title: string; slug: string | null } | null;
+      request?: { title: string; slug: string } | null;
     }
   >;
   productAreaMetrics: ProductAreaMetric[];
@@ -70,17 +70,10 @@ export async function sendSlackDigestMessage({
     for (const fb of recentFeedback) {
       const accountName = fb.account?.name || fb.accountId;
       const requestTitle = fb.request?.title || "Unknown Request";
-      const requestSlug = fb.request?.slug;
-      const requestUrl = requestSlug
-        ? `${baseUrl}/requests/${requestSlug}`
-        : fb.requestId
-          ? `${baseUrl}/requests/${fb.requestId}`
-          : "";
-      if (requestUrl) {
-        message += `• *${accountName}* - <${requestUrl}|${requestTitle}>\n`;
-      } else {
-        message += `• *${accountName}* - ${requestTitle}\n`;
-      }
+      if (!fb.request) continue;
+
+      const requestUrl = `${baseUrl}/requests/${fb.request.slug}`;
+      message += `• *${accountName}* - <${requestUrl}|${requestTitle}>\n`;
     }
   }
   // Send to Slack

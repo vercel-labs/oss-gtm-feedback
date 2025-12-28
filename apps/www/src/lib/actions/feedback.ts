@@ -128,10 +128,12 @@ export const createNewCustomerFeedback = authActionClient
       // Get request to get slug for workflow
       const request = await getRequestBySlugOrId({ id: requestId });
 
-      // Revalidate the request detail page to show the new feedback
-      if (request?.slug) {
-        revalidatePath(`/requests/${request.slug}`);
+      if (!request) {
+        throw new Error(`Request not found: ${requestId}`);
       }
+
+      // Revalidate the request detail page to show the new feedback
+      revalidatePath(`/requests/${request.slug}`);
 
       // Start async workflow for new feedback (includes cache, tracking, SFDC, and firehose)
       await start(newFeedbackWorkflow, [
@@ -141,7 +143,7 @@ export const createNewCustomerFeedback = authActionClient
           accountId,
           requestId,
           creatorId: user.id,
-          requestSlug: request?.slug || null,
+          requestSlug: request.slug,
         },
       ]);
 
@@ -149,7 +151,7 @@ export const createNewCustomerFeedback = authActionClient
         success: true,
         data: newFeedback,
         matched: true,
-        requestSlug: request?.slug || null,
+        requestSlug: request.slug,
       };
     }
 

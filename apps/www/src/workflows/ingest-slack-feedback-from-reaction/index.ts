@@ -86,10 +86,7 @@ export async function ingestSlackFeedbackFromReactionWorkflow(args: Args) {
   if (matchResult.requestId && matchResult.confidence >= CONFIDENCE_THRESHOLD) {
     // Match found - get slug and return request link
     const slug = await getRequestSlug(matchResult.requestId);
-    const baseUrl = appUrl;
-    const requestUrl = slug
-      ? `${baseUrl}/requests/${slug}`
-      : `${baseUrl}/requests/${matchResult.requestId}`;
+    const requestUrl = `${appUrl}/requests/${slug}`;
 
     // Get request title from search result
     const requestTitle = topMatch.title || "Request";

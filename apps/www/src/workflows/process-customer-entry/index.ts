@@ -133,10 +133,11 @@ export async function processCustomerFeedback(args: Args) {
 
         if (slackUserId) {
           const requestMetadata = await getRequestMetadata(requestId);
-          const baseUrl = appUrl;
-          const requestUrl = requestMetadata?.slug
-            ? `${baseUrl}/requests/${requestMetadata.slug}`
-            : `${baseUrl}/requests/${requestId}`;
+          if (!requestMetadata) {
+            throw new Error(`Request not found: ${requestId}`);
+          }
+
+          const requestUrl = `${appUrl}/requests/${requestMetadata.slug}`;
 
           // AI-generated message for high confidence auto-add
           const message = await generateSlackMessageStep(
@@ -161,10 +162,7 @@ export async function processCustomerFeedback(args: Args) {
       if (slackUserId && matchResult.requestId) {
         // Get request slug for URL
         const slug = await getRequestSlug(matchResult.requestId);
-        const baseUrl = appUrl;
-        const requestUrl = slug
-          ? `${baseUrl}/requests/${slug}`
-          : `${baseUrl}/requests/${matchResult.requestId}`;
+        const requestUrl = `${appUrl}/requests/${slug}`;
 
         // Generate approval message
         const approvalMessage = await generateSlackMessageStep(
@@ -381,6 +379,9 @@ export async function processCustomerFeedback(args: Args) {
     // Step 5: Send DM to Slack user (for both Slack and UI sources)
     try {
       const requestMetadata = await getRequestMetadata(requestId);
+      if (!requestMetadata) {
+        throw new Error(`Request not found: ${requestId}`);
+      }
 
       const slackUserId = await getSlackUserId({ source, submittedBy, userId });
 
@@ -394,10 +395,7 @@ export async function processCustomerFeedback(args: Args) {
         matchResult.requestId && matchResult.confidence >= AUTO_MATCH_THRESHOLD;
 
       if (slackUserId && !wasApprovalFlow && !wasHighConfidenceAutoAdd) {
-        const baseUrl = appUrl;
-        const requestUrl = requestMetadata?.slug
-          ? `${baseUrl}/requests/${requestMetadata.slug}`
-          : `${baseUrl}/requests/${requestId}`;
+        const requestUrl = `${appUrl}/requests/${requestMetadata.slug}`;
 
         const matched =
           !!matchResult.requestId &&

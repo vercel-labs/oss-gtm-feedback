@@ -1,8 +1,6 @@
 import { db } from "@feedback/db";
 
-export async function getRequestSlug(
-  requestId: string,
-): Promise<string | null> {
+export async function getRequestSlug(requestId: string): Promise<string> {
   "use step";
 
   const request = await db.query.requests.findFirst({
@@ -12,5 +10,9 @@ export async function getRequestSlug(
     },
   });
 
-  return request?.slug || null;
+  if (!request) {
+    throw new Error(`Request not found: ${requestId}`);
+  }
+
+  return request.slug;
 }

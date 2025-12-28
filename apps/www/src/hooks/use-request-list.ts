@@ -6,7 +6,7 @@ import useSWR from "swr";
 type RequestSummary = {
   id: string;
   title: string;
-  slug: string | null;
+  slug: string;
 };
 
 const fetcher = async (url: string) => {
@@ -38,7 +38,7 @@ export function useRequestList(searchTerm: string = "") {
       .filter(
         (item) =>
           item.title.toLowerCase().includes(normalizedSearch) ||
-          item.slug?.toLowerCase().includes(normalizedSearch),
+          item.slug.toLowerCase().includes(normalizedSearch),
       )
       .slice(0, 10);
   }, [allRequests, searchTerm]);

@@ -87,7 +87,7 @@ export default function SearchRequestsInput({
     () =>
       requests.map((item) => ({
         ...item,
-        keywords: item.slug ? [item.slug, item.slug.replace(/-/g, " ")] : [],
+        keywords: [item.slug, item.slug.replace(/-/g, " ")],
       })),
     [requests],
   );

@@ -90,7 +90,7 @@ export async function markRequestShippedWorkflow(args: Args): Promise<Result> {
   // Step 6: Generate notification message using AI
   const notificationMessage = await generateShippedNotification(
     request.title,
-    request.slug || request.id,
+    request.slug,
   );
 
   // Step 7: Send DMs to all followers
