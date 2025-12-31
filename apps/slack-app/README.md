@@ -19,7 +19,14 @@ Slack app for capturing feedback via reactions, commands, and AI assistant. Buil
 
    [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel-saleseng/ai-cloud-feedback-demo&root-directory=apps/slack-app&project-name=gtm-feedback-slack&repository-name=gtm-feedback&env=SLACK_SIGNING_SECRET,SLACK_BOT_TOKEN,SLACK_APP_VERIFICATION&envDescription=Slack%20app%20credentials%20from%20api.slack.com%2Fapps&envLink=https://api.slack.com/apps)
 
-3. **Update Slack App URLs**
+3. **Add `:gtm-feedback:` emoji**
+
+   Add a `:gtm-feedback:` custom emoji to your Slack workspace. This emoji is required for the reaction-based feedback feature to work. Users can react to messages with `:gtm-feedback:` to capture feedback.
+
+   - Go to your workspace settings → Customize → Emoji
+   - Add a custom emoji named `gtm-feedback` (or upload an image and name it `gtm-feedback`)
+
+4. **Update Slack App URLs**
 
    After deployment, update your Slack app's Request URL to point to your Vercel deployment:
    - Event Subscriptions → Request URL: `https://your-app.vercel.app/api/slack/events`
