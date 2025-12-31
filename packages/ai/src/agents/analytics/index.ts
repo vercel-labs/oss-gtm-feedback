@@ -11,8 +11,8 @@ import type {
   AnalyticsGenerateInput,
   AnalyticsGenerateOutput,
   AnalyticsScope,
-  HaloAnalytics,
-  HaloResult,
+  AgentAnalytics,
+  AgentResult,
 } from "../types";
 
 const insightVisualKindSchema = z.enum([
@@ -84,7 +84,7 @@ Use generatedAt: "${generatedAt}"`;
 
 export function createAnalyticsAgent(
   overrides: AnalyticsToolContext = {},
-): HaloAnalytics {
+): AgentAnalytics {
   const context: AnalyticsToolContext = {
     ...defaultAnalyticsToolContext,
     ...overrides,
@@ -93,7 +93,7 @@ export function createAnalyticsAgent(
   return {
     async generate(
       input: AnalyticsGenerateInput,
-    ): Promise<HaloResult<AnalyticsGenerateOutput>> {
+    ): Promise<AgentResult<AnalyticsGenerateOutput>> {
       const generatedAt = new Date().toISOString();
       const agent = createAgent(context);
       const prompt = buildPrompt(input.scope, generatedAt);

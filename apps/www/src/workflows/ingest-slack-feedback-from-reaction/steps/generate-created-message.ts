@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 
 export async function generateCreatedMessage({
   requestUrl,
@@ -9,7 +9,7 @@ export async function generateCreatedMessage({
 }): Promise<string> {
   "use step";
 
-  const result = await halo.slack.generate({
+  const result = await agent.slack.generate({
     mode: "compose",
     composeType: "created_confirmation",
     composeContext: { requestUrl, requestTitle },

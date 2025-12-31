@@ -2,8 +2,8 @@ import { Output, ToolLoopAgent } from "ai";
 
 import { claudeHaiku } from "../../models";
 import type {
-  HaloIdentity,
-  HaloResult,
+  AgentIdentity,
+  AgentResult,
   IdentityGenerateInput,
   IdentityGenerateOutput,
 } from "../types";
@@ -18,11 +18,11 @@ const identityAgent = new ToolLoopAgent({
   output: Output.object({ schema: identityOutputSchema }),
 });
 
-export function createIdentityAgent(): HaloIdentity {
+export function createIdentityAgent(): AgentIdentity {
   return {
     async generate(
       input: IdentityGenerateInput,
-    ): Promise<HaloResult<IdentityGenerateOutput>> {
+    ): Promise<AgentResult<IdentityGenerateOutput>> {
       const { email } = input;
 
       const result = await identityAgent.generate({

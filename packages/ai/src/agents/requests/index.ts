@@ -11,8 +11,8 @@ import {
 import type {
   RequestGenerateInput,
   RequestGenerateOutput,
-  HaloRequest,
-  HaloResult,
+  AgentRequest,
+  AgentResult,
 } from "../types";
 
 const matchOutputSchema = z.object({
@@ -150,11 +150,11 @@ function formatProductAreas(
 
 export function createRequestAgent(
   context: RequestToolContext = {},
-): HaloRequest {
+): AgentRequest {
   return {
     async generate(
       input: RequestGenerateInput,
-    ): Promise<HaloResult<RequestGenerateOutput>> {
+    ): Promise<AgentResult<RequestGenerateOutput>> {
       const mode = inferMode(input);
       let hasTools: boolean;
 

@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 import { db } from "@feedback/db";
 import { users } from "@feedback/db/schema";
 
@@ -23,7 +23,7 @@ export async function getUserByEmail(
 
   // Use AI to find potential matches
   // This handles cases where emails might be aliases or name variations
-  const result = await halo.identity.generate({ email });
+  const result = await agent.identity.generate({ email });
   const match = result.output;
 
   // Only return userId if confidence is >= 0.8

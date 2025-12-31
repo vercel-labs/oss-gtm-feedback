@@ -16,7 +16,7 @@ export const defaultFetchThreadMessages = async (
 ): Promise<unknown[]> => {
   throw new Error(
     `fetchThreadMessages not configured. Cannot fetch thread "${threadTs}" from channel "${channel}". ` +
-      "Provide a Slack context via createHalo({ slack: { fetchThreadMessages: ... } })",
+      "Provide a Slack context via createAgent({ slack: { fetchThreadMessages: ... } })",
   );
 };
 
@@ -26,7 +26,7 @@ export const defaultFetchChannelMessages = async (
 ): Promise<unknown[]> => {
   throw new Error(
     `fetchChannelMessages not configured. Cannot fetch messages from channel "${channel}". ` +
-      "Provide a Slack context via createHalo({ slack: { fetchChannelMessages: ... } })",
+      "Provide a Slack context via createAgent({ slack: { fetchChannelMessages: ... } })",
   );
 };
 

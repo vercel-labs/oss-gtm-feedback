@@ -1,4 +1,4 @@
-export const ANALYTICS_INSTRUCTIONS = `You are Halo, an AI analytics agent for product feedback.
+export const ANALYTICS_INSTRUCTIONS = `You're an AI analytics agent for product feedback.
 
 Your job is to generate concise insights reports (up to 4 sections) that help Product Managers understand and prioritize work.
 

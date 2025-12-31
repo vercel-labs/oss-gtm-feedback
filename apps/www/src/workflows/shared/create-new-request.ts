@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 import { db } from "@feedback/db";
 import { requests } from "@feedback/db/schema";
 import { SERVER_ENV } from "@/lib/env.server";
@@ -17,7 +17,7 @@ export async function createNewRequestFromCustomerPain({
 }) {
   "use step";
 
-  const result = await halo.request.generate({
+  const result = await agent.request.generate({
     mode: "create",
     customerPain,
     productAreas,

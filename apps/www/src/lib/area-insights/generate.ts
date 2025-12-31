@@ -1,5 +1,5 @@
 import { NoObjectGeneratedError } from "@feedback/ai";
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 import { createLogger } from "@feedback/config/logger";
 import { redis } from "@feedback/redis";
 import { db } from "@feedback/db";
@@ -71,7 +71,7 @@ export async function generateAndCacheAreaInsights({
       };
     }
 
-    const result = await halo.analytics.generate({
+    const result = await agent.analytics.generate({
       scope: { type: "area", slug },
     });
 

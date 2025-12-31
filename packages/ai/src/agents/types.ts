@@ -1,6 +1,6 @@
-import type { ModelMessage, StreamTextResult, UIMessageChunk } from "ai";
+import type { ModelMessage, StreamTextResult } from "ai";
 
-export interface HaloResult<T> {
+export interface AgentResult<T> {
   output: T;
   usage?: {
     inputTokens: number;
@@ -190,39 +190,41 @@ export interface AnalyticsGenerateOutput {
 
 // Agent interfaces
 
-export interface HaloSlack {
-  generate(input: SlackGenerateInput): Promise<HaloResult<SlackGenerateOutput>>;
+export interface AgentSlack {
+  generate(
+    input: SlackGenerateInput,
+  ): Promise<AgentResult<SlackGenerateOutput>>;
   chat(input: SlackChatInput): Promise<SlackChatOutput>;
 }
 
-export interface HaloRequest {
+export interface AgentRequest {
   generate(
     input: RequestGenerateInput,
-  ): Promise<HaloResult<RequestGenerateOutput>>;
+  ): Promise<AgentResult<RequestGenerateOutput>>;
 }
 
-export interface HaloSearch {
+export interface AgentSearch {
   generate(
     input: SearchGenerateInput,
-  ): Promise<HaloResult<SearchGenerateOutput>>;
+  ): Promise<AgentResult<SearchGenerateOutput>>;
 }
 
-export interface HaloAnalytics {
+export interface AgentAnalytics {
   generate(
     input: AnalyticsGenerateInput,
-  ): Promise<HaloResult<AnalyticsGenerateOutput>>;
+  ): Promise<AgentResult<AnalyticsGenerateOutput>>;
 }
 
-export interface HaloIdentity {
+export interface AgentIdentity {
   generate(
     input: IdentityGenerateInput,
-  ): Promise<HaloResult<IdentityGenerateOutput>>;
+  ): Promise<AgentResult<IdentityGenerateOutput>>;
 }
 
-export interface Halo {
-  slack: HaloSlack;
-  request: HaloRequest;
-  search: HaloSearch;
-  analytics: HaloAnalytics;
-  identity: HaloIdentity;
+export interface Agent {
+  slack: AgentSlack;
+  request: AgentRequest;
+  search: AgentSearch;
+  analytics: AgentAnalytics;
+  identity: AgentIdentity;
 }

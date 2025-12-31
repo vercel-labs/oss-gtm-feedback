@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 
 type SlackMessage = {
   text?: string;
@@ -19,7 +19,7 @@ export async function summarizeMessages(messages: SlackMessage[]): Promise<{
     throw new Error("No messages to summarize");
   }
 
-  const result = await halo.slack.generate({
+  const result = await agent.slack.generate({
     mode: "extract",
     messages,
   });

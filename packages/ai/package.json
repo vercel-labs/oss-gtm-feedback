@@ -10,7 +10,7 @@
     "@feedback/db": "workspace:*",
     "@feedback/redis": "workspace:*",
     "@upstash/vector": "^1.0.0",
-    "ai": "6.0.3",
+    "ai": "6.0.5",
     "zod": "^4.2.1"
   },
   "devDependencies": {
@@ -24,7 +24,7 @@
     "./models": "./src/models.ts",
     "./agents": "./src/agents/index.ts",
     "./agents/slack": "./src/agents/slack/index.ts",
-    "./agents/feedback": "./src/agents/feedback/index.ts",
+    "./agents/requests": "./src/agents/requests/index.ts",
     "./agents/search": "./src/agents/search/index.ts",
     "./agents/analytics": "./src/agents/analytics/index.ts",
     "./agents/identity": "./src/agents/identity/index.ts",

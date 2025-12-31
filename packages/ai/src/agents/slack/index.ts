@@ -8,8 +8,8 @@ import {
   CHAT_INSTRUCTIONS,
 } from "./prompts";
 import type {
-  HaloResult,
-  HaloSlack,
+  AgentResult,
+  AgentSlack,
   SlackGenerateInput,
   SlackGenerateOutput,
   SlackChatOutput,
@@ -169,7 +169,7 @@ Keep it concise and natural.`;
   }
 }
 
-export function createSlackAgent(context: SlackToolContext = {}): HaloSlack {
+export function createSlackAgent(context: SlackToolContext = {}): AgentSlack {
   return {
     async chat(input: SlackChatInput): Promise<SlackChatOutput> {
       const agent = createChatAgent(input);
@@ -181,7 +181,7 @@ export function createSlackAgent(context: SlackToolContext = {}): HaloSlack {
 
     async generate(
       input: SlackGenerateInput,
-    ): Promise<HaloResult<SlackGenerateOutput>> {
+    ): Promise<AgentResult<SlackGenerateOutput>> {
       const mode = inferMode(input);
 
       if (mode === "extract") {
@@ -247,11 +247,11 @@ After fetching, analyze and extract the pain point or feature request.`,
 
       if (mode === "chat") {
         throw new Error(
-          "Chat mode uses streaming - use halo.slack.chat() instead",
+          "Chat mode uses streaming - use agent.slack.chat() instead",
         );
       }
 
-      throw new Error(`Unknown Halo Slack mode: ${mode}`);
+      throw new Error(`Unknown Agent Slack mode: ${mode}`);
     },
   };
 }

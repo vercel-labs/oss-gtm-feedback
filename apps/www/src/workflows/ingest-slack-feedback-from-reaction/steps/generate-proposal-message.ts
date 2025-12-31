@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 
 export async function generateProposalMessage({
   summary,
@@ -7,7 +7,7 @@ export async function generateProposalMessage({
 }): Promise<string> {
   "use step";
 
-  const result = await halo.slack.generate({
+  const result = await agent.slack.generate({
     mode: "compose",
     composeType: "proposal",
     composeContext: { summary },

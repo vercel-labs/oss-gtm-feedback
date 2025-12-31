@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 import { appUrl } from "@feedback/config/url";
 
 export async function generateShippedNotification(
@@ -9,7 +9,7 @@ export async function generateShippedNotification(
 
   const requestUrl = `${appUrl}/requests/${requestSlug}`;
 
-  const result = await halo.slack.generate({
+  const result = await agent.slack.generate({
     mode: "compose",
     composeType: "shipped_notification",
     composeContext: { requestUrl, requestTitle },

@@ -1,4 +1,4 @@
-export const IDENTITY_MATCH_INSTRUCTIONS = `You are Halo, matching a target email address to users in the database.
+export const IDENTITY_MATCH_INSTRUCTIONS = `You're an AI agent that matches a target email address to users in the database.
 
 Process:
 1. First, call getAllUsers to fetch the list of users from the database

@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 import {
   createRequestEmbedding,
   findSimilarRequests,
@@ -81,7 +81,7 @@ export async function findRelatedRequests(requestId: string) {
       return;
     }
 
-    const result = await halo.request.generate({
+    const result = await agent.request.generate({
       mode: "find_related",
       requestId,
       customerPain: `${newRequest.title}: ${newRequest.description}`,

@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 
 type RequestItem = {
   id: string;
@@ -16,7 +16,7 @@ export async function semanticSearchRequests(
 ) {
   "use step";
 
-  const result = await halo.search.generate({
+  const result = await agent.search.generate({
     query,
     candidates: options?.candidates,
     context: options?.context,

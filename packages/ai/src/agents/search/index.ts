@@ -4,8 +4,8 @@ import { claudeHaiku } from "../../models";
 import { searchTools, type SearchToolContext } from "./tools";
 import { SEARCH_INSTRUCTIONS } from "./prompts";
 import type {
-  HaloResult,
-  HaloSearch,
+  AgentResult,
+  AgentSearch,
   SearchGenerateInput,
   SearchGenerateOutput,
 } from "../types";
@@ -55,11 +55,13 @@ function formatCandidates(
     .join("\n\n");
 }
 
-export function createSearchAgent(context: SearchToolContext = {}): HaloSearch {
+export function createSearchAgent(
+  context: SearchToolContext = {},
+): AgentSearch {
   return {
     async generate(
       input: SearchGenerateInput,
-    ): Promise<HaloResult<SearchGenerateOutput>> {
+    ): Promise<AgentResult<SearchGenerateOutput>> {
       const hasTools = !input.candidates;
       const agent = createInternalSearchAgent(context, hasTools);
 

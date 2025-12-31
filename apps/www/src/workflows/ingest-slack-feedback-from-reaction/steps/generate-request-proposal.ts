@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 
 export async function generateRequestProposal({
   customerPain,
@@ -13,7 +13,7 @@ export async function generateRequestProposal({
 }> {
   "use step";
 
-  const result = await halo.request.generate({
+  const result = await agent.request.generate({
     mode: "create",
     customerPain,
     productAreas,

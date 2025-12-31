@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 
 export async function generateMatchMessage({
   requestUrl,
@@ -11,7 +11,7 @@ export async function generateMatchMessage({
 }): Promise<string> {
   "use step";
 
-  const result = await halo.slack.generate({
+  const result = await agent.slack.generate({
     mode: "compose",
     composeType: "match_notification",
     composeContext: { requestUrl, requestTitle, summary },

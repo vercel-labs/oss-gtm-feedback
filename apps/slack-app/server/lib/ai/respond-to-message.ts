@@ -1,6 +1,6 @@
 import type { KnownEventFromType } from "@slack/bolt";
 import type { ModelMessage } from "ai";
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 import { app } from "~/app";
 import { chatTools, getActiveTools } from "./tools";
 
@@ -25,7 +25,7 @@ export const createTextStream = async ({
     const channel = event.channel;
     const thread_ts = "thread_ts" in event ? event.thread_ts : event.ts;
 
-    const stream = await halo.slack.chat({
+    const stream = await agent.slack.chat({
       messages,
       isDirectMessage,
       tools: chatTools,

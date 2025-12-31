@@ -1,4 +1,4 @@
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 import {
   createRequestEmbedding,
   findSimilarRequests,
@@ -98,14 +98,14 @@ export async function processBatchRelatedRequests(
         continue;
       }
 
-      const haloResult = await halo.request.generate({
+      const agentResult = await agent.request.generate({
         mode: "find_related",
         requestId: requestItem.id,
         customerPain: `${requestItem.title}: ${requestItem.description}`,
         candidates: candidateRequests,
       });
 
-      const output = haloResult.output;
+      const output = agentResult.output;
       if (output.type !== "find_related") {
         throw new Error(`Expected find_related output, got ${output.type}`);
       }

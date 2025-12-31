@@ -1,4 +1,4 @@
-export const SEARCH_INSTRUCTIONS = `You are Halo, an AI agent that performs semantic search on customer feedback.
+export const SEARCH_INSTRUCTIONS = `You an AI agent that performs semantic search on customer feedback.
 
 Your job is to find feature requests that match a search query.
 

@@ -1,7 +1,7 @@
 import { redis } from "@feedback/redis";
 import { db } from "@feedback/db";
 import { requests } from "@feedback/db/schema";
-import { halo } from "@feedback/ai/agents";
+import { agent } from "@feedback/ai/agents";
 import { SERVER_ENV } from "@/lib/env.server";
 import { storeRequestEmbeddingStep } from "../shared/store-request-embedding";
 
@@ -27,7 +27,7 @@ export async function deleteUnprocessedFeedbackStep(
 export async function searchRequestsStep(customerPain: string) {
   "use step";
 
-  const result = await halo.search.generate({ query: customerPain });
+  const result = await agent.search.generate({ query: customerPain });
   return { matches: result.output.matches };
 }
 
@@ -37,7 +37,7 @@ export async function generateRequestFromPainStep(
 ) {
   "use step";
 
-  const result = await halo.request.generate({
+  const result = await agent.request.generate({
     mode: "create",
     customerPain,
     productAreas,
@@ -61,7 +61,7 @@ export async function createRequestStep({
 }) {
   "use step";
 
-  const generated = await halo.request.generate({
+  const generated = await agent.request.generate({
     mode: "create",
     customerPain,
     productAreas,
@@ -115,7 +115,7 @@ export async function generateSlackMessageStep(
 ): Promise<string> {
   "use step";
 
-  const result = await halo.slack.generate({
+  const result = await agent.slack.generate({
     mode: "compose",
     composeType,
     composeContext: context,

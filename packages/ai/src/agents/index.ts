@@ -1,18 +1,18 @@
 /**
- * Halo - The AI Agent for GTM Feedback
+ * Agent - The AI Agent for GTM Feedback
  *
  * Usage:
  * ```ts
- * import { halo } from "@feedback/ai/agents";
+ * import { agent } from "@feedback/ai/agents";
  *
- * const match = await halo.request.generate({
+ * const match = await agent.request.generate({
  *   customerPain: "Users can't export data to CSV",
  * });
  *
  * // Or create a custom instance with overrides
- * import { createHalo } from "@feedback/ai/agents";
+ * import { createAgent } from "@feedback/ai/agents";
  *
- * const myHalo = createHalo({
+ * const myAgent = createAgent({
  *   slack: {
  *     fetchThreadMessages: async (channel, ts) => slackClient.getThread(channel, ts),
  *   },
@@ -40,16 +40,16 @@ import {
   defaultAnalyticsToolContext,
 } from "./analytics/tools";
 
-import type { Halo as HaloType } from "./types";
+import type { Agent as AgentType } from "./types";
 
-export interface HaloContext {
+export interface AgentContext {
   slack?: Partial<SlackToolContext>;
   request?: Partial<RequestToolContext>;
   search?: Partial<SearchToolContext>;
   analytics?: Partial<AnalyticsToolContext>;
 }
 
-export function createHalo(overrides: HaloContext = {}): HaloType {
+export function createAgent(overrides: AgentContext = {}): AgentType {
   const slackContext: SlackToolContext = {
     ...defaultSlackToolContext,
     ...overrides.slack,
@@ -79,13 +79,13 @@ export function createHalo(overrides: HaloContext = {}): HaloType {
   };
 }
 
-export const halo = createHalo();
+export const agent = createAgent();
 
 // Types
 export type {
-  Halo,
-  HaloResult,
-  HaloSlack,
+  Agent,
+  AgentResult,
+  AgentSlack,
   SlackMode,
   SlackGenerateInput,
   SlackChatInput,
@@ -94,23 +94,23 @@ export type {
   SlackExtractionOutput,
   SlackComposeOutput,
   SlackRef,
-  HaloRequest,
+  AgentRequest,
   RequestGenerateInput,
   RequestGenerateOutput,
   RequestMatchOutput,
   RequestCreateOutput,
   RequestMatchOrCreateOutput,
   RequestRelatedOutput,
-  HaloSearch,
+  AgentSearch,
   SearchGenerateInput,
   SearchGenerateOutput,
   SearchMatch,
-  HaloAnalytics,
+  AgentAnalytics,
   AnalyticsGenerateInput,
   AnalyticsGenerateOutput,
   AnalyticsSection,
   AnalyticsScope,
-  HaloIdentity,
+  AgentIdentity,
   IdentityGenerateInput,
   IdentityGenerateOutput,
 } from "./types";

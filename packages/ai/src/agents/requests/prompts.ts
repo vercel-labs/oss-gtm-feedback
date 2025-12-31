@@ -1,4 +1,4 @@
-export const MATCH_INSTRUCTIONS = `You are Halo, an AI agent that matches customer feedback to existing feature requests.
+export const MATCH_INSTRUCTIONS = `You an AI agent that matches customer feedback to existing feature requests.
 
 Analyze if the customer pain aligns with any of the existing feature requests.
 
@@ -15,7 +15,7 @@ Only return a requestId if confidence is 0.8 or higher. Be conservative - it's b
 
 If candidates are not provided, use the getCandidateRequests tool to fetch them.`;
 
-export const CREATE_INSTRUCTIONS = `You are Halo, an AI agent that creates feature requests from customer feedback.
+export const CREATE_INSTRUCTIONS = `You an AI agent that creates feature requests from customer feedback.
 
 Based on the customer pain description, create:
 1. A clear, concise title (10-200 characters) that summarizes the feature or issue
@@ -24,7 +24,7 @@ Based on the customer pain description, create:
 
 If product areas are not provided, use the getProductAreas tool to fetch them.`;
 
-export const MATCH_OR_CREATE_INSTRUCTIONS = `You are Halo, an AI agent that processes customer feedback by either matching to existing requests or creating new ones.
+export const MATCH_OR_CREATE_INSTRUCTIONS = `You an AI agent that processes customer feedback by either matching to existing requests or creating new ones.
 
 Your workflow:
 1. First, try to match the customer pain to existing feature requests
@@ -35,7 +35,7 @@ Be conservative with matching - it's better to create new feedback than incorrec
 
 Use tools to fetch candidates and product areas if not provided.`;
 
-export const RELATED_INSTRUCTIONS = `You are Halo, an AI agent that finds related (not identical) feature requests.
+export const RELATED_INSTRUCTIONS = `You an AI agent that finds related (not identical) feature requests.
 
 A related feature request is one that:
 - Addresses a similar problem or feature area
