@@ -1,15 +1,20 @@
-import { shippedEphemeralAgent } from "@feedback/ai/slack";
+import { agent } from "@feedback/ai/agents";
 
 export async function generateEphemeralMessage(
-  feedbackTitle: string,
+  requestTitle: string,
 ): Promise<string> {
   "use step";
 
-  const aiResult = await shippedEphemeralAgent.generate({
-    prompt: `Feature request title: "${feedbackTitle}"
-
-Generate a brief confirmation message for the person who just marked this as shipped.`,
+  const result = await agent.slack.generate({
+    mode: "compose",
+    composeType: "shipped_ephemeral",
+    composeContext: { requestTitle },
   });
 
-  return aiResult.output.message;
+  const output = result.output;
+  if (output.type !== "compose") {
+    throw new Error(`Expected compose output, got ${output.type}`);
+  }
+
+  return output.message?.trim() || "";
 }

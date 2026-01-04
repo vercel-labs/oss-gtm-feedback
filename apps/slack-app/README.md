@@ -11,15 +11,22 @@ Slack app for capturing feedback via reactions, commands, and AI assistant. Buil
    - Install to workspace and note your credentials:
      - **Signing Secret** (Basic Information → App Credentials)
      - **Bot Token** (OAuth & Permissions → Bot User OAuth Token, starts with `xoxb-`)
-   - Generate a random string for `SLACK_APP_VERIFICATION` (shared secret between this app and the web app)
+   - Generate a random string for `SLACK_APP_VERIFICATION` (shared secret between this app and the web app). You can create one with `openssl rand -base64 32` in your terminal.
 
 2. **Deploy to Vercel**
 
    Click below and enter your Slack credentials when prompted:
 
-   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel-saleseng/ai-cloud-feedback-demo&root-directory=apps/slack-app&project-name=gtm-feedback-slack&repository-name=gtm-feedback&env=SLACK_SIGNING_SECRET,SLACK_BOT_TOKEN,SLACK_APP_VERIFICATION&envDescription=Slack%20app%20credentials%20from%20api.slack.com%2Fapps&envLink=https://api.slack.com/apps)
+   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel-saleseng/ai-cloud-feedback-demo&root-directory=apps/slack-app&project-name=gtm-feedback-slack&repository-name=gtm-feedback&env=SLACK_SIGNING_SECRET,SLACK_BOT_TOKEN,SLACK_APP_VERIFICATION&envDescription=Retrieve%20your%20Slack%20app%20credentials%20from%20api.slack.com%2Fapps&envLink=https://api.slack.com/apps)
 
-3. **Update Slack App URLs**
+3. **Add `:gtm-feedback:` emoji**
+
+   Add a `:gtm-feedback:` custom emoji to your Slack workspace. This emoji is required for the reaction-based feedback feature to work. Users can react to messages with `:gtm-feedback:` to capture feedback.
+
+   - Go to your workspace settings → Customize → Emoji
+   - Add a custom emoji named `gtm-feedback` (or upload an image and name it `gtm-feedback`)
+
+4. **Update Slack App URLs**
 
    After deployment, update your Slack app's Request URL to point to your Vercel deployment:
    - Event Subscriptions → Request URL: `https://your-app.vercel.app/api/slack/events`
@@ -39,7 +46,9 @@ Slack app for capturing feedback via reactions, commands, and AI assistant. Buil
    cp .env.example .env
    ```
 
-   Add your `SLACK_SIGNING_SECRET`, `SLACK_BOT_TOKEN`, and other credentials.
+   Add your `SLACK_SIGNING_SECRET`, `SLACK_BOT_TOKEN`, and other credentials. 
+   
+   Continue following these steps under [Environment Setup](https://vercel.com/templates/ai/slack-agent-template).
 
 3. **Link to your Slack app**
 

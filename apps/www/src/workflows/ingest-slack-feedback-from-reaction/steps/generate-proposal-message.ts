@@ -1,4 +1,4 @@
-import { proposalMessageAgent } from "@feedback/ai/slack";
+import { agent } from "@feedback/ai/agents";
 
 export async function generateProposalMessage({
   summary,
@@ -7,18 +7,16 @@ export async function generateProposalMessage({
 }): Promise<string> {
   "use step";
 
-  const result = await proposalMessageAgent.generate({
-    prompt: `Thread Summary: ${summary}
-
-Generate a friendly message explaining that no existing feedback was found and you can create new feedback to track this. Do NOT include the title or description - those will be shown separately.`,
+  const result = await agent.slack.generate({
+    mode: "compose",
+    composeType: "proposal",
+    composeContext: { summary },
   });
 
-  const message = result.output.message?.trim();
-
-  if (!message || message.length === 0) {
-    // Fallback message if AI doesn't generate one
-    return "I looked through your thread but didn't find any existing feedback that matches. Here's what I'd propose creating:";
+  const output = result.output;
+  if (output.type !== "compose") {
+    throw new Error(`Expected compose output, got ${output.type}`);
   }
 
-  return message;
+  return output.message?.trim() || "";
 }

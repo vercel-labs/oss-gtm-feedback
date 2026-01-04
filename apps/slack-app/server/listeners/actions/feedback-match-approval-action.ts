@@ -7,7 +7,7 @@ import { appUrl } from "@feedback/config/url";
 
 import { slackAppFetch } from "~/lib/fetcher";
 
-export const entryMatchApprovalCallback = async ({
+export const feedbackMatchApprovalCallback = async ({
   action,
   ack,
   logger,
@@ -19,25 +19,28 @@ export const entryMatchApprovalCallback = async ({
 
     const { value } = action;
     if (!value) {
-      logger.error("No value in entry match approval action");
+      logger.error("No value in feedback match approval action");
       return;
     }
 
-    // Value format: entry_match_approval:${userId}:${timestamp}:${action}
+    // Value format: feedback_match_approval:${userId}:${timestamp}:${action}
     const parts = value.split(":");
-    if (parts.length !== 4 || parts[0] !== "entry_match_approval") {
-      logger.error(`Invalid entry match approval value format: ${value}`);
+    if (parts.length !== 4 || parts[0] !== "feedback_match_approval") {
+      logger.error(`Invalid feedback match approval value format: ${value}`);
       return;
     }
 
     const [, userId, timestamp, actionType] = parts;
-    const token = `entry_match_approval:${userId}:${timestamp}`;
+    const token = `feedback_match_approval:${userId}:${timestamp}`;
     const approved = actionType === "approve";
 
-    logger.info(`Entry match approval: ${approved ? "approved" : "declined"}`, {
-      token,
-      userId,
-    });
+    logger.info(
+      `Feedback match approval: ${approved ? "approved" : "declined"}`,
+      {
+        token,
+        userId,
+      },
+    );
 
     // Get the original message content for later use
     const messageTimestamp = body.message?.ts;
@@ -46,15 +49,15 @@ export const entryMatchApprovalCallback = async ({
       (block: { type?: string }) => block.type === "section",
     );
     const originalText =
-      originalSectionBlock?.text?.text || "Entry Match Approval";
+      originalSectionBlock?.text?.text || "Feedback Match Approval";
     const updateChannel = body.channel?.id || body.user.id;
 
     // Update the original message to disable buttons and show status
     if (messageTimestamp) {
       try {
         const statusText = approved
-          ? "✅ Adding feedback to existing feature request..."
-          : "❌ Creating new feature request...";
+          ? "✅ Adding feedback to existing request..."
+          : "❌ Creating new request...";
 
         logger.info("Updating message to remove buttons", {
           channel: updateChannel,
@@ -139,6 +142,6 @@ export const entryMatchApprovalCallback = async ({
       });
     }
   } catch (error) {
-    logger.error("Entry match approval action handler failed:", error);
+    logger.error("Feedback match approval action handler failed:", error);
   }
 };

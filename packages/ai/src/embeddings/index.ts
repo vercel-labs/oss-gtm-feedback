@@ -1,3 +1,4 @@
+import { createOpenAI } from "@ai-sdk/openai";
 import { Index } from "@upstash/vector";
 import { embed, embedMany } from "ai";
 
@@ -47,9 +48,10 @@ export async function createRequestEmbedding(
   }
 
   try {
+    const openai = createOpenAI({ apiKey });
     const text = `${title}\n\n${description}`;
-    const result = await embed({
-      model: "openai/text-embedding-3-small",
+    const { embedding } = await embed({
+      model: openai.embeddingModel("text-embedding-3-small"),
       value: text,
       providerOptions: {
         openai: {
@@ -58,7 +60,7 @@ export async function createRequestEmbedding(
       },
     });
 
-    return result.embedding;
+    return embedding;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("Failed to create embedding:", errorMessage);
@@ -80,9 +82,10 @@ export async function createRequestEmbeddings(
   }
 
   try {
+    const openai = createOpenAI({ apiKey });
     const texts = items.map((item) => `${item.title}\n\n${item.description}`);
-    const result = await embedMany({
-      model: "openai/text-embedding-3-small",
+    const { embeddings } = await embedMany({
+      model: openai.embeddingModel("text-embedding-3-small"),
       values: texts,
       providerOptions: {
         openai: {
@@ -91,7 +94,7 @@ export async function createRequestEmbeddings(
       },
     });
 
-    return result.embeddings;
+    return embeddings;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(

@@ -33,10 +33,7 @@ export const metadata: Metadata = {
     default: "gtm/feedback",
   },
   description: "the home for gtm & product idea sharing and accountability",
-  metadataBase:
-    process.env.NODE_ENV === "development"
-      ? new URL("http://localhost:3000")
-      : new URL(appUrl),
+  metadataBase: new URL(appUrl),
   openGraph: {
     title: {
       template: "%s | gtm/feedback",

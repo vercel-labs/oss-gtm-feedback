@@ -1,4 +1,4 @@
-import { relatedRequestMatchingAgent } from "@feedback/ai/slack";
+import { agent } from "@feedback/ai/agents";
 import {
   createRequestEmbedding,
   findSimilarRequests,
@@ -13,19 +13,17 @@ export async function findRelatedRequests(requestId: string) {
   "use step";
 
   try {
-    // Check if Upstash Vector is configured
     if (
       !SERVER_ENV.UPSTASH_VECTOR_REST_URL ||
       !SERVER_ENV.UPSTASH_VECTOR_REST_TOKEN ||
       !SERVER_ENV.OPENAI_API_KEY
     ) {
       console.warn(
-        "Missing required environment variables, skipping related request search",
+        "Missing required environment variables, skipping related requests search",
       );
       return;
     }
 
-    // Get the new request details
     const newRequest = await db.query.requests.findFirst({
       where: (requests, { eq }) => eq(requests.id, requestId),
       columns: {
@@ -38,11 +36,10 @@ export async function findRelatedRequests(requestId: string) {
 
     if (!newRequest) {
       throw new FatalError(
-        `Request ${requestId} not found, skipping related request search`,
+        `Request ${requestId} not found, skipping related requests search`,
       );
     }
 
-    // Create embedding for the new request
     const embedding = await createRequestEmbedding(
       newRequest.title,
       newRequest.description,
@@ -51,11 +48,10 @@ export async function findRelatedRequests(requestId: string) {
 
     if (!embedding) {
       throw new Error(
-        `Failed to create embedding for request ${requestId}, skipping related request search`,
+        `Failed to create embedding for request ${requestId}, skipping related requests search`,
       );
     }
 
-    // Search for similar requests using embeddings (top 10 candidates)
     const similarResults = await findSimilarRequests(
       embedding,
       SERVER_ENV.UPSTASH_VECTOR_REST_URL,
@@ -69,7 +65,6 @@ export async function findRelatedRequests(requestId: string) {
       return;
     }
 
-    // Get full details of candidate requests
     const candidateIds = similarResults.map((r) => r.id);
     const candidateRequests = await db.query.requests.findMany({
       where: (requests, { inArray }) => inArray(requests.id, candidateIds),
@@ -86,66 +81,33 @@ export async function findRelatedRequests(requestId: string) {
       return;
     }
 
-    // Get all product areas for context
-    const allAreas = await db.query.areas.findMany({
-      columns: {
-        id: true,
-        name: true,
-      },
+    const result = await agent.request.generate({
+      mode: "find_related",
+      requestId,
+      customerPain: `${newRequest.title}: ${newRequest.description}`,
+      candidates: candidateRequests,
     });
 
-    const areaMap = new Map(allAreas.map((area) => [area.id, area.name]));
+    const output = result.output;
+    if (output.type !== "find_related") {
+      throw new Error(`Expected find_related output, got ${output.type}`);
+    }
 
-    // Format product areas for new request
-    const newRequestAreas = newRequest.areaIds
-      .map((areaId) => areaMap.get(areaId))
-      .filter(Boolean)
-      .join(", ");
-
-    // Format candidate requests for AI agent
-    const candidateRequestsFormatted = candidateRequests.map((item) => {
-      const candidateAreas = item.areaIds
-        .map((areaId) => areaMap.get(areaId))
-        .filter(Boolean)
-        .join(", ");
-
-      return `- ID: ${item.id}
-  Title: ${item.title}
-  Description: ${item.description}
-  Product Areas: ${candidateAreas || "None"}`;
-    });
-
-    // Use AI agent to confirm the best related request match
-    const matchResult = await relatedRequestMatchingAgent.generate({
-      prompt: `New Request:
-Title: ${newRequest.title}
-Description: ${newRequest.description}
-Product Areas: ${newRequestAreas || "None"}
-
-Candidate Related Requests:
-${candidateRequestsFormatted.join("\n\n")}`,
-    });
-
-    const result = matchResult.output;
-
-    // Only save if confidence meets threshold
-    if (result.relatedRequestId && result.confidence >= 0.8) {
-      // Update request record with related request ID
+    if (output.relatedRequestId && output.confidence >= 0.8) {
       await db
         .update(requests)
-        .set({ relatedRequestId: result.relatedRequestId })
+        .set({ relatedRequestId: output.relatedRequestId })
         .where(eq(requests.id, requestId));
 
       console.log(
-        `Linked request ${requestId} to related request ${result.relatedRequestId} (confidence: ${result.confidence})`,
+        `Linked request ${requestId} to related request ${output.relatedRequestId} (confidence: ${output.confidence})`,
       );
     } else {
       console.log(
-        `No related request found for ${requestId} (confidence: ${result.confidence || "N/A"})`,
+        `No related request found for ${requestId} (confidence: ${output.confidence || "N/A"})`,
       );
     }
   } catch (error) {
-    // Don't fail the workflow if related request search fails
     console.error(`Error finding related request for ${requestId}:`, error);
   }
 }

@@ -6,7 +6,7 @@ import { sendFirehoseSlackMessage } from "./steps/send-slack-message";
 type Args = {
   feedbackId: string;
   requestId: string;
-  requestSlug: string | null;
+  requestSlug: string;
   creatorId: string;
   accountId: string;
   severity: string;

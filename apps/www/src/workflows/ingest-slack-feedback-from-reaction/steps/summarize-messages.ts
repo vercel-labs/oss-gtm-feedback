@@ -1,4 +1,4 @@
-import { threadSummarizationAgent } from "@feedback/ai/slack";
+import { agent } from "@feedback/ai/agents";
 
 type SlackMessage = {
   text?: string;
@@ -19,19 +19,19 @@ export async function summarizeMessages(messages: SlackMessage[]): Promise<{
     throw new Error("No messages to summarize");
   }
 
-  // Format messages for the agent
-  const formattedMessages = messages
-    .map((msg, idx) => {
-      const text = msg.text || "";
-      const user = msg.user ? `<@${msg.user}>` : "Unknown";
-      return `Message ${idx + 1} (${user}): ${text}`;
-    })
-    .join("\n\n");
-
-  const result = await threadSummarizationAgent.generate({
-    prompt: `Slack Messages:
-${formattedMessages}`,
+  const result = await agent.slack.generate({
+    mode: "extract",
+    messages,
   });
 
-  return result.output;
+  const output = result.output;
+  if (output.type !== "extraction") {
+    throw new Error(`Expected extraction output, got ${output.type}`);
+  }
+
+  return {
+    summary: output.summary || "",
+    painDescription: output.painDescription,
+    isCustomerSpecific: output.isCustomerSpecific,
+  };
 }

@@ -42,11 +42,9 @@ const appMentionCallback = async ({
     }
 
     const textStream = await createTextStream({
-      messages,
-      channel,
-      thread_ts,
-      botId: context.botId,
       event,
+      messages,
+      botId: context.botId,
     });
 
     const streamer = client.chatStream({

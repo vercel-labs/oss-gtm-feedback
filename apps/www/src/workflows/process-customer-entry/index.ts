@@ -1,8 +1,5 @@
 import { createHook } from "workflow";
-import { getAllRequests } from "../shared/get-all-requests";
-import { semanticSearchRequests } from "../shared/semantic-search-requests";
 import { createFeedbackForRequest } from "../shared/create-feedback-for-request";
-import { createNewRequestFromCustomerPain } from "../shared/create-new-request";
 import { getAllProductAreas } from "../shared/get-all-product-areas";
 import { trackEvent } from "../shared/track-event";
 import { followRequestStep } from "../shared/follow-request";
@@ -11,13 +8,15 @@ import { getRequestMetadata } from "../shared/get-request-metadata";
 import { getCreatorEmail } from "../shared/get-creator-email";
 import { getSlackUserIdByEmail } from "../shared/slack/get-slack-user-id";
 import { appUrl } from "@feedback/config/url";
-import { deleteUnprocessedEntryStep } from "./steps";
-import { generateDmMessage } from "./steps/generate-dm-message";
-import { generateEntryMatchApprovalMessage } from "./steps/generate-entry-match-approval-message";
-import { sendEntryMatchApprovalDm } from "./steps/send-entry-match-approval-dm";
+import {
+  deleteUnprocessedFeedbackStep,
+  searchRequestsStep,
+  createRequestStep,
+  generateSlackMessageStep,
+  sendFeedbackMatchApprovalDm,
+  updateSlackMessage,
+} from "./steps";
 import { getRequestSlug } from "../ingest-slack-feedback-from-reaction/steps/get-request-slug";
-import { generateHighConfidenceMessage } from "./steps/generate-high-confidence-message";
-import { updateSlackMessage } from "./steps/update-slack-message";
 
 type Args = {
   customerPain: string;
@@ -77,16 +76,8 @@ export async function processCustomerFeedback(args: Args) {
   } = args;
 
   try {
-    // Step 1: Get all requests
-    const allRequests = await getAllRequests();
-
-    // Step 2: Use semantic search (embeddings + AI) to match customer pain to existing requests
-    const searchResult = await semanticSearchRequests(
-      customerPain,
-      allRequests,
-    );
-
-    console.log({ searchResult });
+    // Step 1: Use search agent to match customer pain to existing requests
+    const searchResult = await searchRequestsStep(customerPain);
 
     const AUTO_MATCH_THRESHOLD = 0.9;
     const APPROVAL_THRESHOLD = 0.8;
@@ -142,16 +133,17 @@ export async function processCustomerFeedback(args: Args) {
 
         if (slackUserId) {
           const requestMetadata = await getRequestMetadata(requestId);
-          const baseUrl = appUrl;
-          const requestUrl = requestMetadata?.slug
-            ? `${baseUrl}/requests/${requestMetadata.slug}`
-            : `${baseUrl}/requests/${requestId}`;
+          if (!requestMetadata) {
+            throw new Error(`Request not found: ${requestId}`);
+          }
+
+          const requestUrl = `${appUrl}/requests/${requestMetadata.slug}`;
 
           // AI-generated message for high confidence auto-add
-          const message = await generateHighConfidenceMessage({
-            requestUrl,
-            requestTitle: requestMetadata?.title,
-          });
+          const message = await generateSlackMessageStep(
+            "high_confidence_match",
+            { requestUrl, requestTitle: requestMetadata?.title },
+          );
 
           await sendSlackDm({ slackUserId, message });
         }
@@ -170,17 +162,17 @@ export async function processCustomerFeedback(args: Args) {
       if (slackUserId && matchResult.requestId) {
         // Get request slug for URL
         const slug = await getRequestSlug(matchResult.requestId);
-        const baseUrl = appUrl;
-        const requestUrl = slug
-          ? `${baseUrl}/requests/${slug}`
-          : `${baseUrl}/requests/${matchResult.requestId}`;
+        const requestUrl = `${appUrl}/requests/${slug}`;
 
         // Generate approval message
-        const approvalMessage = await generateEntryMatchApprovalMessage({
-          requestUrl,
-          requestTitle: matchResult.title || "Request",
-          customerPain,
-        });
+        const approvalMessage = await generateSlackMessageStep(
+          "approval_request",
+          {
+            requestUrl,
+            requestTitle: matchResult.title || "Request",
+            customerPain,
+          },
+        );
 
         // Create hook for approval
         const token = `feedback_match_approval:${userId}:${Date.now()}`;
@@ -192,7 +184,7 @@ export async function processCustomerFeedback(args: Args) {
         }>({ token });
 
         // Send approval DM
-        await sendEntryMatchApprovalDm({
+        await sendFeedbackMatchApprovalDm({
           token,
           slackUserId,
           message: approvalMessage,
@@ -242,7 +234,7 @@ export async function processCustomerFeedback(args: Args) {
         } else {
           // User declined - create new request
           const productAreas = await getAllProductAreas();
-          const newRequest = await createNewRequestFromCustomerPain({
+          const newRequest = await createRequestStep({
             customerPain,
             productAreas,
             metadata: {
@@ -297,7 +289,7 @@ export async function processCustomerFeedback(args: Args) {
       } else {
         // No Slack user ID - fall back to creating new request
         const productAreas = await getAllProductAreas();
-        const newRequest = await createNewRequestFromCustomerPain({
+        const newRequest = await createRequestStep({
           customerPain,
           productAreas,
           metadata: {
@@ -327,10 +319,10 @@ export async function processCustomerFeedback(args: Args) {
         await followRequestStep(requestId, userId);
       }
     } else {
-      // Step 3b: Create new request and add feedback
+      // Step 3c: Create new request and add feedback
       // Get all product areas for AI to assign
       const productAreas = await getAllProductAreas();
-      const newRequest = await createNewRequestFromCustomerPain({
+      const newRequest = await createRequestStep({
         customerPain,
         productAreas,
         metadata: {
@@ -381,12 +373,15 @@ export async function processCustomerFeedback(args: Args) {
 
     // Clean up unprocessed feedback from Redis on success (if feedbackId was provided)
     if (feedbackId) {
-      await deleteUnprocessedEntryStep(feedbackId);
+      await deleteUnprocessedFeedbackStep(feedbackId);
     }
 
     // Step 5: Send DM to Slack user (for both Slack and UI sources)
     try {
       const requestMetadata = await getRequestMetadata(requestId);
+      if (!requestMetadata) {
+        throw new Error(`Request not found: ${requestId}`);
+      }
 
       const slackUserId = await getSlackUserId({ source, submittedBy, userId });
 
@@ -400,16 +395,13 @@ export async function processCustomerFeedback(args: Args) {
         matchResult.requestId && matchResult.confidence >= AUTO_MATCH_THRESHOLD;
 
       if (slackUserId && !wasApprovalFlow && !wasHighConfidenceAutoAdd) {
-        const baseUrl = appUrl;
-        const requestUrl = requestMetadata?.slug
-          ? `${baseUrl}/requests/${requestMetadata.slug}`
-          : `${baseUrl}/requests/${requestId}`;
+        const requestUrl = `${appUrl}/requests/${requestMetadata.slug}`;
 
         const matched =
           !!matchResult.requestId &&
           matchResult.confidence >= AUTO_MATCH_THRESHOLD;
 
-        const message = await generateDmMessage({
+        const message = await generateSlackMessageStep("dm_notification", {
           matched,
           requestUrl,
           requestTitle: requestMetadata?.title,

@@ -53,12 +53,16 @@ export async function createFeedbackForRequest({
     where: (requests, { eq }) => eq(requests.id, requestId),
   });
 
+  if (!request) {
+    throw new Error(`Request not found: ${requestId}`);
+  }
+
   // Start feedback workflow (for new customer feedback)
   await start(newFeedbackWorkflow, [
     {
       feedbackId: newFeedback.id,
       requestId,
-      requestSlug: request?.slug || null,
+      requestSlug: request.slug,
       creatorId: userId,
       accountId,
       severity,
