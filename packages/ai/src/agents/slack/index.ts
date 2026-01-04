@@ -191,11 +191,44 @@ export function createSlackAgent(context: SlackToolContext = {}): AgentSlack {
       const mode = inferMode(input);
 
       if (mode === "extract") {
-        if (!input.ref) {
-          throw new Error("ref is required for extract mode");
+        const agent = createExtractionAgent(context);
+
+        // If messages are provided, use them directly
+        if (input.messages && Array.isArray(input.messages) && input.messages.length > 0) {
+          const messagesText = (input.messages as Array<{ text?: string; user?: string }>)
+            .map((msg) => {
+              const userLabel = msg.user ? ` (@${msg.user})` : "";
+              return `${userLabel}:\n${msg.text || "(no text)"}`;
+            })
+            .join("\n\n");
+
+          const result = await agent.generate({
+            prompt: `Extract feedback from the following Slack messages:
+
+${messagesText}
+
+Analyze these messages and extract the pain point or feature request.`,
+          });
+
+          return {
+            output: {
+              type: "extraction",
+              ...result.output,
+              source: "messages",
+            },
+            usage: {
+              inputTokens: result.usage?.inputTokens ?? 0,
+              outputTokens: result.usage?.outputTokens ?? 0,
+            },
+            steps: result.steps.length,
+          };
         }
 
-        const agent = createExtractionAgent(context);
+        // Otherwise, use ref to fetch messages
+        if (!input.ref) {
+          throw new Error("Either messages or ref is required for extract mode");
+        }
+
         const refDesc = formatSlackRef(input.ref);
         const ref = input.ref;
         const isThread = "threadTs" in ref;

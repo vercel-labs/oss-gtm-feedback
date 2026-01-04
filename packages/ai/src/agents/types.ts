@@ -60,7 +60,7 @@ export interface SlackExtractionOutput {
   summary?: string;
   painDescription: string;
   isCustomerSpecific: boolean;
-  source: "message" | "thread";
+  source: "message" | "thread" | "messages";
 }
 
 export interface SlackComposeOutput {
