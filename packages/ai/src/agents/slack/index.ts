@@ -134,6 +134,12 @@ Feature Request URL: ${ctx.requestUrl || ""}
 Thank them for their feedback and patience.
 Include the link as: <${ctx.requestUrl}|View feature request>`;
 
+    case "shipped_ephemeral":
+      return `Generate a brief confirmation message for the person who just marked a feature request as shipped.
+Feature Request Title: ${ctx.requestTitle || ""}
+
+Keep it concise and celebratory (1-2 sentences max).`;
+
     case "approval_request":
       return `Generate a friendly, action-oriented message asking if the user wants to add their feedback to this existing feature request.
 Customer Pain: ${ctx.customerPain || ""}
