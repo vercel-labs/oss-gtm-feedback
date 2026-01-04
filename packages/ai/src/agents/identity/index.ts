@@ -35,7 +35,7 @@ export function createIdentityAgent(): AgentIdentity {
           inputTokens: result.usage?.inputTokens ?? 0,
           outputTokens: result.usage?.outputTokens ?? 0,
         },
-        steps: result.steps?.length,
+        steps: result.steps.length,
       };
     },
   };
