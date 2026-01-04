@@ -34,10 +34,10 @@ const composeOutputSchema = z.object({
   message: z.string().describe("The generated Slack message"),
 });
 
-function createExtractionAgent(context: SlackToolContext) {
+function createExtractionAgent(context: SlackToolContext, hasTools: boolean) {
   return new ToolLoopAgent({
     model: gpt4oMini,
-    tools: slackTools,
+    tools: hasTools ? slackTools : undefined,
     instructions: EXTRACTION_INSTRUCTIONS,
     experimental_context: context,
     output: Output.object({ schema: extractionOutputSchema }),
@@ -191,30 +191,28 @@ export function createSlackAgent(context: SlackToolContext = {}): AgentSlack {
       const mode = inferMode(input);
 
       if (mode === "extract") {
-        const agent = createExtractionAgent(context);
+        // If messages are provided directly, don't use tools
+        if (input.messages && input.messages.length > 0) {
+          const agent = createExtractionAgent(context, false);
 
-        // If messages are provided, use them directly
-        if (input.messages && Array.isArray(input.messages) && input.messages.length > 0) {
-          const messagesText = (input.messages as Array<{ text?: string; user?: string }>)
-            .map((msg) => {
-              const userLabel = msg.user ? ` (@${msg.user})` : "";
-              return `${userLabel}:\n${msg.text || "(no text)"}`;
+          const formattedMessages = input.messages
+            .map((msg, idx) => {
+              const m = msg as { text?: string; user?: string };
+              const text = m.text || "";
+              const user = m.user ? `<@${m.user}>` : "Unknown";
+              return `Message ${idx + 1} (${user}): ${text}`;
             })
             .join("\n\n");
 
           const result = await agent.generate({
-            prompt: `Extract feedback from the following Slack messages:
-
-${messagesText}
-
-Analyze these messages and extract the pain point or feature request.`,
+            prompt: `Slack Messages:\n${formattedMessages}`,
           });
 
           return {
             output: {
               type: "extraction",
               ...result.output,
-              source: "messages",
+              source: input.messages.length > 1 ? "thread" : "message",
             },
             usage: {
               inputTokens: result.usage?.inputTokens ?? 0,
@@ -224,11 +222,11 @@ Analyze these messages and extract the pain point or feature request.`,
           };
         }
 
-        // Otherwise, use ref to fetch messages
         if (!input.ref) {
-          throw new Error("Either messages or ref is required for extract mode");
+          throw new Error("ref or messages is required for extract mode");
         }
 
+        const agent = createExtractionAgent(context, true);
         const refDesc = formatSlackRef(input.ref);
         const ref = input.ref;
         const isThread = "threadTs" in ref;
