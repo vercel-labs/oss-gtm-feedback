@@ -6,7 +6,7 @@
     "url": "https://github.com/vercel-saleseng/ai-cloud-feedback-demo.git"
   },
   "scripts": {
-    "dev": "turbo dev --filter=www",
+    "dev": "turbo dev",
     "build": "turbo build",
     "format": "biome format --write",
     "lint": "biome check",
