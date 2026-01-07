@@ -27,7 +27,7 @@ const feedbackViewCallback = async ({
       severity_block_id.severity_select_id.selected_option?.value || "";
     const accountId = account_id_block_id.account_id_input_id.value || "";
     const opportunityId =
-      opportunity_id_block_id.opportunity_id_input_id.value || "";
+      opportunity_id_block_id.opportunity_id_input_id?.value || "";
     const customerPain =
       customer_pain_block_id?.customer_pain_input_id?.value || "";
     const links = links_block_id?.links_input_id?.value || "";
