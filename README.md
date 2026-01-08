@@ -15,38 +15,7 @@ A full-stack template for collecting, triaging, and reporting product feedback f
 * **Area Insights** - AI agent generates structured insights reports for product areas
 
 ## Architecture
-
-```
-Feedback Submission (Slack/UI)
-     ↓
-Extract & Summarize (Agent class)
-     ↓
-Semantic Search (Agent class + Vector Search)
-     ↓
-┌────────────┴────────────┐
-│                         │
-Match Found            No Match
-(confidence)                │
-     │                      │
-┌────┴────┐                │
-│         │                │
-High    Medium             │
-(≥0.9)  (0.8-0.9)          │
-│         │                │
-│    ┌────┴────┐           │
-│    │        │           │
-│  Approve  Decline       │
-│    │        │           │
-└────┴────┴───┴───────────┘
-     │         │
-     │         │
-Add Feedback  Create New Request
-to Request    (generateObject)
-     │         │
-     └────┬────┘
-          │
-     Send Confirmation DM
-```
+<img width="1790" height="1348" alt="CleanShot 2026-01-08 at 13 47 42@2x" src="https://github.com/user-attachments/assets/db52c1ba-c009-485d-a355-a23564d04df5" />
 
 ## Tech Stack
 
