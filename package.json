@@ -3,7 +3,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/vercel-saleseng/ai-cloud-feedback-demo.git"
+    "url": "https://github.com/vercel-labs/oss-gtm-feedback.git"
   },
   "scripts": {
     "dev": "turbo dev",

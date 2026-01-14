@@ -17,7 +17,7 @@ Slack app for capturing feedback via reactions, commands, and AI assistant. Buil
 
    Click below and enter your Slack credentials when prompted:
 
-   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel-saleseng/ai-cloud-feedback-demo&root-directory=apps/slack-app&project-name=gtm-feedback-slack&repository-name=gtm-feedback&env=SLACK_SIGNING_SECRET,SLACK_BOT_TOKEN,SLACK_APP_VERIFICATION&envDescription=Retrieve%20your%20Slack%20app%20credentials%20from%20api.slack.com%2Fapps&envLink=https://api.slack.com/apps)
+   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel-labs/oss-gtm-feedback&root-directory=apps/slack-app&project-name=gtm-feedback-slack-app&repository-name=gtm-feedback-slack-app&env=SLACK_SIGNING_SECRET,SLACK_BOT_TOKEN,SLACK_APP_VERIFICATION&envDescription=Retrieve%20your%20Slack%20app%20credentials%20from%20api.slack.com%2Fapps&envLink=https://api.slack.com/apps)
 
 3. **Add `:gtm-feedback:` emoji**
 
