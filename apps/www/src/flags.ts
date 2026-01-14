@@ -6,7 +6,7 @@ import { flag } from "flags/next";
  */
 export const enableLeaderboard = flag({
   key: "enable-leaderboard",
-  description: "Show the Leaderboard link in the sidebar",
+  description: "Show the Leaderboard link in the app sidebar",
   decide() {
     return true;
   },
