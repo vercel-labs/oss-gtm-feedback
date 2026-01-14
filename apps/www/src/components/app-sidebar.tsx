@@ -38,7 +38,16 @@ function SidebarTriggerButton() {
   );
 }
 
-export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
+interface AppSidebarProps extends ComponentProps<typeof Sidebar> {
+  showDeployButton?: boolean;
+  showLeaderboard?: boolean;
+}
+
+export function AppSidebar({
+  showDeployButton = true,
+  showLeaderboard = true,
+  ...props
+}: AppSidebarProps) {
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>
@@ -62,23 +71,25 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent>
-        <NavLinks />
+        <NavLinks showLeaderboard={showLeaderboard} />
       </SidebarContent>
       <SidebarFooter>
-        <a
-          href="https://vercel.com/new/clone?repository-url=https://github.com/vercel-labs/oss-gtm-feedback&root-directory=apps/www&project-name=gtm-feedback&repository-name=gtm-feedback&integration-ids=oac_3sK3gnG06emjIEVL09jjntDD&skippable-integrations=1&products=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22protocol%22%3A%22storage%22%7D%2C%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-vector%22%2C%22protocol%22%3A%22storage%22%7D%5D"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block px-2 mx-auto"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {/** biome-ignore lint/performance/noImgElement: false positive */}
-          <img
-            src="https://vercel.com/button"
-            alt="Deploy with Vercel"
-            className="w-auto"
-          />
-        </a>
+        {showDeployButton && (
+          <a
+            href="https://vercel.com/new/clone?repository-url=https://github.com/vercel-labs/oss-gtm-feedback&root-directory=apps/www&project-name=gtm-feedback&repository-name=gtm-feedback&integration-ids=oac_3sK3gnG06emjIEVL09jjntDD&skippable-integrations=1&products=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22protocol%22%3A%22storage%22%7D%2C%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-vector%22%2C%22protocol%22%3A%22storage%22%7D%5D"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block px-2 mx-auto"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {/** biome-ignore lint/performance/noImgElement: false positive */}
+            <img
+              src="https://vercel.com/button"
+              alt="Deploy with Vercel"
+              className="w-auto"
+            />
+          </a>
+        )}
         <NavUser />
       </SidebarFooter>
     </Sidebar>

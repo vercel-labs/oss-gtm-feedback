@@ -34,25 +34,32 @@ import {
 import { useProductAreas } from "@/hooks/use-product-areas";
 import { cn } from "@/lib/utils";
 
-const navLinks = [
+const baseNavLinks = [
   {
+    key: "requests",
     name: "Requests",
     url: "/requests",
     icon: GalleryVerticalEnd,
   },
   {
+    key: "accounts",
     name: "Accounts",
     url: "/accounts",
     icon: Building2,
   },
   {
+    key: "leaderboard",
     name: "Leaderboard",
     url: "/leaderboard",
     icon: Trophy,
   },
 ];
 
-export default function NavLinks() {
+interface NavLinksProps {
+  showLeaderboard?: boolean;
+}
+
+export default function NavLinks({ showLeaderboard = true }: NavLinksProps) {
   const activeSegment = useSelectedLayoutSegment();
   const activeSegments = useSelectedLayoutSegments();
   const { isMobile, setOpenMobile } = useSidebar();
@@ -63,6 +70,13 @@ export default function NavLinks() {
       setOpenMobile(false);
     }
   };
+
+  const navLinks = baseNavLinks.filter((item) => {
+    if (item.key === "leaderboard" && !showLeaderboard) {
+      return false;
+    }
+    return true;
+  });
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">

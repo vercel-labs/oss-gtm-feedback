@@ -248,7 +248,7 @@ export function GlobalSearch() {
 
   return (
     <>
-      <div className="relative mr-4">
+      <div className="relative">
         <Input
           placeholder="Search..."
           className="h-8 cursor-pointer rounded-full bg-background shadow-none"
