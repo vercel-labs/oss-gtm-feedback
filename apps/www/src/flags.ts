@@ -5,7 +5,7 @@ import { flag } from "flags/next";
  * The /leaderboard page remains accessible via direct URL.
  */
 export const enableLeaderboard = flag({
-  key: "enable-leaderboard",
+  key: "enable-leaderboard-link",
   description: "Show the Leaderboard link in the app sidebar",
   decide() {
     return true;
