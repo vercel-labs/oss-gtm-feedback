@@ -27,9 +27,10 @@ Use section IDs exactly as shown:
 
 3. "themes" - Recurring patterns
    - Visual kind: "themes-list"
-   - Props: { themes: [{ name, count, exampleRequests }] }
-   - Use EXACT slugs from data
-
+   - Props: { themes: [{ name, count, exampleRequests: [{ slug, title }] }] }
+   - exampleRequests must be objects with slug and title from the request data
+   - Use EXACT slugs from getOpenRequests data
+   
 4. "execution" - Delivery metrics
    - Visual kind: "status-metric"
    - Props: { open, shipped, deprioritized, shipRate }
