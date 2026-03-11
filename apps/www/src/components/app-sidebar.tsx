@@ -24,7 +24,7 @@ function SidebarTriggerButton() {
   return (
     <Button
       type="button"
-      className="w-full cursor-pointer gap-2 rounded-full shadow-lg bg-black hover:bg-neutral-900 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-white"
+      className="w-full cursor-pointer gap-2 rounded-full shadow-lg bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:via-blue-700 hover:to-blue-800 text-white shadow-blue-500/50 hover:shadow-blue-600/60 transition-all duration-200"
       onClick={() => {
         setModalState("open");
         setFormState("feedback");
